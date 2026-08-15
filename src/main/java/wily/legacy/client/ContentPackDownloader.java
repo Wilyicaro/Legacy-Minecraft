@@ -6,6 +6,7 @@ import net.minecraft.client.Minecraft;
 import wily.legacy.Legacy4J;
 import wily.legacy.client.ContentManager.Category;
 import wily.legacy.client.ContentManager.Pack;
+import wily.legacy.client.screen.CreationList;
 import wily.legacy.skins.skin.CustomSkinPackStore;
 import wily.legacy.skins.skin.DownloadedSkinPackStore;
 
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiPredicate;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -42,9 +44,13 @@ final class ContentPackDownloader {
     static boolean isInstalled(Pack pack, Category category) {
         if (pack.hasBundlePacks()) {
             boolean standaloneInstalled = !hasStandaloneContent(pack) || isStandalonePackInstalled(pack, category);
-            return standaloneInstalled && areBundleChildrenInstalled(pack) && (!pack.hasResourceAlbum() || DownloadedResourceAlbums.hasManagedBundleAlbum(pack));
+            return standaloneInstalled && areBundleChildren(pack, ContentPackDownloader::isInstalled) && (!pack.hasResourceAlbum() || DownloadedResourceAlbums.hasManagedBundleAlbum(pack));
         }
         return isStandalonePackInstalled(pack, category);
+    }
+
+    static boolean needsUpdate(Pack pack, Category category) {
+        return hasInstalledContent(pack, category) && !isInstalled(pack, category);
     }
 
     static CompletableFuture<Boolean> download(Pack pack, Category category) {
@@ -56,15 +62,11 @@ final class ContentPackDownloader {
             if (hasStandaloneContent(pack)) deleteStandalonePack(pack, category);
             DownloadedResourceAlbums.removeBundle(pack);
             for (Pack.BundlePack bundlePack : pack.bundlePacks()) {
-                getCategory(bundlePack.categoryId()).ifPresent(bundleCategory -> delete(bundlePack.toPack(), bundleCategory));
+                ContentManager.getCategory(bundlePack.categoryId()).ifPresent(bundleCategory -> delete(bundlePack.toPack(), bundleCategory));
             }
             return;
         }
         deleteStandalonePack(pack, category);
-    }
-
-    private static Optional<Category> getCategory(String categoryId) {
-        return ContentManager.CATEGORIES.stream().filter(c -> c.id().equals(categoryId)).findFirst();
     }
 
     private static boolean shouldApplyTransparencyFix(Category category) {
@@ -132,15 +134,42 @@ final class ContentPackDownloader {
             if (Files.exists(checksumFile)) {
                 try {
                     String existingChecksum = Files.readString(checksumFile).trim();
-                    return pack.activeCheckSum().get().equals(existingChecksum);
+                    if (!pack.activeCheckSum().get().equals(existingChecksum)) return false;
                 } catch (IOException e) {
                     return false;
                 }
-            }
-            return false;
+            } else return false;
         }
 
-        return true;
+        return syncDownloadedPackMetadata(pack, category, path);
+    }
+
+    private static boolean syncDownloadedPackMetadata(Pack pack, Category category, Path packDir) {
+        if (!ContentManager.isRootResourcePackDirectory(packDir.getParent())) return true;
+        try {
+            if (DownloadedPackMetadata.sync(packDir, pack, category)) {
+                if (!pack.hasWorldTemplate()) LegacyWorldTemplate.removeDownloadedPack(pack.id());
+                Minecraft.getInstance().execute(LegacyWorldTemplate::refreshDownloadedPacks);
+            }
+            return true;
+        } catch (IOException e) {
+            Legacy4J.LOGGER.warn("Failed to sync world template metadata for {}", pack.id(), e);
+            return false;
+        }
+    }
+
+    private static boolean hasInstalledContent(Pack pack, Category category) {
+        if (pack.hasBundlePacks()) {
+            return hasStandalonePackFiles(pack, category)
+                || pack.hasResourceAlbum() && DownloadedResourceAlbums.hasManagedBundleAlbum(pack)
+                || areBundleChildren(pack, ContentPackDownloader::hasInstalledContent);
+        }
+        return hasStandalonePackFiles(pack, category);
+    }
+
+    private static boolean hasStandalonePackFiles(Pack pack, Category category) {
+        Path path = ContentManager.getContentDir(category.targetDirectoryName()).resolve(pack.id());
+        return hasStandaloneContent(pack) && Files.isDirectory(path);
     }
 
     private static boolean hasStandaloneContent(Pack pack) {
@@ -173,7 +202,7 @@ final class ContentPackDownloader {
         List<CompletableFuture<Boolean>> futures = new ArrayList<>();
         if (hasStandaloneContent(pack)) futures.add(isStandalonePackInstalled(pack, category) ? CompletableFuture.completedFuture(false) : downloadPackFiles(pack, category, !pack.hasResourceAlbum(), false));
         futures.addAll(bundlePacks.stream().map(bundlePack -> {
-            Optional<Category> bundleCategory = getCategory(bundlePack.categoryId());
+            Optional<Category> bundleCategory = ContentManager.getCategory(bundlePack.categoryId());
             if (bundleCategory.isEmpty()) {
                 Legacy4J.LOGGER.warn("Unknown bundle pack category {} while installing {}", bundlePack.categoryId(), pack.id());
                 return CompletableFuture.completedFuture(false);
@@ -187,7 +216,7 @@ final class ContentPackDownloader {
             }
             if (pack.hasResourceAlbum()) {
                 boolean standaloneInstalled = !hasStandaloneContent(pack) || isStandalonePackInstalled(pack, category);
-                if (standaloneInstalled && areBundleChildrenInstalled(pack)) {
+                if (standaloneInstalled && areBundleChildren(pack, ContentPackDownloader::isInstalled)) {
                     installedAnything |= DownloadedResourceAlbums.syncBundle(pack);
                 } else {
                     DownloadedResourceAlbums.removeBundle(pack);
@@ -264,8 +293,7 @@ final class ContentPackDownloader {
                     Files.writeString(targetFolder.resolve(".md5"), checkSum.get());
                 }
 
-                PackAlbum.Selector.invalidatePackAssets(pack.id());
-                Minecraft.getInstance().execute(LegacyWorldTemplate::refreshDownloadedPacks);
+                refreshDownloadedPackAssets(pack.id());
                 return true;
             } catch (Exception e) {
                 deleteStandalonePack(pack, category);
@@ -282,16 +310,22 @@ final class ContentPackDownloader {
         if (Files.exists(packDir)) deleteDirectoryRecursively(packDir.toFile());
         DownloadedPackMetadata.clear(pack.id());
         DownloadedResourceAlbums.remove(pack.id());
-        PackAlbum.Selector.invalidatePackAssets(pack.id());
         LegacyWorldTemplate.removeDownloadedPack(pack.id());
-        LegacyWorldTemplate.refreshDownloadedPacks();
+        refreshDownloadedPackAssets(pack.id());
     }
 
-    private static boolean areBundleChildrenInstalled(Pack pack) {
-        if (!pack.hasBundlePacks()) return false;
+    private static void refreshDownloadedPackAssets(String packId) {
+        Minecraft.getInstance().execute(() -> {
+            PackAlbum.Selector.invalidatePackAssets(packId);
+            CreationList.invalidatePackIcon(packId);
+            LegacyWorldTemplate.refreshDownloadedPacks();
+        });
+    }
+
+    private static boolean areBundleChildren(Pack pack, BiPredicate<Pack, Category> check) {
         for (Pack.BundlePack bundlePack : pack.bundlePacks()) {
-            Optional<Category> bundleCategory = getCategory(bundlePack.categoryId());
-            if (bundleCategory.isEmpty() || !isInstalled(bundlePack.toPack(), bundleCategory.get())) return false;
+            Optional<Category> bundleCategory = ContentManager.getCategory(bundlePack.categoryId());
+            if (bundleCategory.isEmpty() || !check.test(bundlePack.toPack(), bundleCategory.get())) return false;
         }
         return true;
     }

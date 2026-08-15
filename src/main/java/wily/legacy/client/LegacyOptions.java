@@ -244,6 +244,7 @@ public class LegacyOptions {
     public static final FactoryConfig<Integer> controllerLedBlue = CLIENT_STORAGE.register(createInteger("controllerLedBlue", builder -> builder.valueToComponent(i -> Component.literal(String.valueOf(i)).withStyle(s -> s.withColor(0x0000FF | i))), 0, () -> 255, 255));
     public static final FactoryConfig<Integer> selectedController = CLIENT_STORAGE.register(createInteger("selectedController", builder -> builder.valueToComponent(i -> Component.literal(i + 1 + (Legacy4JClient.controllerManager.connectedController == null ? "" : " (%s)".formatted(Legacy4JClient.controllerManager.connectedController.getName())))), 0, () -> 15, 0, Legacy4JClient.controllerManager::connectTo));
     public static final FactoryConfig<Controller.Handler> selectedControllerHandler = CLIENT_STORAGE.register(create("selectedControllerHandler", builder -> builder.valueToComponent(Controller.Handler::getName), ()->((List<Controller.Handler>)ControllerManager.handlers.values()), SDLControllerHandler.getInstance(), Legacy4JClient.controllerManager::updateHandler));
+    public static final FactoryConfig<Integer> controllerPollingRate = CLIENT_STORAGE.register(createInteger("controllerPollingRate", builder -> builder.tooltip(v -> Component.translatable("legacy.options.controllerPollingRate.tooltip")).messageFunction((display, value) -> CommonComponents.optionNameValue(display.name(), Component.literal(value + " ms"))), 1, () -> 16, 8, i -> Legacy4JClient.controllerManager.restartPoller()));
     public static final FactoryConfig<Boolean> controllerVirtualCursor = CLIENT_STORAGE.register(createBoolean("controllerVirtualCursor", true, b -> {}));
     public static final FactoryConfig<CursorMode> cursorMode = CLIENT_STORAGE.register(create("cursorMode", builder -> builder.valueToComponent(v -> v.displayName), i -> CursorMode.values()[i], CursorMode::ordinal, ()->CursorMode.values().length, CursorMode.CODEC, CursorMode.AUTO, d -> Legacy4JClient.controllerManager.updateCursorMode(), CLIENT_STORAGE));
     public static final FactoryConfig<Boolean> unfocusedInputs = CLIENT_STORAGE.register(createBooleanWithTooltip("unfocusedInputs",  false));
@@ -338,6 +339,7 @@ public class LegacyOptions {
     public static final FactoryConfig<Boolean> menusWithBackground = CLIENT_STORAGE.register(createBoolean("menusWithBackground", false));
     public static final FactoryConfig<Boolean> legacyPanorama = CLIENT_STORAGE.register(createBoolean("legacyPanorama", true));
     public static final FactoryConfig<Boolean> displayRealmsButton = CLIENT_STORAGE.register(createBoolean("displayRealmsButton", true));
+    public static final FactoryConfig<Boolean> displayReinstallContentButton = CLIENT_STORAGE.register(createBoolean("displayReinstallContentButton", true));
     public static final FactoryConfig<Boolean> hideSodiumSettings = CLIENT_STORAGE.register(createBoolean("hideSodiumSettings", false));
     public static final FactoryConfig<Boolean> hideExperimentalWorldWarning = CLIENT_STORAGE.register(createBoolean("hideExperimentalWorldWarning", false));
     public static final FactoryConfig<Boolean> cursorAtFirstInventorySlot = CLIENT_STORAGE.register(createBoolean("cursorAtFirstInventorySlot", false));
@@ -354,6 +356,22 @@ public class LegacyOptions {
     public static void ensureLegacySettingsMenusUseMergeMode() {
         if (!legacySettingsMenus.get() || advancedOptionsMode.get() == AdvancedOptionsMode.MERGE) return;
         FactoryConfig.saveOptionAndConsume(advancedOptionsMode, AdvancedOptionsMode.MERGE, v -> {});
+    }
+
+    private static boolean advancedWorldOptionsVisible;
+
+    public static boolean useLegacyWorldOptions() {
+        return legacySettingsMenus.get() && !advancedWorldOptionsVisible;
+    }
+
+    public static boolean revealAdvancedWorldOptions() {
+        if (!useLegacyWorldOptions()) return false;
+        advancedWorldOptionsVisible = true;
+        return true;
+    }
+
+    public static void resetAdvancedWorldOptions() {
+        advancedWorldOptionsVisible = false;
     }
 
     public static String getLastUsedCustomPackIdOrNull() {

@@ -16,6 +16,8 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import wily.factoryapi.FactoryAPI;
 import wily.factoryapi.util.DynamicUtil;
 import wily.legacy.Legacy4J;
+import wily.legacy.skins.skin.CustomSkinPackStore;
+import wily.legacy.skins.skin.DownloadedSkinPackStore;
 import wily.legacy.util.IOUtil;
 
 import java.io.*;
@@ -66,10 +68,12 @@ public class ContentManager {
         String description,
         Optional<URI> downloadURI,
         Optional<URI> imageUrl,
+        Optional<URI> resourceAlbumIconUrl,
         Optional<String> checkSum,
         Optional<URI> worldTemplateDownloadURI,
         Optional<String> worldTemplateCheckSum,
         Optional<String> worldTemplateFolderName,
+        Optional<URI> worldTemplateIconUrl,
         List<BundlePack> bundlePacks,
         Optional<ResourceAlbum> resourceAlbum,
         List<Variant> downloadVariants,
@@ -138,6 +142,7 @@ public class ContentManager {
             Optional<URI> worldTemplateDownloadURI,
             Optional<String> worldTemplateCheckSum,
             Optional<String> worldTemplateFolderName,
+            Optional<URI> worldTemplateIconUrl,
             List<Variant> downloadVariants,
             List<Variant> worldTemplateVariants
         ) {
@@ -150,18 +155,19 @@ public class ContentManager {
                 Codec.STRING.xmap(URI::create, URI::toString).optionalFieldOf("imageUrl").forGetter(BundlePack::imageUrl),
                 Codec.STRING.xmap(URI::create, URI::toString).optionalFieldOf("worldTemplateDownloadURI").forGetter(BundlePack::worldTemplateDownloadURI),
                 Codec.STRING.optionalFieldOf("worldTemplateFolderName").forGetter(BundlePack::worldTemplateFolderName),
+                Codec.STRING.xmap(URI::create, URI::toString).optionalFieldOf("worldTemplateIconUrl").forGetter(BundlePack::worldTemplateIconUrl),
                 Variant.CODEC.listOf().optionalFieldOf("downloadVariants", List.of()).forGetter(BundlePack::downloadVariants),
                 Variant.CODEC.listOf().optionalFieldOf("worldTemplateVariants", List.of()).forGetter(BundlePack::worldTemplateVariants)
             ).apply(i, BundlePack::create));
 
-            public static BundlePack create(String categoryId, String id, String name, String description, Optional<URI> compoundDownloadURI, Optional<URI> imageUrl, Optional<URI> compoundWorldTemplateDownloadURI, Optional<String> worldTemplateFolderName, List<Variant> downloadVariants, List<Variant> worldTemplateVariants) {
+            public static BundlePack create(String categoryId, String id, String name, String description, Optional<URI> compoundDownloadURI, Optional<URI> imageUrl, Optional<URI> compoundWorldTemplateDownloadURI, Optional<String> worldTemplateFolderName, Optional<URI> worldTemplateIconUrl, List<Variant> downloadVariants, List<Variant> worldTemplateVariants) {
                 ParsedURI download = ParsedURI.of(compoundDownloadURI);
                 ParsedURI worldTemplate = ParsedURI.of(compoundWorldTemplateDownloadURI);
-                return new BundlePack(categoryId, id, name, description, download.uri(), imageUrl, download.checkSum(), worldTemplate.uri(), worldTemplate.checkSum(), worldTemplateFolderName, downloadVariants, worldTemplateVariants);
+                return new BundlePack(categoryId, id, name, description, download.uri(), imageUrl, download.checkSum(), worldTemplate.uri(), worldTemplate.checkSum(), worldTemplateFolderName, worldTemplateIconUrl, downloadVariants, worldTemplateVariants);
             }
 
             public Pack toPack() {
-                return new Pack(id, name, description, downloadURI, imageUrl, checkSum, worldTemplateDownloadURI, worldTemplateCheckSum, worldTemplateFolderName, List.of(), Optional.empty(), downloadVariants, worldTemplateVariants);
+                return new Pack(id, name, description, downloadURI, imageUrl, Optional.empty(), checkSum, worldTemplateDownloadURI, worldTemplateCheckSum, worldTemplateFolderName, worldTemplateIconUrl, List.of(), Optional.empty(), downloadVariants, worldTemplateVariants);
             }
         }
 
@@ -171,8 +177,10 @@ public class ContentManager {
             Codec.STRING.optionalFieldOf("description", "").forGetter(Pack::description),
             Codec.STRING.xmap(URI::create, URI::toString).optionalFieldOf("downloadURI").forGetter(Pack::downloadURI),
             Codec.STRING.xmap(URI::create, URI::toString).optionalFieldOf("imageUrl").forGetter(Pack::imageUrl),
+            Codec.STRING.xmap(URI::create, URI::toString).optionalFieldOf("resourceAlbumIconUrl").forGetter(Pack::resourceAlbumIconUrl),
             Codec.STRING.xmap(URI::create, URI::toString).optionalFieldOf("worldTemplateDownloadURI").forGetter(Pack::worldTemplateDownloadURI),
             Codec.STRING.optionalFieldOf("worldTemplateFolderName").forGetter(Pack::worldTemplateFolderName),
+            Codec.STRING.xmap(URI::create, URI::toString).optionalFieldOf("worldTemplateIconUrl").forGetter(Pack::worldTemplateIconUrl),
             BundlePack.CODEC.listOf().optionalFieldOf("bundlePacks", List.of()).forGetter(Pack::bundlePacks),
             ResourceAlbum.CODEC.optionalFieldOf("resourceAlbum").forGetter(Pack::resourceAlbum),
             Variant.CODEC.listOf().optionalFieldOf("downloadVariants", List.of()).forGetter(Pack::downloadVariants),
@@ -181,10 +189,10 @@ public class ContentManager {
 
         public static final Codec<List<Pack>> LIST_CODEC = CODEC.listOf();
 
-        public static Pack create(String id, String name, String description, Optional<URI> compoundDownloadURI, Optional<URI> imageUrl, Optional<URI> compoundWorldTemplateDownloadURI, Optional<String> worldTemplateFolderName, List<BundlePack> bundlePacks, Optional<ResourceAlbum> resourceAlbum, List<Variant> downloadVariants, List<Variant> worldTemplateVariants) {
+        public static Pack create(String id, String name, String description, Optional<URI> compoundDownloadURI, Optional<URI> imageUrl, Optional<URI> resourceAlbumIconUrl, Optional<URI> compoundWorldTemplateDownloadURI, Optional<String> worldTemplateFolderName, Optional<URI> worldTemplateIconUrl, List<BundlePack> bundlePacks, Optional<ResourceAlbum> resourceAlbum, List<Variant> downloadVariants, List<Variant> worldTemplateVariants) {
             ParsedURI download = ParsedURI.of(compoundDownloadURI);
             ParsedURI worldTemplate = ParsedURI.of(compoundWorldTemplateDownloadURI);
-            return new Pack(id, name, description, download.uri(), imageUrl, download.checkSum(), worldTemplate.uri(), worldTemplate.checkSum(), worldTemplateFolderName, bundlePacks, resourceAlbum, downloadVariants, worldTemplateVariants);
+            return new Pack(id, name, description, download.uri(), imageUrl, resourceAlbumIconUrl, download.checkSum(), worldTemplate.uri(), worldTemplate.checkSum(), worldTemplateFolderName, worldTemplateIconUrl, bundlePacks, resourceAlbum, downloadVariants, worldTemplateVariants);
         }
 
         public Component nameComponent() {
@@ -296,6 +304,7 @@ public class ContentManager {
                     }
                 });
             });
+            RemoteResourceAlbums.load();
         }
 
         @Override
@@ -330,12 +339,37 @@ public class ContentManager {
         return category.id() + ":" + pack.id();
     }
 
+    static Optional<Category> getCategory(String categoryId) {
+        return CATEGORIES.stream().filter(c -> c.id().equals(categoryId)).findFirst();
+    }
+
     public static boolean isPackDownloading(Pack pack, Category category) {
         return ContentPackDownloader.isDownloading(pack, category);
     }
 
     public static boolean isPackInstalled(Pack pack, Category category) {
         return ContentPackDownloader.isInstalled(pack, category);
+    }
+
+    public static void prepareDownloadTarget(Pack pack, Category category) throws IOException {
+        prepareManagedTarget(category);
+        if (!pack.hasBundlePacks()) return;
+        for (Pack.BundlePack bundlePack : pack.bundlePacks()) {
+            Optional<Category> bundleCategory = getCategory(bundlePack.categoryId());
+            if (bundleCategory.isPresent() && !bundleCategory.get().id().equals(category.id())) {
+                prepareManagedTarget(bundleCategory.get());
+            }
+        }
+    }
+
+    private static void prepareManagedTarget(Category category) throws IOException {
+        String folderName = category.targetDirectoryName();
+        Minecraft minecraft = Minecraft.getInstance();
+        if (DownloadedSkinPackStore.managesTargetDirectory(folderName)) {
+            DownloadedSkinPackStore.enableResourcePack(minecraft);
+        } else if (CustomSkinPackStore.managesTargetDirectory(folderName)) {
+            CustomSkinPackStore.enableResourcePack(minecraft);
+        }
     }
 
     public static void downloadPack(Pack pack, Category category, Consumer<Boolean> onComplete) {
@@ -345,6 +379,17 @@ public class ContentManager {
     }
 
     public static boolean applyAutoResourcePacks(Pack pack, Category category) {
+        boolean changed = applyAutoResourcePack(pack, category);
+        for (Pack.BundlePack bundlePack : pack.bundlePacks()) {
+            Optional<Category> bundleCategory = getCategory(bundlePack.categoryId());
+            if (bundleCategory.isPresent()) {
+                changed |= applyAutoResourcePacks(bundlePack.toPack(), bundleCategory.get());
+            }
+        }
+        return changed;
+    }
+
+    private static boolean applyAutoResourcePack(Pack pack, Category category) {
         if (!isRootResourcePackCategory(category) || !AUTO_APPLY_RESOURCE_PACKS.contains(downloadKey(category, pack))) return false;
         Minecraft minecraft = Minecraft.getInstance();
         PackRepository repository = minecraft.getResourcePackRepository();
