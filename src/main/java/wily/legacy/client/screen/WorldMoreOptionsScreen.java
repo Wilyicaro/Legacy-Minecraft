@@ -595,7 +595,7 @@ public class WorldMoreOptionsScreen extends PanelVListScreen implements ControlT
             FactoryAPIClient.setScreen(advancedOptionsScreen.get());
             return true;
         }
-        tabList.controlTab(keyEvent.key());
+        tabList.controlTab(keyEvent);
         return super.keyPressed(keyEvent);
     }
 
