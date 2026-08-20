@@ -6,6 +6,7 @@ plugins {
 val projectVersion = stonecutter.current.version
 val semver = if (stonecutter.current.version == "26.3") "26.3-alpha.4" else stonecutter.current.version
 val realver = if (stonecutter.current.version == "26.3") "26.3-snapshot-4" else stonecutter.current.version
+val jeiMcVersion = "26.2"
 
 platform {
 	loader = "fabric"
@@ -74,6 +75,8 @@ repositories {
 	maven("https://raw.githubusercontent.com/Kyubion-Studios/Mod-Resources/main/maven/") { name = "Kyubion Mod Resources" }
 	maven("https://maven.isxander.dev/releases")
 	maven("https://maven.caffeinemc.net/releases") { name = "CaffeineMC" }
+	maven("https://maven.blamejared.com/") { name = "Jared's maven" }
+	maven("https://modmaven.dev") { name = "ModMaven" }
 }
 
 dependencies {
@@ -92,6 +95,14 @@ dependencies {
 	compileOnly("maven.modrinth:iris:${prop("iris_version")}")
 	compileOnly("maven.modrinth:nostalgic-tweaks:${prop("nt_version")}")
 	compileOnly("maven.modrinth:bisect-mod:z62iwoR1")
+	compileOnly("mezz.jei:jei-${jeiMcVersion}-fabric-api:${prop("jei_version")}") {
+		exclude("net.fabricmc")
+		exclude("net.fabricmc.fabric-api")
+	}
+	compileOnly("mezz.jei:jei-${jeiMcVersion}-fabric:${prop("jei_version")}") {
+		exclude("net.fabricmc")
+		exclude("net.fabricmc.fabric-api")
+	}
 
 	implementation(libs.moulberry.mixinconstraints)
 	include(libs.moulberry.mixinconstraints)
