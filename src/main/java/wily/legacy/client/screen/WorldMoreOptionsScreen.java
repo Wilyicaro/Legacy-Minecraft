@@ -592,7 +592,7 @@ public class WorldMoreOptionsScreen extends PanelVListScreen implements ControlT
     @Override
     public boolean keyPressed(KeyEvent keyEvent) {
         if (keyEvent.key() == InputConstants.KEY_O && LegacyOptions.revealAdvancedWorldOptions()) {
-            minecraft.setScreen(advancedOptionsScreen.get());
+            FactoryAPIClient.setScreen(advancedOptionsScreen.get());
             return true;
         }
         tabList.controlTab(keyEvent.key());

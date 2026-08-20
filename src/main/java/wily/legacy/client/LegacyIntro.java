@@ -4,10 +4,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.Util;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
 import wily.factoryapi.base.client.FactoryGuiGraphics;
 import wily.legacy.Legacy4J;
 import wily.legacy.client.controller.ControllerBinding;
@@ -31,7 +30,7 @@ public record LegacyIntro(List<Identifier> brands, Identifier background, float 
     }
 
     public static boolean canSkip(float timer, LegacyIntro intro) {
-        return timer >= intro.brands().size() || LegacyOptions.skipIntro.get() || InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_RETURN) || GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().handle(), GLFW.GLFW_MOUSE_BUTTON_1) == GLFW.GLFW_PRESS || ControllerBinding.DOWN_BUTTON.state().pressed;
+        return timer >= intro.brands().size() || LegacyOptions.skipIntro.get() || InputConstants.isKeyDown(InputConstants.KEY_RETURN) || (SDLMouse.SDL_GetMouseState(null, null) & (1 << (SDLMouse.SDL_BUTTON_LEFT - 1))) != 0 || ControllerBinding.DOWN_BUTTON.state().pressed;
     }
 
     public static void render(GuiGraphicsExtractor GuiGraphicsExtractor, LegacyIntro intro, float timer) {

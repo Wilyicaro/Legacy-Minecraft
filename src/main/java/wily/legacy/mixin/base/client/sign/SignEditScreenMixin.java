@@ -22,7 +22,7 @@ public abstract class SignEditScreenMixin extends AbstractSignEditScreen {
 
 
     public SignEditScreenMixin(SignBlockEntity signBlockEntity, boolean bl, boolean bl2) {
-        super(signBlockEntity, bl, bl2);
+        super(signBlockEntity, null, bl2);
     }
 
     @Unique

@@ -2,6 +2,7 @@ package wily.legacy.mixin.base.client;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.MouseHandler;
 import net.minecraft.client.gui.screens.Screen;
@@ -30,7 +31,7 @@ public class MouseHandlerMixin {
     }
 
     @Inject(method = {"onMove", "onScroll"}, at = @At("HEAD"), cancellable = true)
-    private void onMove(long l, double d, double e, CallbackInfo ci) {
+    private void onMove(CallbackInfo ci, @Local(argsOnly = true) long l) {
         onChange(l, ci);
     }
 
@@ -65,7 +66,7 @@ public class MouseHandlerMixin {
     }
     //?}
 
-    @Inject(method = "releaseMouse", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;grabOrReleaseMouse(Lcom/mojang/blaze3d/platform/Window;IDD)V", shift = At.Shift.AFTER))
+    @Inject(method = "releaseMouse", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/InputConstants;releaseMouse(Lcom/mojang/blaze3d/platform/Window;DD)V", shift = At.Shift.AFTER))
     private void releaseMouse(CallbackInfo ci) {
         Legacy4JClient.controllerManager.enableCursorAndScheduleReset();
         Legacy4JClient.controllerManager.updateCursorInputMode();

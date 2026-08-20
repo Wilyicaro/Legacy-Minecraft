@@ -20,7 +20,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
 import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.FactoryEvent;
 import wily.factoryapi.base.Stocker;
@@ -47,7 +47,7 @@ import java.util.function.Predicate;
 
 
 public class ControllerManager {
-    public static final ListMap<String, Controller.Handler> handlers = ListMap.<String, Controller.Handler>builder().put("none", Controller.Handler.EMPTY).put("glfw", GLFWControllerHandler.getInstance()).put("sdl3", SDLControllerHandler.getInstance()).build();
+    public static final ListMap<String, Controller.Handler> handlers = ListMap.<String, Controller.Handler>builder().put("none", Controller.Handler.EMPTY).put("sdl3", SDLControllerHandler.getInstance()).build();
     public static final Component CONTROLLER_DETECTED = Component.translatable("legacy.controller.detected");
     public static final Component CONTROLLER_DISCONNECTED = Component.translatable("legacy.controller.disconnected");
     private static final float FAST_MOVE_SPEED = 0.09F;
@@ -205,7 +205,7 @@ public class ControllerManager {
             minecraft.mouseHandler.ypos = Mth.clamp(y, 0, window.getScreenHeight());
         }
         if (!onlyVirtual) {
-            GLFW.glfwSetCursorPos(window.handle(), minecraft.mouseHandler.xpos, minecraft.mouseHandler.ypos);
+            SDLMouse.SDL_WarpMouseInWindow(window.handle(), (float) x, (float) y);
         }
     }
 
@@ -344,7 +344,7 @@ public class ControllerManager {
                         LegacySoundUtil.playSimpleUISound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f);
                     }
                     int mouseClick = Controller.Event.of(FactoryAPIClient.getScreen()).getBindingMouseClick(state);
-                    if (mouseClick != -1 &&
+                    if (mouseClick != 0 &&
                             (!state.is(ControllerBinding.LEFT_TRIGGER) || (FactoryAPIClient.getScreen() instanceof LegacyMenuAccess<?> a && a.isOutsideClick(mouseClick)))) {
                         isControllerSimulatingInput = true;
                         if (state.pressed && state.onceClick(true))
@@ -365,22 +365,22 @@ public class ControllerManager {
                         state.is(ControllerBinding.LEFT_STICK) && state instanceof BindingState.Axis stick && s.test(stick) &&
                         ((isCursorDisabled || LegacyOptions.interfaceSensitivity.get() == 0) && (state.pressed && state.canClick() || state.released) || LegacyOptions.interfaceSensitivity.get() > 0 && LegacyOptions.legacyCursor.get() && !isCursorDisabled && !stick.isBlocked() && stick.getSmoothMagnitude() >= 0.15f && stick.getSmoothMagnitude() < 0.3f && state.crossedTime(state.getDefaultDelay() / 2) && isHoveringWidget());
                 if (isStickAnd.test(s -> s.y < 0 && -s.y > Math.abs(s.x)))
-                    simulateKeyAction(InputConstants.KEY_UP, state, !state.released, false);
+                    simulateKeyAction(InputConstants.KEY_UP, InputConstants.KEYCODE_UP, state, !state.released, false);
                 else if (isStickAnd.test(s -> s.y > 0 && s.y > Math.abs(s.x)))
-                    simulateKeyAction(InputConstants.KEY_DOWN, state, !state.released, false);
+                    simulateKeyAction(InputConstants.KEY_DOWN, InputConstants.KEYCODE_DOWN, state, !state.released, false);
                 else if (isStickAnd.test(s -> s.x > 0 && s.x > Math.abs(s.y)))
-                    simulateKeyAction(InputConstants.KEY_RIGHT, state, !state.released, false);
+                    simulateKeyAction(InputConstants.KEY_RIGHT, InputConstants.KEYCODE_RIGHT, state, !state.released, false);
                 else if (isStickAnd.test(s -> s.x < 0 && -s.x > Math.abs(s.y)))
-                    simulateKeyAction(InputConstants.KEY_LEFT, state, !state.released, false);
+                    simulateKeyAction(InputConstants.KEY_LEFT, InputConstants.KEYCODE_LEFT, state, !state.released, false);
 
                 if (state.is(ControllerBinding.DPAD_UP))
-                    simulateKeyAction(InputConstants.KEY_UP, state);
+                    simulateKeyAction(InputConstants.KEY_UP, InputConstants.KEYCODE_UP, state);
                 else if (state.is(ControllerBinding.DPAD_DOWN))
-                    simulateKeyAction(InputConstants.KEY_DOWN, state);
+                    simulateKeyAction(InputConstants.KEY_DOWN, InputConstants.KEYCODE_DOWN, state);
                 else if (state.is(ControllerBinding.DPAD_RIGHT))
-                    simulateKeyAction(InputConstants.KEY_RIGHT, state);
+                    simulateKeyAction(InputConstants.KEY_RIGHT, InputConstants.KEYCODE_RIGHT, state);
                 else if (state.is(ControllerBinding.DPAD_LEFT))
-                    simulateKeyAction(InputConstants.KEY_LEFT, state);
+                    simulateKeyAction(InputConstants.KEY_LEFT, InputConstants.KEYCODE_LEFT, state);
 
             }
         }
@@ -458,8 +458,6 @@ public class ControllerManager {
 
     private KeyEvent createKeyEvent(KeyMapping keyMapping) {
         InputConstants.Key key = LegacyKeyMapping.of(keyMapping).getKey();
-        if (key.getType() == InputConstants.Type.SCANCODE)
-            return new KeyEvent(InputConstants.UNKNOWN.getValue(), key.getValue(), 0);
         return new KeyEvent(key.getValue(), 0, 0);
     }
 
@@ -472,41 +470,42 @@ public class ControllerManager {
             FactoryAPIClient.getScreen().getChildAt(getPointerX(), getPointerY()).ifPresent(listener -> ComponentPath.path(listener, FactoryAPIClient.getScreen()).applyFocus(true));
     }
 
-    public void simulateKeyAction(Predicate<BindingState> canSimulate, int key, BindingState state) {
-        simulateKeyAction(canSimulate, key, state, false);
+    public void simulateKeyAction(Predicate<BindingState> canSimulate, int key, int keyCode, BindingState state) {
+        simulateKeyAction(canSimulate, key, keyCode, state, false);
     }
+    
 
-    public void simulateKeyAction(Predicate<BindingState> canSimulate, int key, BindingState state, boolean onlyScreen) {
+    public void simulateKeyAction(Predicate<BindingState> canSimulate, int key, int keyCode, BindingState state, boolean onlyScreen) {
         boolean clicked = state.pressed && state.canClick();
         if (canSimulate.test(state) && (!Controller.Event.of(FactoryAPIClient.getScreen()).onceClickBindings(state) || state.released || state.onceClick(true))) {
-            simulateKeyAction(key, state, clicked, onlyScreen);
+            simulateKeyAction(key, keyCode, state, clicked, onlyScreen);
         }
     }
 
-    public void simulateKeyAction(int key, BindingState state) {
-        simulateKeyAction(key, state, false);
+    public void simulateKeyAction(int key, int keyCode, BindingState state) {
+        simulateKeyAction(key, keyCode, state, false);
     }
 
-    public void simulateKeyAction(int key, BindingState state, boolean onlyScreen) {
-        simulateKeyAction(key, state, state.pressed && state.canClick(), onlyScreen);
+    public void simulateKeyAction(int key, int keyCode, BindingState state, boolean onlyScreen) {
+        simulateKeyAction(key, keyCode, state, state.pressed && state.canClick(), onlyScreen);
     }
 
-    public void simulateKeyAction(int key, BindingState state, boolean canPress, boolean onlyScreen) {
-        if (canPress) simulateKeyAction(key, true, onlyScreen);
-        else if (state.released) simulateKeyAction(key, false, onlyScreen);
+    public void simulateKeyAction(int key, int keyCode, BindingState state, boolean canPress, boolean onlyScreen) {
+        if (canPress) simulateKeyAction(key, keyCode, true, onlyScreen);
+        else if (state.released) simulateKeyAction(key, keyCode, false, onlyScreen);
     }
 
-    public void simulateKeyAction(int key, boolean press, boolean onlyScreen) {
+    public void simulateKeyAction(int key, int keyCode, boolean press, boolean onlyScreen) {
         isControllerSimulatingInput = true;
-        if (onlyScreen) simulateScreenKeyAction(key, press);
+        if (onlyScreen) simulateScreenKeyAction(key, keyCode, press);
         else
-            ((KeyboardHandlerAccessor) minecraft.keyboardHandler).invokeKeyPress(minecraft.getWindow().handle(), press ? 1 : 0, new KeyEvent(key, 0, 0));
+            ((KeyboardHandlerAccessor) minecraft.keyboardHandler).invokeKeyPress(minecraft.getWindow().handle(), press ? 1 : 0, new KeyEvent(key, keyCode, 0));
         isControllerSimulatingInput = false;
     }
 
-    public void simulateScreenKeyAction(int key, boolean press) {
-        if (press) FactoryAPIClient.getScreen().keyPressed(new KeyEvent(key, 0, 0));
-        else FactoryAPIClient.getScreen().keyReleased(new KeyEvent(key, 0, 0));
+    public void simulateScreenKeyAction(int key, int keyCode, boolean press) {
+        if (press) FactoryAPIClient.getScreen().keyPressed(new KeyEvent(key, keyCode, 0));
+        else FactoryAPIClient.getScreen().keyReleased(new KeyEvent(key, keyCode, 0));
     }
 
     public double getGuiScaleX() {
@@ -619,7 +618,11 @@ public class ControllerManager {
     }
 
     public void setCursorInputMode(boolean hidden) {
-        GLFW.glfwSetInputMode(Minecraft.getInstance().getWindow().handle(), GLFW.GLFW_CURSOR, hidden ? GLFW.GLFW_CURSOR_HIDDEN : GLFW.GLFW_CURSOR_NORMAL);
+        if (hidden) {
+            SDLMouse.SDL_HideCursor();
+        } else {
+            SDLMouse.SDL_ShowCursor();
+        }
     }
 
     public void updateCursorInputMode() {

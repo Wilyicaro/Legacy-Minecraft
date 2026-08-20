@@ -387,7 +387,7 @@ public class KeyboardScreen extends OverlayPanelScreen {
         }
 
         public static boolean hasShiftDown() {
-            return InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), InputConstants.KEY_RSHIFT);
+            return InputConstants.isKeyDown(InputConstants.KEY_LSHIFT) || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
         }
 
         public boolean matches(CharacterEvent characterEvent) {

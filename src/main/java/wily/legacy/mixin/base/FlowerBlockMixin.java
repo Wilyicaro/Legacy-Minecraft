@@ -17,7 +17,7 @@ public abstract class FlowerBlockMixin extends /*? if <1.21.5 {*//*BushBlock*//*
     }
 
     @Override
-    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState/*? if <=1.20.2 {*//*, boolean bl*//*?}*/) {
+    public boolean isValidBonemealTarget(LevelReader levelReader, BlockPos blockPos, BlockState blockState/*? if <=1.20.2 {*//*, boolean bl*//*?}*/, BonemealSource source) {
         if (blockState.is(Blocks.WITHER_ROSE)) return false;
         for (int xd = -1; xd <= 1; ++xd) {
             for (int zd = -1; zd <= 1; ++zd) {
@@ -30,12 +30,12 @@ public abstract class FlowerBlockMixin extends /*? if <1.21.5 {*//*BushBlock*//*
     }
 
     @Override
-    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public boolean isBonemealSuccess(Level level, RandomSource randomSource, BlockPos blockPos, BlockState blockState, BonemealSource source) {
         return true;
     }
 
     @Override
-    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState) {
+    public void performBonemeal(ServerLevel serverLevel, RandomSource randomSource, BlockPos blockPos, BlockState blockState, BonemealSource source) {
         for (int xd = -3; xd <= 3; ++xd) {
             for (int zd = -3; zd <= 3; ++zd) {
                 if (zd == 0 && xd == 0) continue;

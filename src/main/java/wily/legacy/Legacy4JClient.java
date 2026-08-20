@@ -130,7 +130,6 @@ import wily.legacy.util.client.LegacyGuiElements;
 import wily.legacy.util.client.LegacyRenderUtil;
 import wily.legacy.util.client.MCAccount;
 import wily.legacy.skins.SkinsClientBootstrap;
-import org.lwjgl.glfw.GLFW;
 
 
 import java.io.File;
@@ -310,7 +309,7 @@ public class Legacy4JClient {
     }
 
     public static void updateKeyboardToggleKeyPress(KeyEvent keyEvent, int action) {
-        if (action != GLFW.GLFW_RELEASE) return;
+        if (action != 0 /*thanks mojang: GLFW_RELEASE*/) return; // NOTE: uses LWJGL id not SDL id for some reason as of 26.3 snapshot 4
         if (keyCrafting.matches(keyEvent)) consumedKeyboardActions &= ~KEYBOARD_CRAFTING;
         if (Minecraft.getInstance().options.keyInventory.matches(keyEvent)) consumedKeyboardActions &= ~KEYBOARD_INVENTORY;
         consumedKeyboardActions &= ~keyboardActionForKey(keyEvent.key());

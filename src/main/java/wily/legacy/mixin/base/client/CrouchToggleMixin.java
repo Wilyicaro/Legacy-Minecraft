@@ -57,7 +57,7 @@ public abstract class CrouchToggleMixin extends KeyMapping {
     private void shouldRestoreStateOnScreenClosed(CallbackInfoReturnable<Boolean> cir) {
         if (!legacy$isShiftKey()) return;
         boolean restore = shouldRestore
-                && key.getType() == InputConstants.Type.KEYSYM
+                && key.getType() == InputConstants.Type.KEYBOARD
                 && releasedByScreenWhenDown
                 && legacy$restoreCrouchAfterScreenClose
                 && legacy$canCrouch(Minecraft.getInstance());

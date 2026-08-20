@@ -7,15 +7,18 @@ import net.minecraft.client.gui.screens.inventory.AbstractFurnaceScreen;
 //? if <1.21.2 {
 /*import net.minecraft.client.gui.screens.recipebook.AbstractFurnaceRecipeBookComponent;
  *///?}
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractFurnaceMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -41,7 +44,12 @@ public AbstractFurnaceScreenMixin(T abstractContainerMenu, Inventory inventory, 
     @Override
     public void added() {
         super.added();
-        ControlTooltip.Renderer.of(this).replace(3, i -> i, c -> hoveredSlot == null || hoveredSlot.getItem().isEmpty() || hoveredSlot.container != minecraft.player.getInventory() ? c : menu.canSmelt(hoveredSlot.getItem()) ? LegacyComponents.MOVE_INGREDIENT : /*? if <1.21.2 {*//*AbstractFurnaceBlockEntity.isFuel*//*?} else {*/minecraft.level.fuelValues().isFuel/*?}*/(hoveredSlot.getItem()) ? LegacyComponents.MOVE_FUEL : c);
+        ControlTooltip.Renderer.of(this).replace(3, i -> i, c -> hoveredSlot == null || hoveredSlot.getItem().isEmpty() || hoveredSlot.container != minecraft.player.getInventory() ? c : menu.canSmelt(hoveredSlot.getItem()) ? LegacyComponents.MOVE_INGREDIENT : isFuel(hoveredSlot.getItem()) ? LegacyComponents.MOVE_FUEL : c);
+    }
+
+    @Unique
+    private static boolean isFuel(ItemStack stack) {
+        return stack.has(DataComponents.COOKING_FUEL);
     }
 
     @Override

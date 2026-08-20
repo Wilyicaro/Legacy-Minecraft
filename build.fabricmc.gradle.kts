@@ -4,8 +4,8 @@ plugins {
 }
 
 val projectVersion = stonecutter.current.version
-val semver = if (stonecutter.current.version == "26.3") "26.3-alpha.3" else stonecutter.current.version
-val realver = if (stonecutter.current.version == "26.3") "26.3-snapshot-3" else stonecutter.current.version
+val semver = if (stonecutter.current.version == "26.3") "26.3-alpha.4" else stonecutter.current.version
+val realver = if (stonecutter.current.version == "26.3") "26.3-snapshot-4" else stonecutter.current.version
 
 platform {
 	loader = "fabric"
@@ -64,7 +64,11 @@ fabricApi {
 
 repositories {
 	mavenCentral()
-	strictMaven("https://maven.terraformersmc.com/", "com.terraformersmc") { name = "TerraformersMC" }
+	if (projectVersion == "26.3") {
+		strictMaven("https://maven.terraformersmc.com/repository/maven-releases", "com.terraformersmc") { name = "TerraformersMC" }
+	} else {
+		strictMaven("https://maven.terraformersmc.com/", "com.terraformersmc") { name = "TerraformersMC" }
+	}
 	strictMaven("https://api.modrinth.com/maven", "maven.modrinth") { name = "Modrinth" }
 	mavenLocal()
 	maven("https://raw.githubusercontent.com/Kyubion-Studios/Mod-Resources/main/maven/") { name = "Kyubion Mod Resources" }
@@ -76,9 +80,11 @@ dependencies {
 	minecraft("com.mojang:minecraft:${realver}")
 	implementation(libs.fabric.loader)
 	implementation("net.fabricmc.fabric-api:fabric-api:${prop("fabric_api_version")}")
-	implementation("com.terraformersmc:modmenu:${prop("modmenu_version")}")
-	api(include(prop("sdl_dependency")) as Any)
-	api("wily.factory_api:factory_api-fabric:${projectVersion}-${prop("factory_api_version")}")
+	compileOnly("com.terraformersmc:modmenu:${prop("modmenu_version")}")
+	if (projectVersion != "26.3") api(include(prop("sdl_dependency")) as Any)
+	api("wily.factory_api:factory_api-fabric:${projectVersion}-${prop("factory_api_version")}") {
+		exclude("com.terraformersmc")
+	}
 
 //	compileOnly("maven.modrinth:world-host:${prop("world_host_version")}")
 	compileOnly("maven.modrinth:vivecraft:${prop("vivecraft_version")}")

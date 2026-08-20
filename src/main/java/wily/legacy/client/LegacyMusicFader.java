@@ -48,7 +48,7 @@ public class LegacyMusicFader {
         musicManagerAccessor.setCurrentMusic(null);
         musicManagerShouldTick = false;
         resumeMusicManager = true;
-        mc.getToastManager().hideNowPlayingToast();
+        mc.gui.toastManager().hideNowPlayingToast();
     }
 
     public static void fadeOutBgMusic(boolean startMusicManager) {

@@ -152,7 +152,6 @@
     "client.PresetEditorMixin",
     "client.RecipeBookComponentMixin",
     "client.RecipeToastMixin",
-    "client.RenderBuffersMixin",
     "client.RenderTypeMixin",
     "client.ScreenEffectRendererMixin",
     "client.ScreenMixin",
@@ -203,7 +202,6 @@
     "client.BubbleParticleMixin",
     "client.gui.SubtitleOverlayMixin",
     "client.ItemPickupParticleMixin",
-    "client.SdlGamepadMixin",
     "client.gui.ExperienceBarRendererMixin",
     "client.book.BookSignScreenMixin",
     "client.AbstractWidgetAccessor",
@@ -256,6 +254,7 @@
     "client.RidingEntitySoundInstanceMixin",
     "client.RenderTypeAccessor",
     "client.RenderSetupAccessor",
+    "client.RenderSystemMixin",
     "client.ClientBiomeMixin",
     "client.EnvironmentAttributeMapMixin",
     "client.chat.ChatComponentDrawingMixin"

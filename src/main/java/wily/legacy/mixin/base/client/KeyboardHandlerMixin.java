@@ -7,7 +7,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -26,7 +25,7 @@ public class KeyboardHandlerMixin {
         if (l == minecraft.getWindow().handle() && !Legacy4JClient.controllerManager.isControllerSimulatingInput) {
             Legacy4JClient.controllerManager.setControllerTheLastInput(false);
             Legacy4JClient.updateKeyboardToggleKeyPress(keyEvent, i);
-            if (i != GLFW.GLFW_RELEASE && keyEvent.isEscape() && !Legacy4JClient.consumeKeyboardActionKeyPress(keyEvent.key())) {
+            if (i != 0 && keyEvent.isEscape() && !Legacy4JClient.consumeKeyboardActionKeyPress(keyEvent.key())) {
                 ci.cancel();
             }
         }

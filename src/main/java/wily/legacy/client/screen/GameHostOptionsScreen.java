@@ -166,7 +166,7 @@ public class GameHostOptionsScreen extends PanelVListScreen {
             GameHostOptionsScreen screen = new GameHostOptionsScreen(parent, minecraft);
             screen.nonOpGamerules.putAll(nonOpGamerules);
             screen.actionsOnClose.putAll(actionsOnClose);
-            minecraft.setScreen(screen);
+            FactoryAPIClient.setScreen(screen);
             return true;
         }
         return super.keyPressed(keyEvent);

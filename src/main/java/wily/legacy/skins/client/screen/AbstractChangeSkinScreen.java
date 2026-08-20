@@ -18,6 +18,7 @@ import wily.factoryapi.base.client.FactoryGuiGraphics;
 import wily.legacy.Legacy4JClient;
 import wily.legacy.client.ContentManager;
 import wily.legacy.client.ControlType;
+import wily.legacy.client.LegacyInputConstants;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.controller.BindingState;
 import wily.legacy.client.controller.ControllerBinding;
@@ -1209,23 +1210,23 @@ public abstract class AbstractChangeSkinScreen extends PanelVListScreen
     @Override
     public void simulateKeyAction(ControllerManager manager, BindingState state) {
         if (manager.isCursorDisabled) {
-            manager.simulateKeyAction(s -> s.is(ControllerBinding.DOWN_BUTTON), InputConstants.KEY_RETURN, state);
+            manager.simulateKeyAction(s -> s.is(ControllerBinding.DOWN_BUTTON), InputConstants.KEY_RETURN, InputConstants.KEYCODE_RETURN, state);
         }
-        manager.simulateKeyAction(s -> s.is(ControllerBinding.RIGHT_BUTTON), InputConstants.KEY_ESCAPE, state, true);
-        manager.simulateKeyAction(s -> s.is(ControllerBinding.LEFT_BUTTON), InputConstants.KEY_X, state);
-        manager.simulateKeyAction(s -> s.is(ControllerBinding.UP_BUTTON), InputConstants.KEY_O, state);
+        manager.simulateKeyAction(s -> s.is(ControllerBinding.RIGHT_BUTTON), InputConstants.KEY_ESCAPE, LegacyInputConstants.KEYCODE_ESCAPE, state, true);
+        manager.simulateKeyAction(s -> s.is(ControllerBinding.LEFT_BUTTON), InputConstants.KEY_X, InputConstants.KEYCODE_X, state);
+        manager.simulateKeyAction(s -> s.is(ControllerBinding.UP_BUTTON), InputConstants.KEY_O, InputConstants.KEYCODE_O, state);
         if (manager.isCursorDisabled) {
-            manager.simulateKeyAction(s -> s.is(ControllerBinding.LEFT_TRIGGER), InputConstants.KEY_PAGEUP, state);
-            manager.simulateKeyAction(s -> s.is(ControllerBinding.RIGHT_TRIGGER), InputConstants.KEY_PAGEDOWN, state);
+            manager.simulateKeyAction(s -> s.is(ControllerBinding.LEFT_TRIGGER), InputConstants.KEY_PAGEUP, InputConstants.KEYCODE_PAGEUP, state);
+            manager.simulateKeyAction(s -> s.is(ControllerBinding.RIGHT_TRIGGER), InputConstants.KEY_PAGEDOWN, InputConstants.KEYCODE_PAGEDOWN, state);
         } else {
-            manager.simulateKeyAction(s -> s.is(ControllerBinding.RIGHT_TRIGGER), InputConstants.KEY_W, state);
+            manager.simulateKeyAction(s -> s.is(ControllerBinding.RIGHT_TRIGGER), InputConstants.KEY_W, InputConstants.KEYCODE_W, state);
         }
-        manager.simulateKeyAction(s -> s.is(ControllerBinding.RIGHT_BUMPER), InputConstants.KEY_RBRACKET, state);
-        manager.simulateKeyAction(s -> s.is(ControllerBinding.LEFT_BUMPER), InputConstants.KEY_LBRACKET, state);
+        manager.simulateKeyAction(s -> s.is(ControllerBinding.RIGHT_BUMPER), InputConstants.KEY_RBRACKET, LegacyInputConstants.KEYCODE_RBRACKET, state);
+        manager.simulateKeyAction(s -> s.is(ControllerBinding.LEFT_BUMPER), InputConstants.KEY_LBRACKET, LegacyInputConstants.KEYCODE_LBRACKET, state);
         if (source.supportsCustomPackOptions()) {
-            manager.simulateKeyAction(s -> s.is(ControllerBinding.BACK), InputConstants.KEY_C, state, true);
+            manager.simulateKeyAction(s -> s.is(ControllerBinding.BACK), InputConstants.KEY_C, InputConstants.KEYCODE_C, state, true);
         }
-        manager.simulateKeyAction(s -> s.is(ControllerBinding.CAPTURE), InputConstants.KEY_F2, state);
+        manager.simulateKeyAction(s -> s.is(ControllerBinding.CAPTURE), InputConstants.KEY_F2, LegacyInputConstants.KEYCODE_F2, state);
     }
 
     @Override

@@ -24,6 +24,7 @@ public class LegacyRenderPipelines {
             //?} else {
             /*.withVertexFormat(DefaultVertexFormat.POSITION, VertexFormat.Mode.QUADS)
             *///?}
+            .withColorTargetState(ColorTargetState.DEFAULT)
             .build());
     public static final RenderPipeline LEGACY_FLAT_CLOUDS = RenderPipelinesAccessor.register(
             RenderPipeline.builder(RenderPipelines.CLOUDS_SNIPPET)

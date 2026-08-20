@@ -214,7 +214,7 @@ public abstract class CreateWorldScreenMixin extends Screen implements ControlTo
         LegacyLoadingScreen loadingScreen = new LegacyLoadingScreen();
         loadingScreen.setGenericLoading(true);
         loadingScreen.setBlackBackground(true);
-        minecraft.setScreen(loadingScreen);
+        FactoryAPIClient.setScreen(loadingScreen);
         install.get().whenComplete((installedAlbum, throwable) -> minecraft.execute(() -> {
             if (throwable != null || installedAlbum == null) {
                 legacy$finishRemoteResourceAlbum(throwable == null ? new IOException("Failed to install resource pack") : throwable);
@@ -237,7 +237,7 @@ public abstract class CreateWorldScreenMixin extends Screen implements ControlTo
         legacy$preparingRemoteResourceAlbum = false;
         if (throwable != null) {
             Legacy4J.LOGGER.warn("Failed to prepare remote resource album before world creation", throwable);
-            minecraft.setScreen(self());
+            FactoryAPIClient.setScreen(self());
             return;
         }
         legacy$resourceAlbumPrepared = true;

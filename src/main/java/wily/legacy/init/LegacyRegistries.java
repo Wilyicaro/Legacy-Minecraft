@@ -53,7 +53,7 @@ public class LegacyRegistries {
 
     public static final RegisterListing.Holder<ColoredWaterCauldronBlock> COLORED_WATER_CAULDRON = BLOCK_REGISTER.add("colored_water_cauldron", id-> new ColoredWaterCauldronBlock(FactoryAPIPlatform.setupBlockProperties(BlockBehaviour.Properties./*? if <1.20.2 {*//*copy*//*?} else {*/ofLegacyCopy/*?}*/(Blocks.CAULDRON),id)));
 
-    public static final RegisterListing.Holder<Block> SHRUB = BLOCK_ITEMS_REGISTER.add("shrub",id-> new TallGrassBlock(FactoryAPIPlatform.setupBlockProperties(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XYZ).ignitedByLava().pushReaction(PushReaction.DESTROY), id)));
+    public static final RegisterListing.Holder<Block> SHRUB = BLOCK_ITEMS_REGISTER.add("shrub",id-> new TallGrassBlock(FactoryAPIPlatform.setupBlockProperties(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).replaceable().noCollision().instabreak().sound(SoundType.GRASS).offsetType(BlockBehaviour.OffsetType.XYZ).ignitedByLava().pushReaction(PushReaction.POPPED), id)));
 
     public static final RegisterListing.Holder<BlockEntityType<WaterCauldronBlockEntity>> WATER_CAULDRON_BLOCK_ENTITY = BLOCK_ENTITIES_REGISTER.add("water_cauldron",()-> FactoryAPIPlatform.createBlockEntityType(WaterCauldronBlockEntity::new, Blocks.WATER_CAULDRON, LegacyRegistries.COLORED_WATER_CAULDRON.get()));
 

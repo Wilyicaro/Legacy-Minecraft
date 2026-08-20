@@ -295,7 +295,7 @@ public class CreativeModeScreen extends AbstractContainerScreen<CreativeModeScre
 
     @Override
     public int getBindingMouseClick(BindingState state) {
-        return state.is(ControllerBinding.LEFT_BUTTON) && canClearQuickSelect() ? -1 : Controller.Event.super.getBindingMouseClick(state);
+        return state.is(ControllerBinding.LEFT_BUTTON) && canClearQuickSelect() ? 0 : Controller.Event.super.getBindingMouseClick(state);
     }
 
     @Override

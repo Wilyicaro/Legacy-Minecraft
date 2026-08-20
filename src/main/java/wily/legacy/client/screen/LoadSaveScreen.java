@@ -235,12 +235,12 @@ public class LoadSaveScreen extends PanelBackgroundScreen {
             LegacyLoadingScreen loadingScreen = new LegacyLoadingScreen();
             loadingScreen.setGenericLoading(true);
             loadingScreen.setBlackBackground(true);
-            minecraft.setScreen(loadingScreen);
+            FactoryAPIClient.setScreen(loadingScreen);
             install.get().whenComplete((installedAlbum, throwable) -> minecraft.execute(() -> {
                 preparingRemoteResourceAlbum = false;
                 if (throwable != null || installedAlbum == null) {
                     Legacy4J.LOGGER.warn("Failed to prepare remote resource album before loading world", throwable);
-                    minecraft.setScreen(this);
+                    FactoryAPIClient.setScreen(this);
                     return;
                 }
                 try {
@@ -249,7 +249,7 @@ public class LoadSaveScreen extends PanelBackgroundScreen {
                     continueLoad();
                 } catch (Throwable preparationThrowable) {
                     Legacy4J.LOGGER.warn("Failed to prepare remote resource album before loading world", preparationThrowable);
-                    minecraft.setScreen(this);
+                    FactoryAPIClient.setScreen(this);
                 }
             }));
             return;

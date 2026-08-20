@@ -98,9 +98,7 @@ public final class LegacyCloudAtmosphere {
             return false;
         }
 
-        Camera camera = Minecraft.getInstance().gameRenderer.
-                //$ if <26.2 'getMainCamera();' else 'mainCamera();'
-                        mainCamera();
+        Camera camera = Minecraft.getInstance().gameRenderer.mainCamera();
         if (camera == null || isNightVisionActive(camera)) {
             return false;
         }

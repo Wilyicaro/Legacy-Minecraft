@@ -46,7 +46,6 @@ public class HelpAndOptionsScreen extends RenderableVListScreen {
                                 LegacyOptions.systemCursor,
                                 LegacyOptions.of(Minecraft.getInstance().options.allowCursorChanges()),
                                 LegacyOptions.cursorAtFirstInventorySlot,
-                                LegacyOptions.of(Minecraft.getInstance().options.rawMouseInput()),
                                 LegacyOptions.of(Minecraft.getInstance().options.discreteMouseScroll())
                                 //? if <26.2 {
                                 /*, LegacyOptions.of(Minecraft.getInstance().options.touchscreen())
@@ -94,12 +93,12 @@ public class HelpAndOptionsScreen extends RenderableVListScreen {
         setReinstallButtonActive(button, true);
         Minecraft client = Minecraft.getInstance();
         if (result != null && result.requiresResourceReload()) client.reloadResourcePacks();
-        if (client.screen != this) return;
+        if (FactoryAPIClient.getScreen() != this) return;
         if (throwable != null) {
-            client.setScreen(ConfirmationScreen.createInfoScreen(this, REINSTALL_CONTENT, Component.translatable("legacy.menu.reinstall_content.error")));
+            FactoryAPIClient.setScreen(ConfirmationScreen.createInfoScreen(this, REINSTALL_CONTENT, Component.translatable("legacy.menu.reinstall_content.error")));
             return;
         }
-        client.setScreen(ConfirmationScreen.createInfoScreen(this, REINSTALL_CONTENT, reinstallContentMessage(result)));
+        FactoryAPIClient.setScreen(ConfirmationScreen.createInfoScreen(this, REINSTALL_CONTENT, reinstallContentMessage(result)));
     }
 
     private void setReinstallButtonActive(Button button, boolean active) {

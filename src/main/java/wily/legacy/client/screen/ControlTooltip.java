@@ -99,7 +99,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
+import org.lwjgl.sdl.SDLMouse;
 import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.FactoryEvent;
 import wily.factoryapi.base.ArbitrarySupplier;
@@ -318,7 +318,7 @@ public interface ControlTooltip {
     }
 
     static LegacyIcon getKeyIcon(int i) {
-        InputConstants.Type type = i >= 0 ? i <= 9 ? InputConstants.Type.MOUSE : InputConstants.Type.KEYSYM : null;
+        InputConstants.Type type = i >= 0 ? i <= 9 ? InputConstants.Type.MOUSE : InputConstants.Type.KEYBOARD : null;
         if (type == null) return null;
         InputConstants.Key key = type.getOrCreate(i);
         return ControlType.getKbmActiveType().icons().computeIfAbsent(key.getName(), i2 -> new KeyIcon(key) {
@@ -545,10 +545,10 @@ public interface ControlTooltip {
                 for (InteractionHand hand : InteractionHand.values())
                     if (minecraft.player.getItemInHand(hand).is(Items.HONEYCOMB) && !sign.isWaxed())
                         return LegacyComponents.WAX;
-                SignText text = sign.isFacingFrontText(minecraft.player) ? sign.getFrontText() : sign.getBackText();
+                SignText text = sign.getText(sign.getSlotPlayerIsFacing(minecraft.player));
                 boolean empty = true;
                 for (int i = 0; i < 4; i++)
-                    if (!text.getMessage(i, false).getString().isEmpty()) {
+                    if (!text.hasMessage(false)) {
                         empty = false;
                         break;
                     }
@@ -761,7 +761,7 @@ public interface ControlTooltip {
                 if (blockState != null && blockState.getBlock() instanceof BrushableBlock)
                     return LegacyComponents.BRUSH;
             }
-            if (blockHit != null && actualItem.getItem() instanceof BoneMealItem && blockState.getBlock() instanceof BonemealableBlock b && b.isValidBonemealTarget(minecraft.level, blockHit.getBlockPos(), blockState/*? if <=1.20.2 {*//*,true*//*?}*/))
+            if (blockHit != null && actualItem.getItem() instanceof BoneMealItem && blockState.getBlock() instanceof BonemealableBlock b && b.isValidBonemealTarget(minecraft.level, blockHit.getBlockPos(), blockState/*? if <=1.20.2 {*//*,true*//*?}*/, BonemealSource.INTERACTION))
                 return LegacyComponents.GROW;
             // 7-Equipable items (armor, saddle, lead)
             if (actualItem.getUseAnimation().equals(/*? if <1.21.2 {*//*UseAnim*//*?} else {*/ItemUseAnimation/*?}*/.BLOCK))
@@ -1361,20 +1361,20 @@ public interface ControlTooltip {
                 Legacy4JClient.controllerManager.simulateShift = true;
             }
 
-            if (key.getType() == InputConstants.Type.KEYSYM)
+            if (key.getType() == InputConstants.Type.KEYBOARD)
                 ((KeyboardHandlerAccessor) Minecraft.getInstance().keyboardHandler).invokeKeyPress(Minecraft.getInstance().getWindow().handle(), 1, new KeyEvent(key.getValue(), 0, 0));
         }
 
         @Override
         public void release(MouseButtonEvent event) {
-            if (key.getType() == InputConstants.Type.KEYSYM)
+            if (key.getType() == InputConstants.Type.KEYBOARD)
                 ((KeyboardHandlerAccessor) Minecraft.getInstance().keyboardHandler).invokeKeyPress(Minecraft.getInstance().getWindow().handle(), 0, new KeyEvent(key.getValue(), 0, 0));
         }
 
         @Override
         public boolean pressed() {
             Window window = Minecraft.getInstance().getWindow();
-            return (key.getType() == InputConstants.Type.KEYSYM ? InputConstants.isKeyDown(window, key.getValue()) : GLFW.glfwGetMouseButton(window.handle(), key.getValue()) == 1);
+            return (key.getType() == InputConstants.Type.KEYBOARD ? InputConstants.isKeyDown(key.getValue()) : (SDLMouse.SDL_GetMouseState(null, null) & (1 << (SDLMouse.SDL_BUTTON_RIGHT - 1))) != 0);
         }
 
         @Override
