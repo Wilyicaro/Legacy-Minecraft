@@ -47,7 +47,7 @@ public abstract class AbstractArrowMixin {
         Vec3 sweep = position.subtract(pistonMoveStart);
         if (sweep.lengthSqr() <= 0) return;
         Vec3 extra = sweep.normalize().scale(LEGACY_PISTON_TRIDENT_EXTRA_REACH);
-        EntityHitResult hitResult = ProjectileUtil.getEntityHitResult(arrow, pistonMoveStart.subtract(extra), position.add(extra), arrow.getBoundingBox().expandTowards(pistonMoveStart.subtract(position)).inflate(LEGACY_PISTON_TRIDENT_HIT_MARGIN), e -> canHitEntity(e) && (!(e instanceof LivingEntity living) || living.invulnerableTime <= 10), LEGACY_PISTON_TRIDENT_HIT_MARGIN);
+        EntityHitResult hitResult = ProjectileUtil.getEntityHitResult(arrow, pistonMoveStart.subtract(extra), position.add(extra), arrow.getBoundingBox().expandTowards(pistonMoveStart.subtract(position)).inflate(LEGACY_PISTON_TRIDENT_HIT_MARGIN), e -> canHitEntity(e) && (!(e instanceof LivingEntity living) || living.damageCooldownTime <= 10), LEGACY_PISTON_TRIDENT_HIT_MARGIN);
         if (hitResult != null && arrow.isAlive() && !arrow.isNoPhysics()) ((ProjectileInvoker) this).legacy$hitTargetOrDeflectSelf(hitResult);
     }
 }

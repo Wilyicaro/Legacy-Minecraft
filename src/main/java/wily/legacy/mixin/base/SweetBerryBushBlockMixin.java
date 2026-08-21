@@ -43,6 +43,7 @@ public abstract class SweetBerryBushBlockMixin extends VegetationBlock {
             Block.dropFromBlockInteractLootTable(
                     serverLevel,
                     BuiltInLootTables.HARVEST_SWEET_BERRY_BUSH,
+                    pos,
                     state,
                     level.getBlockEntity(pos),
                     null,

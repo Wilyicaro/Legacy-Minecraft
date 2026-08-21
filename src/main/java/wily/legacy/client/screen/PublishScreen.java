@@ -121,7 +121,7 @@ public class PublishScreen extends ConfirmationScreen {
                     //? if >=26.2 {
                     MinecraftServer.MultiplayerScope.LAN,
                     //?}
-                    gameTypeSlider.getObjectValue(), server.getWorldData()./*? if <1.20.5 {*//*getAllowCommands*//*?} else {*/isAllowCommands/*?}*/() && LegacyClientWorldSettings.of(server.getWorldData()).trustPlayers(), this.port)) {
+                    server.getWorldData()./*? if <1.20.5 {*//*getAllowCommands*//*?} else {*/isAllowCommands/*?}*/() && LegacyClientWorldSettings.of(server.getWorldData()).trustPlayers(), this.port)) {
                 //~ if >=26.2 'gui.getChat()' -> 'gui.hud.getChat()'
                 minecraft.gui.hud.getChat().addClientSystemMessage(Component.translatable("commands.publish.failed"));
             }
