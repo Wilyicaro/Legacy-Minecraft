@@ -24,25 +24,12 @@ public record ClientAdvancementsPayload(/*? if >1.20.1 {*/List<AdvancementHolder
     public static /*? if >1.20.1 {*/ AdvancementTree/*?} else {*/ /*AdvancementList*//*?}*/ advancements = new /*? if >1.20.1 {*/AdvancementTree/*?} else {*//*AdvancementList*//*?}*/();
 
     public ClientAdvancementsPayload(CommonNetwork.PlayBuf buf) {
-        this(/*? if >1.20.1 {*/buf.get().readList(b -> {
-            return /*? if <1.20.5 {*//*AdvancementHolder.read(b)*//*?} else {*/new AdvancementHolder(b.readIdentifier(), Advancement.STREAM_CODEC.decode(buf.get()))/*?}*/;
-        })/*?} else {*//*buf.get().readMap(FriendlyByteBuf::readIdentifier,Advancement.Builder::fromNetwork)*//*?}*/);
+        this(AdvancementHolder.LIST_STREAM_CODEC.decode(buf.get()));
     }
 
     @Override
     public void encode(CommonNetwork.PlayBuf buf) {
-        //? if >1.20.1 {
-        buf.get().writeCollection(collection, (b, h) -> {
-            //? if <1.20.5 {
-            /*h.write(b);
-             *///?} else {
-            b.writeIdentifier(h.id());
-            Advancement.STREAM_CODEC.encode(buf.get(), h.value());
-            //?}
-        });
-        //?} else {
-        /*buf.get().writeMap(map, FriendlyByteBuf::writeIdentifier,(b, h)->h.serializeToNetwork(b));
-         *///?}
+        AdvancementHolder.LIST_STREAM_CODEC.encode(buf.get(), collection);
     }
 
     @Override

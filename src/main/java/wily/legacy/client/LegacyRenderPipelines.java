@@ -12,7 +12,9 @@ import com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 //?}
+import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import wily.factoryapi.mixin.base.RenderPipelinesAccessor;
 import wily.legacy.Legacy4J;
 
@@ -101,13 +103,70 @@ public class LegacyRenderPipelines {
                     *///?}
                     .build()
     );
+    public static final RenderPipeline.Snippet LEGACY_OIT_CLOUDS_SNIPPET =
+            RenderPipeline.builder()
+                    .withVertexShader(Legacy4J.createModLocation("core/legacy_rendertype_clouds"))
+                    .withFragmentShader(Legacy4J.createModLocation("core/legacy_clouds"))
+                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                    .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                    .withBindGroupLayout(BindGroupLayouts.FOG)
+                    .withBindGroupLayout(BindGroupLayouts.CLOUD_INFO)
+                    .buildSnippet();
+    public static final OitPipelineSet LEGACY_OIT_CLOUDS =
+            RenderPipelines.register(
+                    OitPipelineSet.builder("legacy_clouds", RenderPipeline.builder(LEGACY_OIT_CLOUDS_SNIPPET))
+                            .withDepthBoundsModifier(depthBounds -> depthBounds
+                                    .withDepthStencilState(DepthStencilState.DEFAULT)
+                            ).build()
+            );
+    public static final OitPipelineSet LEGACY_OIT_FLAT_CLOUDS =
+            RenderPipelines.register(
+                    OitPipelineSet.builder("legacy_flat_clouds", RenderPipeline.builder(LEGACY_OIT_CLOUDS_SNIPPET).withCull(false))
+                            .build()
+            );
+    public static final RenderPipeline.Snippet LEGACY_OIT_WARM_CLOUDS_SNIPPET =
+            RenderPipeline.builder()
+                    .withVertexShader(Legacy4J.createModLocation("core/legacy_rendertype_clouds"))
+                    .withFragmentShader(Legacy4J.createModLocation("core/legacy_clouds_warm"))
+                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
+                    .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+                    .withBindGroupLayout(BindGroupLayouts.FOG)
+                    .withBindGroupLayout(BindGroupLayouts.CLOUD_INFO)
+                    .buildSnippet();
+    public static final OitPipelineSet LEGACY_OIT_WARM_CLOUDS =
+            RenderPipelines.register(
+                    OitPipelineSet.builder("legacy_warm_clouds", RenderPipeline.builder(LEGACY_OIT_WARM_CLOUDS_SNIPPET))
+                            .withDepthBoundsModifier(depthBounds -> depthBounds
+                                    .withDepthStencilState(DepthStencilState.DEFAULT)
+                            ).build()
+            );
+    public static final OitPipelineSet LEGACY_OIT_WARM_FLAT_CLOUDS =
+            RenderPipelines.register(
+                    OitPipelineSet.builder("legacy_warm_flat_clouds", RenderPipeline.builder(LEGACY_OIT_WARM_CLOUDS_SNIPPET).withCull(false))
+                            .build()
+            );
+    public static final OitPipelineSet LEGACY_PACK_OIT_FLAT_CLOUDS =
+            RenderPipelines.register(
+                    OitPipelineSet.builder("pack_flat_clouds", RenderPipeline.builder(LEGACY_OIT_CLOUDS_SNIPPET)
+                                            .withVertexShader(Legacy4J.createModLocation("core/legacy_rendertype_clouds"))
+                                            .withFragmentShader("core/rendertype_clouds")
+                                            .withCull(false)
+                            ).build()
+            );
+    public static final OitPipelineSet LEGACY_PACK_OIT_CLOUDS =
+            RenderPipelines.register(
+                    OitPipelineSet.builder("pack_clouds", RenderPipeline.builder(LEGACY_OIT_CLOUDS_SNIPPET))
+                            .withDepthBoundsModifier(depthBounds -> depthBounds
+                                            .withDepthStencilState(DepthStencilState.DEFAULT)
+                            ).build()
+            );
     public static final RenderPipeline GAMMA = RenderPipelinesAccessor.register(
             RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
                     .withLocation(Legacy4J.createModLocation("pipeline/gamma"))
                     //? if <26.2 {
                     /*.withSampler("InSampler")
                     *///?} else {
-                    .withBindGroupLayout(BindGroupLayout.builder().withSampler("InSampler").withUniform("GammaInfo", UniformType.UNIFORM_BUFFER).build())
+                    .withBindGroupLayout(BindGroupLayout.builder().withUniform("InSampler", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("GammaInfo", UniformType.UNIFORM_BUFFER).build())
                     //?}
                     .withVertexShader("core/screenquad")
                     .withFragmentShader(Legacy4J.createModLocation("core/gamma"))

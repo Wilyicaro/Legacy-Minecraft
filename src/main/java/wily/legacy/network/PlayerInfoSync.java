@@ -1,8 +1,12 @@
 package wily.legacy.network;
 
 import com.mojang.authlib.GameProfile;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -208,13 +212,26 @@ public record PlayerInfoSync(Sync sync, UUID player) implements CommonNetwork.Pa
         public static final List<Identifier> NON_OP_GAMERULES = new ArrayList<>(List.of(GameRules.FIRE_DAMAGE.getIdentifier(), LegacyGameRules.getTntExplodes().getIdentifier(), GameRules.MOB_DROPS.getIdentifier(), GameRules.BLOCK_DROPS.getIdentifier(), GameRules.NATURAL_HEALTH_REGENERATION.getIdentifier(), LegacyGameRules.GLOBAL_MAP_PLAYER_ICON.getId(), LegacyGameRules.LEGACY_SWIMMING.getId(), GameRules.IMMEDIATE_RESPAWN.getIdentifier()));
         public static final CommonNetwork.Identifier<All> ID_C2S = CommonNetwork.Identifier.create(Legacy4J.createModLocation("player_info_sync_all_c2s"), b -> new All(b, All.ID_C2S));
         public static final CommonNetwork.Identifier<All> ID_S2C = CommonNetwork.Identifier.create(Legacy4J.createModLocation("player_info_sync_all_s2c"), b -> new All(b, All.ID_S2C));
+        private static final StreamCodec<RegistryFriendlyByteBuf, LegacyPlayerInfo> LEGACY_PLAYER_INFO_STREAM_CODEC = new StreamCodec<>() {
+            @Override
+            public LegacyPlayerInfo decode(RegistryFriendlyByteBuf input) {
+                return LegacyPlayerInfo.decode(CommonNetwork.PlayBuf.of(input));
+            }
+
+            @Override
+            public void encode(RegistryFriendlyByteBuf output, LegacyPlayerInfo value) {
+                LegacyPlayerInfo.encode(CommonNetwork.PlayBuf.of(output), value);
+            }
+        };
+        private static final StreamCodec<RegistryFriendlyByteBuf, Map<UUID, LegacyPlayerInfo>> PLAYERS_STREAM_CODEC = ByteBufCodecs.map(HashMap::new, UUIDUtil.STREAM_CODEC, LEGACY_PLAYER_INFO_STREAM_CODEC);
+        private static final StreamCodec<RegistryFriendlyByteBuf, Map<Identifier, Integer>> GAME_RULES_STREAM_CODEC = ByteBufCodecs.map(HashMap::new, Identifier.STREAM_CODEC, ByteBufCodecs.VAR_INT);
 
         public All(Map<Identifier, Integer> gameRules, CommonNetwork.Identifier<All> identifier) {
             this(Collections.emptyMap(), gameRules, GameType.SURVIVAL, identifier);
         }
 
         public All(CommonNetwork.PlayBuf buf, CommonNetwork.Identifier<All> identifier) {
-            this(buf.get().readMap(HashMap::new, b -> b.readUUID(), b -> LegacyPlayerInfo.decode(buf)), buf.get().readMap(HashMap::new, FriendlyByteBuf::readIdentifier, FriendlyByteBuf::readVarInt), buf.get().readEnum(GameType.class), identifier);
+            this(PLAYERS_STREAM_CODEC.decode(buf.get()), GAME_RULES_STREAM_CODEC.decode(buf.get()), buf.get().readEnum(GameType.class), identifier);
         }
 
         public static <T> void syncGamerule(GameRule<T> key, T value, MinecraftServer server) {
@@ -230,8 +247,8 @@ public record PlayerInfoSync(Sync sync, UUID player) implements CommonNetwork.Pa
 
         @Override
         public void encode(CommonNetwork.PlayBuf buf) {
-            buf.get().writeMap(players, (b, u) -> b.writeUUID(u), (b, info) -> LegacyPlayerInfo.encode(buf, info));
-            buf.get().writeMap(gameRules, FriendlyByteBuf::writeIdentifier, FriendlyByteBuf::writeVarInt);
+            PLAYERS_STREAM_CODEC.encode(buf.get(), players);
+            GAME_RULES_STREAM_CODEC.encode(buf.get(), gameRules);
             buf.get().writeEnum(defaultGameType);
         }
 

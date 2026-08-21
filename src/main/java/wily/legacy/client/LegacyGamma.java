@@ -63,7 +63,7 @@ public class LegacyGamma implements AutoCloseable {
                     (LegacyRenderPipelines.GAMMA)
             );
             RenderSystem.bindDefaultUniforms(renderPass);
-            renderPass.bindTexture("InSampler", inputView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+            renderPass.setUniform("InSampler", inputView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
             renderPass.setUniform("GammaInfo", this.ubo.currentBuffer());
             //~ if >=26.2 '0, 3' -> '3, 1, 0, 0'
             renderPass.draw(3, 1, 0, 0);

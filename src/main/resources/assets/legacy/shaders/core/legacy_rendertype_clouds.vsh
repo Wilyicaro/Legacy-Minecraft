@@ -1,8 +1,9 @@
 #version 330
+#extension GL_ARB_separate_shader_objects : require
 
-#moj_import <minecraft:fog.glsl>
-#moj_import <minecraft:dynamictransforms.glsl>
-#moj_import <minecraft:projection.glsl>
+#include <minecraft:fog.glsl>
+#include <minecraft:dynamictransforms.glsl>
+#include <minecraft:projection.glsl>
 
 const int FLAG_MASK_DIR = 7;
 const int FLAG_INSIDE_FACE = 1 << 4;
@@ -21,31 +22,37 @@ layout(std140) uniform CloudInfo {
 
 uniform isamplerBuffer CloudFaces;
 
-out float vertexDistance;
-out vec4 vertexColor;
-out vec4 outerBandColor;
+layout(location = 0) out float vertexDistance;
+layout(location = 1) out vec4 vertexColor;
+layout(location = 2) out vec4 outerBandColor;
 
 const vec3[] vertices = vec3[](
+    // Bottom face
     vec3(1, 0, 0),
     vec3(1, 0, 1),
     vec3(0, 0, 1),
     vec3(0, 0, 0),
+    // Top face
     vec3(0, 1, 0),
     vec3(0, 1, 1),
     vec3(1, 1, 1),
     vec3(1, 1, 0),
+    // North face
     vec3(0, 0, 0),
     vec3(0, 1, 0),
     vec3(1, 1, 0),
     vec3(1, 0, 0),
+    // South face
     vec3(1, 0, 1),
     vec3(1, 1, 1),
     vec3(0, 1, 1),
     vec3(0, 0, 1),
+    // West face
     vec3(0, 0, 1),
     vec3(0, 1, 1),
     vec3(0, 1, 0),
     vec3(0, 0, 0),
+    // East face
     vec3(1, 0, 0),
     vec3(1, 1, 0),
     vec3(1, 1, 1),
@@ -53,11 +60,17 @@ const vec3[] vertices = vec3[](
 );
 
 const vec4[] faceColors = vec4[](
+    // Bottom face
     vec4(0.7, 0.7, 0.7, 0.8),
+    // Top face
     vec4(1.0, 1.0, 1.0, 0.8),
+    // North face
     vec4(0.8, 0.8, 0.8, 0.8),
+    // South face
     vec4(0.8, 0.8, 0.8, 0.8),
+    // West face
     vec4(0.9, 0.9, 0.9, 0.8),
+    // East face
     vec4(0.9, 0.9, 0.9, 0.8)
 );
 
@@ -71,8 +84,8 @@ const vec3[] faceNormals = vec3[](
 );
 
 void main() {
-    int quadVertex = gl_VertexID % 4;
-    int index = (gl_VertexID / 4) * 3;
+    int quadVertex = gl_VertexIndex % 4;
+    int index = (gl_VertexIndex / 4) * 3;
 
     int cellX = texelFetch(CloudFaces, index).r;
     int cellZ = texelFetch(CloudFaces, index + 1).r;

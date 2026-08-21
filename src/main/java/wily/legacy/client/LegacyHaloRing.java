@@ -25,6 +25,7 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.renderpearl.api.pipeline.UniformType;
 import  com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
@@ -65,7 +66,7 @@ public final class LegacyHaloRing {
                     //? if <26.2 {
                     /*.withSampler("Sampler0")
                     *///?} else {
-                    .withBindGroupLayout(BindGroupLayout.builder().withSampler("Sampler0").build())
+                    .withBindGroupLayout(BindGroupLayout.builder().withUniform("Sampler0", UniformType.COMBINED_IMAGE_SAMPLER).build())
                     //?}
                     //? if >=26.1 {
                     .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
@@ -134,7 +135,7 @@ public final class LegacyHaloRing {
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", transforms);
             //? if >=1.21.11 {
-            renderPass.bindTexture("Sampler0", haloTexture.getTextureView(), haloTexture.getSampler());
+            renderPass.setUniform("Sampler0", haloTexture.getTextureView(), haloTexture.getSampler());
             //?} else {
             /*renderPass.bindSampler("Sampler0", haloTexture.getTextureView());
              *///?}

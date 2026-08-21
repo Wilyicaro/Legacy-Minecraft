@@ -1,6 +1,9 @@
 package wily.legacy.network;
 
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -19,9 +22,21 @@ import java.util.function.Supplier;
 public record ServerMenuCraftPayload(Optional<Identifier> craftId, List<Optional<Ingredient>> customIngredients,
                                      int button, boolean max) implements CommonNetwork.Payload {
     public static final CommonNetwork.Identifier<ServerMenuCraftPayload> ID = CommonNetwork.Identifier.create(Legacy4J.createModLocation("server_menu_craft"), ServerMenuCraftPayload::new);
+    private static final StreamCodec<RegistryFriendlyByteBuf, Ingredient> INGREDIENT_STREAM_CODEC = new StreamCodec<>() {
+        @Override
+        public Ingredient decode(RegistryFriendlyByteBuf input) {
+            return FactoryIngredient.decode(CommonNetwork.PlayBuf.of(input)).toIngredient();
+        }
+
+        @Override
+        public void encode(RegistryFriendlyByteBuf output, Ingredient value) {
+            FactoryIngredient.encode(CommonNetwork.PlayBuf.of(output), FactoryIngredient.of(value));
+        }
+    };
+    private static final StreamCodec<RegistryFriendlyByteBuf, List<Optional<Ingredient>>> CUSTOM_INGREDIENTS_STREAM_CODEC = ByteBufCodecs.<RegistryFriendlyByteBuf, Optional<Ingredient>>list().apply(ByteBufCodecs.optional(INGREDIENT_STREAM_CODEC));
 
     public ServerMenuCraftPayload(CommonNetwork.PlayBuf buf) {
-        this(buf.get().readOptional(FriendlyByteBuf::readIdentifier), buf.get().readList(b -> buf.get().readOptional(b1 -> FactoryIngredient.decode(buf).toIngredient())), buf.get().readVarInt(), buf.get().readBoolean());
+        this(buf.get().readOptional(FriendlyByteBuf::readIdentifier), CUSTOM_INGREDIENTS_STREAM_CODEC.decode(buf.get()), buf.get().readVarInt(), buf.get().readBoolean());
     }
 
     public ServerMenuCraftPayload(List<Optional<Ingredient>> ingredients, int button, boolean max) {
@@ -39,7 +54,7 @@ public record ServerMenuCraftPayload(Optional<Identifier> craftId, List<Optional
     @Override
     public void encode(CommonNetwork.PlayBuf buf) {
         buf.get().writeOptional(craftId, FriendlyByteBuf::writeIdentifier);
-        buf.get().writeCollection(customIngredients, (r, o) -> r.writeOptional(o, (b, i) -> FactoryIngredient.encode(buf, FactoryIngredient.of(i))));
+        CUSTOM_INGREDIENTS_STREAM_CODEC.encode(buf.get(), customIngredients);
         buf.get().writeVarInt(button);
         buf.get().writeBoolean(max);
     }

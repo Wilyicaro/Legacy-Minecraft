@@ -5,6 +5,7 @@ import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.CloudRenderer;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 import net.minecraft.core.Direction;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -124,6 +125,25 @@ public abstract class CloudRendererMixin {
     }
 
     @Redirect(
+        method = "renderOit",
+        at = @At(
+            value = "FIELD",
+            target = "Lnet/minecraft/client/renderer/RenderPipelines;OIT_CLOUDS:Lnet/minecraft/client/renderer/oit/OitPipelineSet;"
+        )
+    )
+    private OitPipelineSet legacy$useLegacyOitCloudPipeline() {
+        if (!LegacyCloudAtmosphere.areLceCloudsEnabled()) {
+            return RenderPipelines.OIT_CLOUDS;
+        }
+
+        if (LegacyCloudAtmosphere.shouldUsePackCloudShader()) {
+            return LegacyRenderPipelines.LEGACY_PACK_OIT_CLOUDS;
+        }
+
+        return legacy$useWarmCloudPipelines ? LegacyRenderPipelines.LEGACY_OIT_WARM_CLOUDS : LegacyRenderPipelines.LEGACY_OIT_CLOUDS;
+    }
+
+    @Redirect(
         //~ if >=26.3 '"render"' -> '"render(Lnet/minecraft/client/CloudStatus;Lcom/mojang/renderpearl/api/commands/RenderPass;)V"'
         method = "render(Lnet/minecraft/client/CloudStatus;Lcom/mojang/renderpearl/api/commands/RenderPass;)V",
         at = @At(
@@ -141,6 +161,25 @@ public abstract class CloudRendererMixin {
         }
 
         return legacy$useWarmCloudPipelines ? LegacyRenderPipelines.LEGACY_WARM_FLAT_CLOUDS : LegacyRenderPipelines.LEGACY_FLAT_CLOUDS;
+    }
+
+    @Redirect(
+        method = "renderOit",
+        at = @At(
+            value = "FIELD",
+            target = "Lnet/minecraft/client/renderer/RenderPipelines;OIT_FLAT_CLOUDS:Lnet/minecraft/client/renderer/oit/OitPipelineSet;"
+        )
+    )
+    private OitPipelineSet legacy$useLegacyOitFlatCloudPipeline() {
+        if (!LegacyCloudAtmosphere.areLceCloudsEnabled()) {
+            return RenderPipelines.OIT_FLAT_CLOUDS;
+        }
+
+        if (LegacyCloudAtmosphere.shouldUsePackCloudShader()) {
+            return LegacyRenderPipelines.LEGACY_PACK_OIT_FLAT_CLOUDS;
+        }
+
+        return legacy$useWarmCloudPipelines ? LegacyRenderPipelines.LEGACY_OIT_WARM_FLAT_CLOUDS : LegacyRenderPipelines.LEGACY_OIT_FLAT_CLOUDS;
     }
 
     //~ if >=26.3 '"render"' -> '"prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V"'
