@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -58,9 +59,8 @@ public abstract class GameRendererMixin {
     }
     *///?}
 
-    //~ if >=26.2 'render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)' -> 'render()'
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V", shift = At.Shift.AFTER))
-    private void render(DeltaTracker deltaTracker, boolean bl, CallbackInfo ci) {
+    private void render(CallbackInfo ci) {
         if (!legacy$canRenderGamma()) return;
         if (legacy$gamma == null) legacy$gamma = new LegacyGamma();
         legacy$gamma.render();
@@ -89,8 +89,8 @@ public abstract class GameRendererMixin {
         if (!LegacyOptions.displayHUD.get()) cir.setReturnValue(false);
     }
 
-    @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;FLorg/joml/Matrix4fc;)V"))
-    private boolean renderLevel(GameRenderer instance, CameraRenderState cameraRenderState, float f, Matrix4fc matrix4f) {
+    @WrapWithCondition(method = "render3dHud", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V"))
+    private boolean renderLevel(GameRenderer instance, CameraRenderState cameraState, GpuTextureView depthTextureView) {
         return LegacyOptions.displayHand.get();
     }
 
