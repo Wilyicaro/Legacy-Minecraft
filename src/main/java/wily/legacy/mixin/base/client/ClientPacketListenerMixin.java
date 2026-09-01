@@ -93,15 +93,9 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
         LegacyDragonEggTeleportParticles.handleBlockUpdate(level, clientboundBlockUpdatePacket.getPos(), level.getBlockState(clientboundBlockUpdatePacket.getPos()), clientboundBlockUpdatePacket.getBlockState());
     }
 
-    @Inject(method = "handleAnimate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getEntity(I)Lnet/minecraft/world/entity/Entity;"), cancellable = true)
-    public void handleAnimate(ClientboundAnimatePacket packet, CallbackInfo ci) {
-        if (minecraft.player != null && packet.getId() == minecraft.player.getId() && LegacyInteractionAnimations.consumeServerSwing(legacy$animationHand(packet.getAction()))) ci.cancel();
-    }
-
-    private InteractionHand legacy$animationHand(int action) {
-        if (action == ClientboundAnimatePacket.SWING_MAIN_HAND) return InteractionHand.MAIN_HAND;
-        if (action == ClientboundAnimatePacket.SWING_OFF_HAND) return InteractionHand.OFF_HAND;
-        return null;
+    @Inject(method = "handleSwingAnimation", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getEntity(I)Lnet/minecraft/world/entity/Entity;"), cancellable = true)
+    public void handleAnimate(ClientboundSwingAnimationPacket packet, CallbackInfo ci) {
+        if (minecraft.player != null && packet.entityId() == minecraft.player.getId() && LegacyInteractionAnimations.consumeServerSwing(packet.hand())) ci.cancel();
     }
 
     @WrapWithCondition(method = /*? if <1.21.2 {*//*"handleContainerSetSlot"*//*?} else {*/"handleSetCursorItem"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/AbstractContainerMenu;setCarried(Lnet/minecraft/world/item/ItemStack;)V"))

@@ -27,7 +27,7 @@ public class DrownedModelMixin extends HumanoidModel {
             ci.cancel();
             if (swimAmount <= 0) return;
             //? if >=1.21.2 {
-            float attackTime = renderState.attackTime;
+            float attackTime = renderState.swingAnimation;
             //?}
             float a = Mth.sin(attackTime * Mth.PI);
             float t = Mth.sin((1.0F - (1.0F - attackTime) * (1.0F - attackTime)) * Mth.PI);

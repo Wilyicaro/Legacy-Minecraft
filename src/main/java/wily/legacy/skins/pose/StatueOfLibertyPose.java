@@ -14,7 +14,7 @@ public final class StatueOfLibertyPose {
         if (!(state instanceof RenderStateSkinIdAccess a)) return false;
         String id = a.consoleskins$getSkinId();
         if (!SkinPoseRegistry.hasPose(SkinPoseRegistry.PoseTag.STATUE_OF_LIBERTY, id)) return false;
-        if (state != null && state.attackTime > 0.0F) return false;
+        if (state != null && state.swingAnimation > 0.0F) return false;
         Player player = ArmPoseSupport.getPlayer(state);
         return player == null || !ArmPoseSupport.getHoldingArms(player).right();
     }
@@ -24,7 +24,7 @@ public final class StatueOfLibertyPose {
         model.rightArm.yRot = 0.0F;
         model.rightArm.zRot = 0.0F;
 
-        float attackTime = state == null ? 0.0F : state.attackTime;
+        float attackTime = state == null ? 0.0F : state.swingAnimation;
         float idleScale = 1.0F - attackTime;
         if (idleScale < 0.0F) idleScale = 0.0F;
         if (idleScale > 0.0F) {

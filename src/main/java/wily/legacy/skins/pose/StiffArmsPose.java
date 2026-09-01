@@ -42,7 +42,7 @@ public final class StiffArmsPose {
             model.leftArm.yRot = 0.0F;
             model.leftArm.zRot = 0.0F;
         }
-        float attackTime = state == null ? 0.0F : state.attackTime;
+        float attackTime = state == null ? 0.0F : state.swingAnimation;
         ArmPoseSupport.applyIdleSway(
                 model,
                 ArmPoseSupport.getAgeInTicks(state),

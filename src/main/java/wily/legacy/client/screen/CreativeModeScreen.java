@@ -22,6 +22,7 @@ import net.minecraft.client.player.inventory.Hotbar;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Prediction;
 import net.minecraft.util.Unit;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -374,7 +375,7 @@ public class CreativeModeScreen extends AbstractContainerScreen<CreativeModeScre
                 if (ContainerInput == ContainerInput.THROW) {
                     if (!itemStack2.isEmpty()/*? if >=1.21.2 {*/ && minecraft.player.canDropItems()/*?}*/) {
                         ItemStack itemStack3 = itemStack2.copyWithCount(j == 0 ? 1 : itemStack2.getMaxStackSize());
-                        this.minecraft.player.drop(itemStack3, true);
+                        this.minecraft.player.drop(itemStack3, true, Prediction.PREDICTED);
                         this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack3);
                     }
                     return;
@@ -426,13 +427,13 @@ public class CreativeModeScreen extends AbstractContainerScreen<CreativeModeScre
                 return;
             }
             if (j == 0) {
-                this.minecraft.player.drop(menu.getCarried(), true);
+                this.minecraft.player.drop(menu.getCarried(), true, Prediction.PREDICTED);
                 this.minecraft.gameMode.handleCreativeModeItemDrop(menu.getCarried());
                 menu.setCarried(ItemStack.EMPTY);
             }
             if (j == 1) {
                 ItemStack itemStack = menu.getCarried().split(1);
-                this.minecraft.player.drop(itemStack, true);
+                this.minecraft.player.drop(itemStack, true, Prediction.PREDICTED);
                 this.minecraft.gameMode.handleCreativeModeItemDrop(itemStack);
             }
         }

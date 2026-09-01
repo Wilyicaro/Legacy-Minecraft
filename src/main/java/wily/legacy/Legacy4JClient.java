@@ -202,6 +202,7 @@ public class Legacy4JClient {
     public static GameType defaultServerGameType;
     public static GameRules gameRules;
     public static Consumer<ServerPlayer> serverPlayerJoinConsumer;
+    public static final ScopedValue<Object> PLAYER_DROPPING_VIA_KEYBOARD = ScopedValue.newInstance();
 
     public static float[] getVisualPlayerColor(LegacyPlayerInfo info) {
         return getVisualPlayerColor(info.getIdentifierIndex() >= 0 ? info.getIdentifierIndex() : info.legacyMinecraft$getProfile().id().hashCode());

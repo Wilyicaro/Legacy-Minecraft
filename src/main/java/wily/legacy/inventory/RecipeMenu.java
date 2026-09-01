@@ -1,5 +1,6 @@
 package wily.legacy.inventory;
 
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
@@ -94,8 +95,8 @@ public interface RecipeMenu {
             }
             ItemStack result = getResult(player, packet);
             onCraft(player, packet, result);
-            getRemainingItems(player, packet).forEach(player.getInventory()::placeItemBackInInventory);
-            player.getInventory().placeItemBackInInventory(result.copy());
+            getRemainingItems(player, packet).forEach(a -> player.getInventory().placeItemBackInInventory(a, Prediction.PREDICTED));
+            player.getInventory().placeItemBackInInventory(result.copy(), Prediction.PREDICTED);
         }
     }
 

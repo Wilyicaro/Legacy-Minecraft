@@ -2,6 +2,8 @@ package wily.legacy.mixin.base.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -19,6 +21,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.phys.Vec3;
 import org.objectweb.asm.Opcodes;
 import org.slf4j.Logger;
@@ -91,9 +94,9 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer implements L
     @Shadow
     public abstract boolean isMovingSlowly();
 
-    @Inject(method = "drop", at = @At("RETURN"))
-    private void drop(boolean all, CallbackInfoReturnable<Boolean> cir) {
-        if (cir.getReturnValue()) FirstPersonDropAnimation.start();
+    @Inject(method = "drop", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
+    private void drop(boolean all, CallbackInfo ci) {
+        FirstPersonDropAnimation.start();
     }
 
     public boolean canSprintController() {
@@ -436,5 +439,11 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer implements L
     private InteractionHand legacy$getShieldHand() {
         if (getOffhandItem().getItem() instanceof ShieldItem) return InteractionHand.OFF_HAND;
         return getMainHandItem().getItem() instanceof ShieldItem ? InteractionHand.MAIN_HAND : null;
+    }
+
+    @WrapOperation(method = "drop", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
+    private boolean cancelSwingFromDropViaKeyboard(LocalPlayer instance, InteractionHand interactionHand, SwingAnimation swingAnimation, boolean b, Operation<Boolean> original) {
+        if (PLAYER_DROPPING_VIA_KEYBOARD.isBound()) return false; // return value is not used
+        return original.call(instance, interactionHand, swingAnimation, b);
     }
 }

@@ -106,7 +106,7 @@ final class ArmPoseSupport {
 
     static void applyAttackSwing(PlayerModel model, AvatarRenderState state, float attackTime) {
         if (attackTime <= 0.0F) return;
-        HumanoidArm arm = state.attackArm;
+        HumanoidArm arm = state.currentSwing == null ? null : state.currentSwing.hand().asArm(HumanoidArm.RIGHT);
         if (arm == null) arm = HumanoidArm.RIGHT;
         float bodyY = Mth.sin(Mth.sqrt(attackTime) * Mth.PI * 2.0F) * 0.2F;
         if (arm == HumanoidArm.LEFT) bodyY *= -1.0F;

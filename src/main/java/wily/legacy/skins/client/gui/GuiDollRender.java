@@ -6,13 +6,16 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 //? if >=26.2 {
 import net.minecraft.world.entity.EntityTypes;
 //?}
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.world.item.component.SwingAnimation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import wily.legacy.skins.client.render.RenderStateSkinIdAccess;
@@ -99,8 +102,9 @@ public final class GuiDollRender {
         state.showLeftPants = true;
         state.showRightPants = true;
         state.showCape = showCape;
-        state.attackArm = HumanoidArm.RIGHT;
-        state.attackTime = attackTime;
+        state.currentSwing = new LivingEntity.SwingDescription(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, 0);
+        state.mainArm = HumanoidArm.RIGHT;
+        state.swingAnimation = attackTime;
         state.isCrouching = crouching;
         state.skin = skin;
         return state;

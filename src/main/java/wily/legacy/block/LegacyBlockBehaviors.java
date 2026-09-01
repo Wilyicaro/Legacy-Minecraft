@@ -19,6 +19,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.stats.Stats;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -184,7 +185,7 @@ public class LegacyBlockBehaviors {
                 itemStack.consume(arrowCount, player);
                 //?}
                 ItemStack tippedArrow = LegacyItemUtil.setItemStackPotion(new ItemStack(Items.TIPPED_ARROW, arrowCount), be.getPotionContents());
-                player.getInventory().placeItemBackInInventory(tippedArrow);
+                player.getInventory().placeItemBackInInventory(tippedArrow, Prediction.PREDICTED);
                 player.awardStat(Stats.USE_CAULDRON);
                 player.awardStat(Stats.ITEM_USED.get(itemStack.getItem()));
                 int i = (int) Math.min(3, Math.ceil(arrowCount / 16d));

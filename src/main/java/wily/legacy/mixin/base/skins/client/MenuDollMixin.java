@@ -50,7 +50,7 @@ public abstract class MenuDollMixin {
     private static void consoleskins$applySyncArms(PlayerModel model, AvatarRenderState state, String skinId) {
         if (model == null || state == null || SkinIdUtil.isBlankOrAutoSelect(skinId)) return;
         if (!SkinPoseRegistry.hasPose(SkinPoseRegistry.PoseTag.SYNC_ARMS, skinId)) return;
-        if (state.pose != Pose.STANDING && state.pose != Pose.CROUCHING || state.attackTime > 0.0F) return;
+        if (state.pose != Pose.STANDING && state.pose != Pose.CROUCHING || state.swingAnimation > 0.0F) return;
         if (!(state instanceof RenderStateSkinIdAccess access) || access.consoleskins$isUsingItem() || access.consoleskins$isBlocking())
             return;
         float speedSq = access.consoleskins$getMoveSpeedSq();
