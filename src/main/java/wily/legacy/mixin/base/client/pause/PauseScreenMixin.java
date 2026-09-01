@@ -78,7 +78,7 @@ public class PauseScreenMixin extends Screen implements ControlTooltip.Event, Re
                 Button.builder(Component.translatable("gui.advancements"), button -> FactoryAPIClient.setScreen(LegacyAdvancementsScreen.getActualAdvancementsScreenInstance(this))).build()
         );
         if (LegacySaveCache.hasSaveSystem(minecraft))
-            renderableVList.addRenderable(saveButton = Button.builder(LegacyOptions.autoSaveInterval.get() > 0 ? LegacyComponents.DISABLE_AUTO_SAVE : LegacyComponents.SAVE_GAME, button -> FactoryAPIClient.setScreen(new ConfirmationScreen(this, LegacyOptions.autoSaveInterval.get() > 0 ? LegacyComponents.DISABLE_AUTO_SAVE : LegacyComponents.SAVE_GAME, LegacyOptions.autoSaveInterval.get() > 0 ? LegacyComponents.DISABLE_AUTO_SAVE_MESSAGE : LegacyComponents.SAVE_GAME_MESSAGE, b -> {
+            renderableVList.addRenderable(saveButton = Button.builder(LegacyOptions.autoSaveInterval.get() > 0 ? LegacyComponents.DISABLE_AUTO_SAVE : LegacyComponents.SAVE_GAME, button -> FactoryAPIClient.setScreen(new ConfirmationScreen(this, LegacyOptions.autoSaveInterval.get() > 0 ? Component.translatable("legacy.menu.disable_autosave_title") : LegacyComponents.SAVE_GAME, LegacyOptions.autoSaveInterval.get() > 0 ? LegacyComponents.DISABLE_AUTO_SAVE_MESSAGE : LegacyComponents.SAVE_GAME_MESSAGE, b -> {
                 if (LegacyOptions.autoSaveInterval.get() > 0) {
                     setAutoSave(0, button);
                     FactoryAPIClient.setScreen(PauseScreenMixin.this);
@@ -87,6 +87,7 @@ public class PauseScreenMixin extends Screen implements ControlTooltip.Event, Re
                 }
             }))).build());
         renderableVList.addRenderable(Button.builder(Component.translatable("menu.quit"), button -> FactoryAPIClient.setScreen(new ExitConfirmationScreen(this))).build());
+        /*? if fabric && >=26.1 {*/wily.legacy.client.screen.compat.FlashbackCompat.addBelowRecordingButtons(renderableVList, this);/*?}*/
     }
 
     //? if >1.20.1 {
@@ -117,6 +118,8 @@ public class PauseScreenMixin extends Screen implements ControlTooltip.Event, Re
 
         if (leaderboardsButton != null)
             leaderboardsButton.setMessage(LegacyOptions.legacyLeaderboards.get() ? Component.translatable("legacy.menu.leaderboards") : Component.translatable("gui.stats"));
+
+        /*? if fabric && >=26.1 {*/wily.legacy.client.screen.compat.FlashbackCompat.createSideRecordingButtons(this, renderables).forEach(this::addRenderableWidget);/*?}*/
     }
 
     @Override

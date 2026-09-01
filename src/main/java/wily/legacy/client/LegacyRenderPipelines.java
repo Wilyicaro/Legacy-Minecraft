@@ -28,6 +28,17 @@ public class LegacyRenderPipelines {
             *///?}
             .withColorTargetState(ColorTargetState.DEFAULT)
             .build());
+    public static final RenderPipeline LEGACY_HURT_FLASH = RenderPipelinesAccessor.register(
+            RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+                    .withLocation(Legacy4J.createModLocation("pipeline/hurt_flash"))
+                    .withShaderDefine("ALPHA_CUTOUT", 0.1F)
+                    .withShaderDefine("NO_OVERLAY")
+                    .withShaderDefine("PER_FACE_LIGHTING")
+                    .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                    .withDepthStencilState(new DepthStencilState(CompareOp.EQUAL, false))
+                    .withCull(false)
+                    .build()
+    );
     public static final RenderPipeline LEGACY_FLAT_CLOUDS = RenderPipelinesAccessor.register(
             RenderPipeline.builder(RenderPipelines.CLOUDS_SNIPPET)
                     .withLocation(Legacy4J.createModLocation("pipeline/flat_clouds"))

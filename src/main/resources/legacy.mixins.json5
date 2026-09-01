@@ -12,7 +12,9 @@
     "compat.jei.RecipesGuiMixin",
     "compat.jei.VanillaPluginMixin",
     //?}
+    "compat.replaymod.VideoRendererMixin",
     "client.GustParticleMixin",
+    "client.ItemStackClientMixin",
     "client.PanoramaRendererMixin",
     "client.GhostSlotsMixin",
     "client.MapDecorationRenderStateMixin",
@@ -23,6 +25,7 @@
     "client.crafter.CrafterScreenMixin",
     //? fabric || neoforge {
     "compat.sodium.FluidRendererFactoryMixin",
+    "compat.sodium.DefaultFluidRendererMixin",
     "compat.sodium.BlockRendererMixin",
     "compat.sodium.OcclusionCullerMixin",
     "compat.sodium.LevelSliceMixin",
@@ -112,6 +115,9 @@
     "client.GuiGameRendererMixin",
     "client.GuiGraphicsExtractorMixin",
     "client.gui.GuiMixin",
+    //? if >=26.1 && (forge || neoforge) {
+    /*"client.gui.ModdedGuiLayerMixin",
+    *///?}
     //? if >=26.1 {
     "client.gui.LocatorBarRendererMixin",
     //?}
@@ -205,6 +211,7 @@
     "client.BubbleParticleMixin",
     "client.gui.SubtitleOverlayMixin",
     "client.ItemPickupParticleMixin",
+    "client.gui.ContextualBarRendererMixin",
     "client.gui.ExperienceBarRendererMixin",
     "client.book.BookSignScreenMixin",
     "client.AbstractWidgetAccessor",
@@ -213,8 +220,6 @@
     "client.GuiEntityRendererMixin",
     "client.GuiRendererMixin",
     "client.bosshealth.EndDragonFightMixin",
-    "client.bosshealth.RaidMixin",
-    "client.bosshealth.WitherBossMixin",
     "client.GuiItemRenderStateMixin",
     "client.chat.ChatFormattingMixin",
     "client.StyleMixin",
@@ -261,7 +266,8 @@
     "client.RenderSystemMixin",
     "client.ClientBiomeMixin",
     "client.EnvironmentAttributeMapMixin",
-    "client.chat.ChatComponentDrawingMixin"
+    "client.chat.ChatComponentDrawingMixin",
+    "client.gui.JumpableVehicleBarRendererMixin"
   ],
   "mixins": [
     "ChunkTrackingViewMixin",
@@ -276,6 +282,7 @@
     "OldMinecartBehaviorMixin",
     "ServerExplosionMixin",
     "ItemMixin",
+    "InventoryMixin",
     "AbstractContainerMenuMixin",
     "IngredientMixin",
     "CauldronInteractionDispatcherAccessor",
@@ -307,6 +314,7 @@
     "mobcaps.ArmorStandItemMixin",
     "mobcaps.BoatItemMixin",
     "mobcaps.CarvedPumpkinBlockMixin",
+    "mobcaps.EndCrystalItemMixin",
     "mobcaps.HangingEntityItemMixin",
     "mobcaps.ItemFrameItemMixin",
     "mobcaps.NaturalSpawnerMixin",

@@ -94,6 +94,7 @@ dependencies {
 	compileOnly("net.caffeinemc:sodium-fabric:${prop("sodium_version")}")
 	compileOnly("maven.modrinth:iris:${prop("iris_version")}")
 	compileOnly("maven.modrinth:nostalgic-tweaks:${prop("nt_version")}")
+	compileOnly("maven.modrinth:flashback:${prop("flashback_version")}")
 	compileOnly("maven.modrinth:bisect-mod:z62iwoR1")
 	compileOnly("mezz.jei:jei-${jeiMcVersion}-fabric-api:${prop("jei_version")}") {
 		exclude("net.fabricmc")

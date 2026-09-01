@@ -34,6 +34,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
@@ -213,27 +214,37 @@ public class LegacyRenderUtil {
         FactoryGuiGraphics.of(GuiGraphicsExtractor).blit(isNight ? PANORAMA_NIGHT : PANORAMA_DAY, 0, 0, mc.options.panoramaSpeed().get().floatValue() * Util.getMillis() * GuiGraphicsExtractor.guiHeight() / 360 / 66.32f, 1, GuiGraphicsExtractor.guiWidth(), GuiGraphicsExtractor.guiHeight() + 2, GuiGraphicsExtractor.guiHeight() * 820 / 144, GuiGraphicsExtractor.guiHeight() + 2);
     }
 
-    public static void drawOutlinedString(GuiGraphicsExtractor graphics, Font font, Component component, int x, int y, int color, int outlineColor, float outline) {
-        drawOutlinedString(graphics, font, component.getVisualOrderText(), x, y, color, outlineColor, outline);
+    public static void drawOutlinedString(GuiGraphicsExtractor graphics, Font font, Component component, int x, int y, int color, int outlineColor, int outlineDownColor, float outline) {
+        drawOutlinedString(graphics, font, component.getVisualOrderText(), x, y, color, outlineColor, outlineDownColor, outline);
     }
 
-    public static void drawOutlinedString(GuiGraphicsExtractor graphics, Font font, FormattedCharSequence formattedCharSequence, int x, int y, int color, int outlineColor, float outline) {
-        drawStringOutline(graphics, font, formattedCharSequence, x, y, outlineColor, outline);
+    public static void drawOutlinedString(GuiGraphicsExtractor graphics, Font font, FormattedCharSequence formattedCharSequence, int x, int y, int color, int outlineColor, int outlineDownColor, float outline) {
+        drawStringOutline(graphics, font, formattedCharSequence, x, y, outlineColor, outlineDownColor, outline);
         graphics.text(font, formattedCharSequence, x, y, color, false);
     }
 
-    public static void drawStringOutline(GuiGraphicsExtractor graphics, Font font, FormattedCharSequence formattedCharSequence, int x, int y, int outlineColor, float outline) {
-        float[] translations = new float[]{0, outline, -outline};
-        for (float t : translations) {
-            for (float t1 : translations) {
-                if (t != 0 || t1 != 0) {
-                    graphics.pose().pushMatrix();
-                    graphics.pose().translate(t, t1);
-                    graphics.text(font, formattedCharSequence, x, y, outlineColor, false);
-                    graphics.pose().popMatrix();
-                }
-            }
-        }
+    public static void drawStringOutline(GuiGraphicsExtractor graphics, Font font, FormattedCharSequence formattedCharSequence, int x, int y, int outlineColor, int outlineDownColor, float outline) {
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(-outline, -outline);
+        graphics.text(font, formattedCharSequence, x, y, outlineColor, false);
+        graphics.pose().translate(outline, 0);
+        graphics.text(font, formattedCharSequence, x, y, outlineColor, false);
+        graphics.pose().translate(outline, 0);
+        graphics.text(font, formattedCharSequence, x, y, outlineColor, false);
+        graphics.pose().popMatrix();
+
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(outline, 0);
+        graphics.text(font, formattedCharSequence, x, y, outlineDownColor, false);
+        graphics.pose().translate(0, outline);
+        graphics.text(font, formattedCharSequence, x, y, outlineDownColor, false);
+        graphics.pose().translate(-outline, 0);
+        graphics.text(font, formattedCharSequence, x, y, outlineDownColor, false);
+        graphics.pose().translate(-outline, 0);
+        graphics.text(font, formattedCharSequence, x, y, outlineDownColor, false);
+        graphics.pose().translate(0, -outline);
+        graphics.text(font, formattedCharSequence, x, y, outlineColor, false);
+        graphics.pose().popMatrix();
     }
 
     public static boolean isMouseOver(double mouseX, double mouseY, double x, double y, int width, int height) {
@@ -824,7 +835,7 @@ public class LegacyRenderUtil {
             FactoryScreenUtil.enableDepthTest();
         }
 
-        if (/*cursor hidden check in case it isn't obvious*/!SDLMouse.SDL_GetWindowRelativeMouseMode(mc.getWindow().handle()) && !Legacy4JClient.controllerManager.isCursorDisabled && !LegacyOptions.hasSystemCursor()) {
+        if (!ReplayCompat.isRendering() && /*cursor hidden check in case it isn't obvious*/!SDLMouse.SDL_GetWindowRelativeMouseMode(mc.getWindow().handle()) && !Legacy4JClient.controllerManager.isCursorDisabled && !LegacyOptions.hasSystemCursor()) {
             graphics.pose().pushMatrix();
             graphics.pose().translate(Legacy4JClient.controllerManager.getVisualPointerX() + LegacyTipManager.getTipXOffset(), Legacy4JClient.controllerManager.getVisualPointerY());
             FactoryGuiGraphics.of(graphics).blitSprite(LegacyOptions.getUIMode().isFHD() ? LegacySprites.POINTER : LegacySprites.SMALL_POINTER, -8, -8, 16, 16);
@@ -834,7 +845,7 @@ public class LegacyRenderUtil {
 
     public static void renderPotionLevel(GuiGraphicsExtractor graphics, int i, int j, ItemStack itemStack) {
         if (!LegacyOptions.legacyPotionsBar.get()) return;
-        int potionLevel = LegacyItemUtil.getPotionLevel(itemStack);
+        int potionLevel = Math.min(LegacyItemUtil.getPotionLevel(itemStack), 4);
         if (potionLevel > 0) {
             int x = i + 3;
             int y = j + 13;
@@ -864,6 +875,18 @@ public class LegacyRenderUtil {
         else if (y < 0)
             return ScreenDirection.UP;
         return null;
+    }
+
+    public static int getBossBarTextColor(BossEvent.BossBarColor color) {
+        return (switch (color) {
+            case PINK -> CommonColor.DARK_PURPLE;
+            case BLUE -> CommonColor.DARK_BLUE;
+            case RED -> CommonColor.DARK_RED;
+            case GREEN -> CommonColor.GREEN;
+            case YELLOW -> CommonColor.YELLOW;
+            case PURPLE -> CommonColor.LIGHT_PURPLE;
+            case WHITE -> CommonColor.WHITE;
+        }).get();
     }
 
     public static boolean hasHorizontalArtifacts() {

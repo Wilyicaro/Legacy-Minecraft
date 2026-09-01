@@ -46,17 +46,9 @@ public abstract class ClientMinecraftServerMixin {
     @Final
     public LevelStorageSource.LevelStorageAccess storageSource;
 
-    @Shadow
-    private volatile boolean isSaving;
-    @Shadow
-    @Final
-    private Executor executor;
     //? if >1.20.2 {
     @Shadow
     private int ticksUntilAutosave;
-
-    @Shadow
-    public abstract Iterable<ServerLevel> getAllLevels();
 
     @Inject(method = "<init>", at = @At("RETURN"))
     //~ if >=26.2 'boolean bl, CallbackInfo ci' -> 'boolean bl, NotificationManager notificationManager, CallbackInfo ci'

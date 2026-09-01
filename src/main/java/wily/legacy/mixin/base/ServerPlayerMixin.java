@@ -3,6 +3,7 @@ package wily.legacy.mixin.base;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -28,12 +29,16 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import wily.factoryapi.base.config.FactoryConfig;
 import wily.legacy.config.LegacyCommonOptions;
 import wily.legacy.entity.LegacyPlayer;
 import wily.legacy.entity.LegacyPlayerInfo;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin extends Player implements LegacyPlayer, LegacyPlayerInfo {
@@ -48,6 +53,7 @@ public abstract class ServerPlayerMixin extends Player implements LegacyPlayer, 
     boolean disableExhaustion = false;
     boolean mayFlySurvival = false;
     boolean visible = true;
+    final Set<String> musicDiscHuntProgress = new HashSet<>();
 
     public ServerPlayerMixin(Level level, GameProfile gameProfile) {
         super(level, gameProfile);
@@ -63,6 +69,13 @@ public abstract class ServerPlayerMixin extends Player implements LegacyPlayer, 
     public abstract ServerLevel level();
 
     @Shadow @Final private MinecraftServer server;
+
+    //? if <1.21.1 {
+    /*@ModifyArg(method = "changeDimension", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/game/ClientboundGameEventPacket;<init>(Lnet/minecraft/network/protocol/game/ClientboundGameEventPacket$Type;F)V"), index = 1)
+    private float showEndPoemEveryTime(float value) {
+        return 1.0F;
+    }
+    *///?}
 
     @Override
     public GameProfile legacyMinecraft$getProfile() {
@@ -158,11 +171,17 @@ public abstract class ServerPlayerMixin extends Player implements LegacyPlayer, 
         this.visible = visible;
     }
 
+    @Override
+    public Set<String> getMusicDiscHuntProgress() {
+        return musicDiscHuntProgress;
+    }
+
     @Inject(method = "addAdditionalSaveData", at = @At("RETURN"))
     public void addAdditionalSaveData(ValueOutput valueOutput, CallbackInfo ci) {
         valueOutput.putBoolean("DisableExhaustion", isExhaustionDisabled());
         valueOutput.putBoolean("MayFlySurvival", mayFlySurvival());
         valueOutput.putBoolean("HostInvisible", !isVisible());
+        valueOutput.store("LegacyMusicDiscHunts", Codec.STRING.listOf(), musicDiscHuntProgress.stream().sorted().toList());
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("HEAD"))
@@ -170,6 +189,8 @@ public abstract class ServerPlayerMixin extends Player implements LegacyPlayer, 
         setDisableExhaustion(input.getBooleanOr("DisableExhaustion", false));
         setMayFlySurvival(input.getBooleanOr("MayFlySurvival", false));
         setVisibility(!input.getBooleanOr("HostInvisible", false));
+        musicDiscHuntProgress.clear();
+        input.read("LegacyMusicDiscHunts", Codec.STRING.listOf()).ifPresent(musicDiscHuntProgress::addAll);
     }
 
     @Inject(method = "startSleepInBed", at = @At("RETURN"), cancellable = true)

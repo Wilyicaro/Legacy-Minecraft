@@ -20,6 +20,7 @@ public class SDLControllerHandler implements Controller.Handler {
     private static final SDLControllerHandler INSTANCE = new SDLControllerHandler();
     private @Nullable IntBuffer actualIds = null;
     private boolean init = false;
+    private boolean loaded = false;
 
     public static SDLControllerHandler getInstance() {
         return INSTANCE;
@@ -33,7 +34,7 @@ public class SDLControllerHandler implements Controller.Handler {
     public void init() {
         if (!init) {
             tryDownloadAndApplyNewMappings();
-            init = true;
+            loaded = init = true;
         }
     }
 
@@ -65,15 +66,15 @@ public class SDLControllerHandler implements Controller.Handler {
             public ControlType getType() {
                 int type = SDLGamepad.SDL_GetGamepadType(controller);
                 return switch (type) {
-                    case SDLGamepad.SDL_GAMEPAD_TYPE_PS3 -> ControlType.get(ControlType.PS3);
-                    case SDLGamepad.SDL_GAMEPAD_TYPE_PS4 -> ControlType.get(ControlType.PS4);
-                    case SDLGamepad.SDL_GAMEPAD_TYPE_PS5 -> ControlType.get(ControlType.PS5);
-                    case SDLGamepad.SDL_GAMEPAD_TYPE_XBOX360 -> ControlType.get(ControlType.x360);
-                    case SDLGamepad.SDL_GAMEPAD_TYPE_XBOXONE -> ControlType.get(ControlType.xONE);
+                    case SDLGamepad.SDL_GAMEPAD_TYPE_PS3 -> ControlType.getOrEmpty(ControlType.PS3);
+                    case SDLGamepad.SDL_GAMEPAD_TYPE_PS4 -> ControlType.getOrEmpty(ControlType.PS4);
+                    case SDLGamepad.SDL_GAMEPAD_TYPE_PS5 -> ControlType.getOrEmpty(ControlType.PS5);
+                    case SDLGamepad.SDL_GAMEPAD_TYPE_XBOX360 -> ControlType.getOrEmpty(ControlType.x360);
+                    case SDLGamepad.SDL_GAMEPAD_TYPE_XBOXONE -> ControlType.getOrEmpty(ControlType.xONE);
                     case SDLGamepad.SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO,
                          SDLGamepad.SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR ->
-                            ControlType.get(ControlType.SWITCH);
-                    default -> ControlType.get(ControlType.STEAM);
+                            ControlType.getOrEmpty(ControlType.SWITCH);
+                    default -> ControlType.getOrEmpty(ControlType.STEAM);
                 };
             }
 

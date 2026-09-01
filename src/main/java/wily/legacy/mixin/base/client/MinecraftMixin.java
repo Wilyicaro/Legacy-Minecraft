@@ -46,6 +46,7 @@ import net.minecraft.world.entity.animal.feline.Cat;
 import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.decoration.ItemFrame;
 import net.minecraft.world.entity.monster.Shulker;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
@@ -139,6 +140,8 @@ public abstract class MinecraftMixin {
     @Unique
     private InteractionHand legacy$suppressedUseAnimationHand;
     @Unique
+    private InteractionHand legacy$quickUseAnimationHand;
+    @Unique
     private boolean legacy$resourceReloadMusic;
     @Shadow
     private int rightClickDelay;
@@ -226,6 +229,10 @@ public abstract class MinecraftMixin {
         }
     }
 
+    @WrapWithCondition(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;releaseUsingItem(Lnet/minecraft/world/entity/player/Player;)V"))
+    private boolean releaseUsingItem(MultiPlayerGameMode instance, Player player) {
+        return !((LegacyShieldPlayer) player).isAutoShielding();
+    }
 
     @WrapOperation(method = "handleKeybinds", slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;keyDrop:Lnet/minecraft/client/KeyMapping;"), to = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;keyUse:Lnet/minecraft/client/KeyMapping;")), at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;drop(Z)V"))
     private void handleDropSwing(LocalPlayer instance, boolean all, Operation<Void> original) {
@@ -234,20 +241,25 @@ public abstract class MinecraftMixin {
 
     @WrapOperation(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
     private boolean startUseItemSwing(LocalPlayer instance, InteractionHand hand, SwingAnimation animation, boolean sendToSwingingEntity, Operation<Boolean> original) {
-        if (!legacy$suppressedUseAnimation(hand)) return original.call(instance, hand, animation, sendToSwingingEntity);
+        if (legacy$quickUseAnimationHand != hand && !legacy$suppressedUseAnimation(hand)) return original.call(instance, hand, animation, sendToSwingingEntity);
         return false; // the return value is never used
     }
 
     @WrapWithCondition(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;itemUsed(Lnet/minecraft/world/InteractionHand;)V"))
     private boolean startUseItemItemUsed(ItemInHandRenderer renderer, InteractionHand hand) {
-        return !legacy$suppressedUseAnimation(hand);
+        return legacy$quickUseAnimationHand == hand || !legacy$suppressedUseAnimation(hand);
     }
 
     @WrapOperation(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;interact(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/EntityHitResult;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;"))
     private InteractionResult startUseItemInteract(MultiPlayerGameMode gameMode, Player player, Entity entity, EntityHitResult hit, InteractionHand hand, Operation<InteractionResult> original) {
-        boolean suppress = legacy$suppressesUseAnimation(hand);
+        boolean itemFrame = entity instanceof ItemFrame;
+        ItemStack item = itemFrame ? player.getItemInHand(hand).copy() : ItemStack.EMPTY;
+        boolean suppress = itemFrame || legacy$suppressesUseAnimation(hand);
         if (suppress) legacy$suppressedUseAnimationHand = hand;
         InteractionResult result = original.call(gameMode, player, entity, hit, hand);
+        if (itemFrame && result instanceof InteractionResult.Success && !ItemStack.matches(item, player.getItemInHand(hand))) {
+            ((LegacyItemInHandRenderer) self().gameRenderer.itemInHandRenderer).legacy$setRenderedItem(hand, item);
+        }
         legacy$rememberServerUseAnimation(hand, suppress, result);
         return result;
     }
@@ -261,6 +273,16 @@ public abstract class MinecraftMixin {
         InteractionResult result = original.call(gameMode, player, hand, hit);
         legacy$rememberServerUseAnimation(hand, suppress, result);
         legacy$playMissingUseAnimation(player, hand, item, state, result, suppress);
+        return result;
+    }
+
+    @WrapOperation(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;useItem(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;"))
+    private InteractionResult startUseItemUseItem(MultiPlayerGameMode gameMode, Player player, InteractionHand hand, Operation<InteractionResult> original) {
+        InteractionResult result = original.call(gameMode, player, hand);
+        if (result instanceof InteractionResult.Success) {
+            legacy$quickUseAnimationHand = hand;
+            legacy$rememberServerUseAnimation(hand, true, result);
+        }
         return result;
     }
 
@@ -408,6 +430,7 @@ public abstract class MinecraftMixin {
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void startUseItem(CallbackInfo ci) {
         legacy$suppressedUseAnimationHand = null;
+        legacy$quickUseAnimationHand = null;
         legacy$pauseShield();
         if (player != null && player.isSleeping()) {
             ClientPacketListener clientPacketListener = player.connection;
@@ -425,6 +448,7 @@ public abstract class MinecraftMixin {
     private void startUseItemReturn(CallbackInfo ci) {
         if (player.getAbilities().flying && player.isSprinting()) rightClickDelay = -1;
         legacy$suppressedUseAnimationHand = null;
+        legacy$quickUseAnimationHand = null;
     }
 
     @WrapOperation(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;useItemOn(Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;)Lnet/minecraft/world/InteractionResult;"))
@@ -462,12 +486,12 @@ public abstract class MinecraftMixin {
     }
 
     @WrapOperation(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;updateSource(Lnet/minecraft/client/Camera;)V"))
-    //? if <26.2 {
+            //? if <26.2 {
     /*public void runSoundTick(boolean bl, CallbackInfo ci) {
-    *///?} else {
+     *///?} else {
     public void runSoundTick(SoundManager instance, Camera camera, Operation<Void> original) {
         original.call(instance, camera);
-    //?}
+        //?}
         float deltaTicks = FactoryAPIClient.getPartialTick();
         realtimeDeltaTickResidual += deltaTicks;
         int i = (int) realtimeDeltaTickResidual;
@@ -542,10 +566,10 @@ public abstract class MinecraftMixin {
 
     //? if <26.2 {
     /*@WrapWithCondition(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;setScreen(Lnet/minecraft/client/gui/screens/Screen;)V", ordinal = 1))
-    *///?} else {
+     *///?} else {
     @WrapWithCondition(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;setScreen(Lnet/minecraft/client/gui/screens/Screen;)V"))
-    //?}
-    //~ if >=26.2 'Minecraft instance' -> 'Gui instance'
+            //?}
+            //~ if >=26.2 'Minecraft instance' -> 'Gui instance'
     private boolean handleKeybinds(Gui instance, Screen screen) {
         if (screen instanceof ReplaceableScreen s) s.setCanReplace(false);
         return true;

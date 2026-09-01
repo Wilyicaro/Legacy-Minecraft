@@ -15,7 +15,6 @@ import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.sounds.SoundSource;
@@ -36,7 +35,6 @@ import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
-import java.util.stream.Stream;
 
 import static wily.legacy.client.screen.ControlTooltip.*;
 import static wily.legacy.client.screen.ControlTooltip.getKeyIcon;
@@ -579,7 +577,8 @@ public class OptionsScreen extends PanelVListScreen {
                     super.tick();
                 }
             };
-            screen.renderableVList.addRenderables(globalPackSelector, selector);
+            if (LegacyOptions.legacySettingsMenus.get()) screen.renderableVList.addRenderables(0, globalPackSelector, selector);
+            else screen.renderableVList.addRenderables(globalPackSelector, selector);
             return screen;
         }));
         public static final Section ADVANCED_GRAPHICS = new Section(
@@ -642,9 +641,9 @@ public class OptionsScreen extends PanelVListScreen {
                                 LegacyOptions.legacyEvokerFangs,
                                 LegacyOptions.legacyDrownedHeight,
                                 LegacyOptions.legacyDrownedAnimation,
+                                LegacyOptions.legacySwimmingAnimation,
                                 LegacyOptions.legacyZombieAggressionAnimation,
                                 LegacyOptions.legacyEntityFireTint,
-                                LegacyOptions.legacyBossBars,
                                 LegacyOptions.legacyItemPickup,
                                 LegacyOptions.enhancedPistonMovingRenderer,
                                 LegacyOptions.legacyPotionsBar,
@@ -712,6 +711,7 @@ public class OptionsScreen extends PanelVListScreen {
                                         LegacyOptions.legacyItemTooltips,
                                         FactoryConfig::get,
                                         LegacyOptions.legacyItemTooltipScaling);
+                                o.renderableVList.addOptions(LegacyOptions.legacyItemRarity);
                             }
                         },
                         o -> {
@@ -744,7 +744,8 @@ public class OptionsScreen extends PanelVListScreen {
                                 LegacyOptions.legacyLeaderboards,
                                 LegacyOptions.legacyOverstackedItems,
                                 LegacyOptions.legacyHearts,
-                                LegacyOptions.legacyFont),
+                                LegacyOptions.legacyFont,
+                                LegacyOptions.legacyPinkBossBars),
                         o -> o.renderableVList.addMultSliderOption(LegacyOptions.hudDelay, 2),
                         o -> o.renderableVList.addOptions(
                                 LegacyOptions.screenshotToasts,
@@ -763,6 +764,7 @@ public class OptionsScreen extends PanelVListScreen {
                             o.renderableVList.addOptions(
                                     LegacyOptions.titleScreenFade,
                                     LegacyOptions.titleScreenVersionText,
+                                    LegacyOptions.legacyCreditsScreen,
                                     LegacyOptions.menusWithBackground,
                                     LegacyOptions.legacyIntroAndReloading,
                                     LegacyOptions.legacyLoadingAndConnecting,

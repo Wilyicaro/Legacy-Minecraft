@@ -425,13 +425,17 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer implements L
                 legacyAutoShielding = false;
                 return;
             }
+            legacyAutoShielding = true;
             if (!isUsingItem() || !getUseItem().is(getItemInHand(hand).getItem()) || getUsedItemHand() != hand) {
                 if (isUsingItem()) stopUsingItem();
                 startUsingItem(hand);
+                if (minecraft.gameMode != null) minecraft.gameMode.useItem((LocalPlayer) (Object) this, hand);
             }
-            legacyAutoShielding = true;
         } else {
-            if (legacyAutoShielding && isUsingItem() && getUseItem().getItem() instanceof ShieldItem) stopUsingItem();
+            if (legacyAutoShielding && isUsingItem() && getUseItem().getItem() instanceof ShieldItem) {
+                if (minecraft.gameMode != null) minecraft.gameMode.releaseUsingItem((LocalPlayer) (Object) this);
+                else stopUsingItem();
+            }
             legacyAutoShielding = false;
         }
     }
@@ -445,5 +449,9 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer implements L
     private boolean cancelSwingFromDropViaKeyboard(LocalPlayer instance, InteractionHand interactionHand, SwingAnimation swingAnimation, boolean b, Operation<Boolean> original) {
         if (PLAYER_DROPPING_VIA_KEYBOARD.isBound()) return false; // return value is not used
         return original.call(instance, interactionHand, swingAnimation, b);
+    }
+
+    public boolean isAutoShielding() {
+        return legacyAutoShielding;
     }
 }

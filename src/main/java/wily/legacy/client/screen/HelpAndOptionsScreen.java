@@ -49,7 +49,7 @@ public class HelpAndOptionsScreen extends RenderableVListScreen {
                                 LegacyOptions.of(Minecraft.getInstance().options.discreteMouseScroll())
                                 //? if <26.2 {
                                 /*, LegacyOptions.of(Minecraft.getInstance().options.touchscreen())
-                                *///?}
+                                 *///?}
                         )))));
     }
 
@@ -60,12 +60,16 @@ public class HelpAndOptionsScreen extends RenderableVListScreen {
                 Button.builder(Component.translatable("legacy.options.selectedController"), button -> FactoryAPIClient.setScreen(new ControllerMappingScreen(r.getScreen()))).build()));
     }
 
+    private static WinScreen createCredits(Runnable onFinished) {
+        return LegacyOptions.legacyCreditsScreen.get() ? new LegacyCreditsScreen(onFinished) : new WinScreen(false, onFinished);
+    }
+
     private static Screen createCreditsScreen(Screen parent) {
         if (LegacyOptions.legacySettingsMenus.get()) {
             return new WinScreen(false, () -> FactoryAPIClient.setScreen(parent));
         }
         return new RenderableVListScreen(parent, Component.translatable("credits_and_attribution.screen.title"), r -> r.addRenderables(
-                openScreenButton(Component.translatable("credits_and_attribution.button.credits"), () -> new WinScreen(false, () -> FactoryAPIClient.setScreen(r.getScreen()))).build(),
+                openScreenButton(Component.translatable("credits_and_attribution.button.credits"), () -> createCredits(() -> FactoryAPIClient.setScreen(r.getScreen()))).build(),
                 Button.builder(Component.translatable("credits_and_attribution.button.attribution"), b -> FactoryAPIClient.setScreen(ConfirmationScreen.createLinkScreen(r.getScreen(), "https://aka.ms/MinecraftJavaAttribution"))).build(),
                 Button.builder(Component.translatable("credits_and_attribution.button.licenses"), b -> FactoryAPIClient.setScreen(ConfirmationScreen.createLinkScreen(r.getScreen(), "https://aka.ms/MinecraftJavaLicenses"))).build()));
     }
@@ -85,7 +89,7 @@ public class HelpAndOptionsScreen extends RenderableVListScreen {
     private void reinstallContent(Button button) {
         setReinstallButtonActive(button, false);
         ContentReinstaller.reinstallInstalledContent().whenComplete((result, throwable) ->
-            Minecraft.getInstance().execute(() -> finishReinstallContent(button, result, throwable))
+                Minecraft.getInstance().execute(() -> finishReinstallContent(button, result, throwable))
         );
     }
 
