@@ -24,7 +24,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
@@ -245,8 +245,8 @@ public abstract class MinecraftMixin {
         return false; // the return value is never used
     }
 
-    @WrapWithCondition(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;itemUsed(Lnet/minecraft/world/InteractionHand;)V"))
-    private boolean startUseItemItemUsed(ItemInHandRenderer renderer, InteractionHand hand) {
+    @WrapWithCondition(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;itemUsed(Lnet/minecraft/world/InteractionHand;)V"))
+    private boolean startUseItemItemUsed(LocalPlayer instance, InteractionHand hand) {
         return legacy$quickUseAnimationHand == hand || !legacy$suppressedUseAnimation(hand);
     }
 
@@ -258,7 +258,7 @@ public abstract class MinecraftMixin {
         if (suppress) legacy$suppressedUseAnimationHand = hand;
         InteractionResult result = original.call(gameMode, player, entity, hit, hand);
         if (itemFrame && result instanceof InteractionResult.Success && !ItemStack.matches(item, player.getItemInHand(hand))) {
-            ((LegacyItemInHandRenderer) self().gameRenderer.itemInHandRenderer).legacy$setRenderedItem(hand, item);
+            ((LegacyItemInHandRenderer) self().gameRenderer.gameRenderState().levelRenderState.playerRenderState.firstPersonHandsAndItems).legacy$setRenderedItem(hand, item);
         }
         legacy$rememberServerUseAnimation(hand, suppress, result);
         return result;

@@ -188,6 +188,7 @@
     *///?}
     "client.BackupConfirmScreenMixin",
     "client.PaintingRendererMixin",
+    "client.PlayerRenderStateMixin",
     "piston.PistonHeadRendererMixin",
     "client.WinScreenMixin",
     "client.gui.PlayerTabOverlayMixin",
@@ -228,7 +229,8 @@
     "client.ItemPickupParticleGroupMixin",
     "client.CloudRendererMixin",
     "client.CloudTextureDataAccessor",
-    "client.NameTagSubmitMixin",
+    // TODO 26.3
+//    "client.NameTagSubmitMixin",
     "client.EntityRendererMixin",
     // TODO 26.2
     //? if <26.2
@@ -267,6 +269,8 @@
     "client.ClientBiomeMixin",
     "client.EnvironmentAttributeMapMixin",
     "client.chat.ChatComponentDrawingMixin",
+    "client.LevelExtractorMixin",
+    "client.FirstPersonHandsAndItemsRenderStateMixin",
     "client.gui.JumpableVehicleBarRendererMixin"
   ],
   "mixins": [

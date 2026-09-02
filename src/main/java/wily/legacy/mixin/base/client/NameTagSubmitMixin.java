@@ -1,3 +1,4 @@
+/*
 package wily.legacy.mixin.base.client;
 
 import net.minecraft.client.renderer.SubmitNodeStorage;
@@ -7,8 +8,8 @@ import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import wily.legacy.client.LegacyNameTag;
 
-//~ if >=26.2 'SubmitNodeStorage.NameTagSubmit' -> 'NameTagFeatureRenderer.Submit'
-@Mixin(NameTagFeatureRenderer.Submit.class)
+// TODO 26.3, broken since 26.2, 26.3 snapshot 8 broke it even more
+//@Mixin(NameTagFeatureRenderer.Submit.class)
 public class NameTagSubmitMixin implements LegacyNameTag {
     float[] nameTagColor = null;
 
@@ -22,3 +23,4 @@ public class NameTagSubmitMixin implements LegacyNameTag {
         nameTagColor = color;
     }
 }
+*/

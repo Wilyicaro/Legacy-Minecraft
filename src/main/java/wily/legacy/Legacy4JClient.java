@@ -29,6 +29,7 @@ import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.core.*;
 import net.minecraft.world.InteractionHand;
 //? if >=26.2 {
@@ -233,6 +234,10 @@ public class Legacy4JClient {
             LegacyOptions.classicStonecutting.set(LegacyOptions.classicStonecutting.get());
             LegacyOptions.classicLoom.set(LegacyOptions.classicLoom.get());
         }
+    }
+
+    public static boolean isHostInvisible(PlayerRenderState playerState) {
+        return playerState != null && isHostInvisible(LegacyPlayerRenderState.of(playerState).legacy$playerUUID());
     }
 
     public static boolean isHostInvisible(Player player) {

@@ -27,7 +27,7 @@ public class LegacyActivationAnim {
 
     public static void display(Render render) {
         itemActivationRenderReplacement = render;
-        Minecraft.getInstance().gameRenderer.displayItemActivation(ItemStack.EMPTY);
+        Minecraft.getInstance().player.displayItemActivation(ItemStack.EMPTY);
     }
 
     public static void displayEffect(Holder<MobEffect> effect) {

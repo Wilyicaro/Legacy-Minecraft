@@ -6,7 +6,8 @@ import net.minecraft.util.LightCoordsUtil;
 //? if <26.2 {
 /*import net.minecraft.client.renderer.MultiBufferSource;
 *///?} else {
-import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
+// TODO 26.3
+//import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
 //?}
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
@@ -15,16 +16,17 @@ import org.joml.Matrix4fc;
 public interface LegacyNameTag {
     LegacyNameTag NEXT_SUBMIT = new Instance();
 
-    //~ if >=26.2 'SubmitNodeStorage.NameTagSubmit' -> 'NameTagFeatureRenderer.Submit'
-    static LegacyNameTag of(NameTagFeatureRenderer.Submit nameTagSubmit) {
-        return (LegacyNameTag) (Object) nameTagSubmit;
-    }
-
-    //~ if >=26.2 'SubmitNodeStorage.NameTagSubmit' -> 'NameTagFeatureRenderer.Submit'
-    static NameTagFeatureRenderer.Submit withColor(NameTagFeatureRenderer.Submit nameTagSubmit, float[] color) {
-        of(nameTagSubmit).setNameTagColor(color);
-        return nameTagSubmit;
-    }
+// TODO 26.3
+//    //~ if >=26.2 'SubmitNodeStorage.NameTagSubmit' -> 'NameTagFeatureRenderer.Submit'
+//    static LegacyNameTag of(NameTagFeatureRenderer.Submit nameTagSubmit) {
+//        return (LegacyNameTag) (Object) nameTagSubmit;
+//    }
+//
+//    //~ if >=26.2 'SubmitNodeStorage.NameTagSubmit' -> 'NameTagFeatureRenderer.Submit'
+//    static NameTagFeatureRenderer.Submit withColor(NameTagFeatureRenderer.Submit nameTagSubmit, float[] color) {
+//        of(nameTagSubmit).setNameTagColor(color);
+//        return nameTagSubmit;
+//    }
 
     static float getThickness(double distanceToCameraSq) {
         return Math.max(0.1f, (float) Math.sqrt(distanceToCameraSq) / 16f);

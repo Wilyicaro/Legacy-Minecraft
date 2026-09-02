@@ -1,47 +1,45 @@
 package wily.legacy.mixin.base.client;
 
-import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
+import com.llamalad7.mixinextras.expression.Definition;
+import com.llamalad7.mixinextras.expression.Expression;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.ItemInHandRenderer;
-import net.minecraft.util.LightCoordsUtil;
-
+import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.*;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CrossbowItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.injection.*;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import wily.legacy.Legacy4JClient;
 import wily.legacy.client.FirstPersonDropAnimation;
-import wily.legacy.client.LegacyItemInHandRenderer;
 import wily.legacy.client.LegacyOptions;
 
-@Mixin(ItemInHandRenderer.class)
-public abstract class ItemInHandRendererMixin implements LegacyItemInHandRenderer {
+@Mixin(FirstPersonHandsAndItemsRenderer.class)
+public abstract class ItemInHandRendererMixin {
     @Shadow
     @Final
     private Minecraft minecraft;
-
-    @Shadow
-    private ItemStack mainHandItem;
-
-    @Shadow
-    private ItemStack offHandItem;
-
-    @Shadow
-    protected abstract void renderPlayerArm(PoseStack arg, SubmitNodeCollector arg2, int i, float g, float h, HumanoidArm arg3);
 
     @Shadow
     protected abstract void applyItemArmTransform(PoseStack arg, HumanoidArm arg2, float f);
@@ -50,30 +48,29 @@ public abstract class ItemInHandRendererMixin implements LegacyItemInHandRendere
     protected abstract void applyItemArmAttackTransform(PoseStack arg, HumanoidArm arg2, float g);
 
     @Shadow
-    public abstract void renderItem(LivingEntity arg, ItemStack arg2, ItemDisplayContext arg3, PoseStack arg4, SubmitNodeCollector arg5, int i);
-
-    @Override
-    public void legacy$setRenderedItem(InteractionHand hand, ItemStack item) {
-        if (hand == InteractionHand.MAIN_HAND) mainHandItem = item;
-        else offHandItem = item;
-    }
+    protected abstract void renderPlayerArm(PoseStack arg, SubmitNodeCollector arg2, int i, float f, float g, HumanoidArm arg3, PlayerRenderState arg4);
 
     @Inject(method = "renderPlayerArm", at = @At(value = "HEAD"), cancellable = true)
-    private void renderPlayerArm(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, float f, float g, HumanoidArm humanoidArm, CallbackInfo ci) {
+    private void renderPlayerArm(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, float f, float g, HumanoidArm humanoidArm, PlayerRenderState playerState, CallbackInfo ci) {
         if (minecraft.player == null || minecraft.player.isRemoved()) ci.cancel();
     }
 
     @Inject(method = "renderMapHand", at = @At(value = "HEAD"), cancellable = true)
-    private void renderMapHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, HumanoidArm humanoidArm, CallbackInfo ci) {
+    private void renderMapHand(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, HumanoidArm humanoidArm, PlayerRenderState playerState, CallbackInfo ci) {
         if (minecraft.player == null || minecraft.player.isRemoved()) ci.cancel();
     }
 
-    //~ if >=26.2 'renderHandsWithItems' -> 'submitHandsWithItems'
-    @Inject(method = "submitHandsWithItems", at = @At("HEAD"))
-    public void renderItemLight(float f, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, LocalPlayer localPlayer, int i, CallbackInfo ci, @Local(ordinal = 0, argsOnly = true) LocalIntRef original) {
-        int light = getLight(localPlayer.getMainHandItem(), localPlayer.getOffhandItem());
+    @Definition(id = "playerState", local = @Local(type = PlayerRenderState.class, name = "playerState", argsOnly = true))
+    @Definition(id = "avatarRenderState", field = "Lnet/minecraft/client/renderer/state/level/PlayerRenderState;avatarRenderState:Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;")
+    @Definition(id = "lightCoords", field = "Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;lightCoords:I")
+    @Expression("playerState.avatarRenderState.lightCoords")
+    @WrapOperation(method = "submitHandsWithItems", at = @At("MIXINEXTRAS:EXPRESSION"))
+    public int renderItemLight(AvatarRenderState instance, Operation<Integer> original) {
+        int i = original.call(instance);
+        int light = getLight(instance.getMainHandItemStack(), instance.getUseItemStackForArm(instance.mainArm.getOpposite()));
         if (LegacyOptions.itemLightingInHand.get() && light > 0)
-            original.set(LightCoordsUtil.pack(light, LightCoordsUtil.sky(i)));
+            return LightCoordsUtil.pack(light, LightCoordsUtil.sky(i));
+        return i;
     }
 
     @Unique
@@ -81,56 +78,59 @@ public abstract class ItemInHandRendererMixin implements LegacyItemInHandRendere
         return Math.max(mainHand.getItem() instanceof BlockItem item ? item.getBlock().defaultBlockState().getLightEmission() : 0, offHand.getItem() instanceof BlockItem item ? item.getBlock().defaultBlockState().getLightEmission() : 0);
     }
 
-    @ModifyExpressionValue(method = "renderOneHandedMap", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isInvisible()Z"))
+    @ModifyExpressionValue(method = "renderOneHandedMap", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;isInvisible:Z", opcode = Opcodes.GETFIELD))
     private boolean allowFirstPersonHostInvisibleMapHand(boolean invisible) {
         return invisible && !Legacy4JClient.isHostInvisible(minecraft.player);
     }
 
-    @ModifyExpressionValue(method = "renderTwoHandedMap", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isInvisible()Z"))
+    @ModifyExpressionValue(method = "renderTwoHandedMap", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;isInvisible:Z", opcode = Opcodes.GETFIELD))
     private boolean allowFirstPersonHostInvisibleMapHands(boolean invisible) {
         return invisible && !Legacy4JClient.isHostInvisible(minecraft.player);
     }
 
-    //~ if >=26.2 'renderArmWithItem' -> 'submitArmWithItem' {
-    @ModifyExpressionValue(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;isInvisible()Z"))
+    @ModifyExpressionValue(method = "submitArmWithItem", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;isInvisible:Z", opcode = Opcodes.GETFIELD))
     private boolean allowFirstPersonHostInvisibleArm(boolean invisible) {
         return invisible && !Legacy4JClient.isHostInvisible(minecraft.player);
     }
 
     @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER))
-    private void renderItemInHand(AbstractClientPlayer abstractClientPlayer, float f, float g, InteractionHand interactionHand, float h, ItemStack itemStack, float i, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int j, CallbackInfo ci) {
+    private void renderItemInHand(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float f, float g, InteractionHand interactionHand, float h, ItemStack itemStack, float i, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int j, CallbackInfo ci) {
         int screenWidth = minecraft.getWindow().getScreenWidth();
         int screenHeight = minecraft.getWindow().getScreenHeight();
-        HumanoidArm humanoidArm = interactionHand == InteractionHand.MAIN_HAND ? abstractClientPlayer.getMainArm() : abstractClientPlayer.getMainArm().getOpposite();
+        HumanoidArm humanoidArm = interactionHand == InteractionHand.MAIN_HAND ? playerState.avatarRenderState.mainArm : playerState.avatarRenderState.mainArm.getOpposite();
         float d = (screenWidth - screenHeight * 16f / 9f) / screenWidth;
         if (d != 0) poseStack.translate((humanoidArm == HumanoidArm.RIGHT ? 1 : -1) * d / 4, 0, d / 4);
     }
 
     @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;pushPose()V", shift = At.Shift.AFTER), cancellable = true)
-    //~}
-    private void renderArmWithItem(AbstractClientPlayer abstractClientPlayer, float f, float g, InteractionHand interactionHand, float h, ItemStack itemStack, float i, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int j, CallbackInfo ci) {
-        HumanoidArm humanoidArm = interactionHand == InteractionHand.MAIN_HAND ? abstractClientPlayer.getMainArm() : abstractClientPlayer.getMainArm().getOpposite();
+    private void renderArmWithItem(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, float f, float g, InteractionHand interactionHand, float h, ItemStack itemStack, float i, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int j, CallbackInfo ci) {
+        HumanoidArm humanoidArm = interactionHand == InteractionHand.MAIN_HAND ? playerState.avatarRenderState.mainArm : playerState.avatarRenderState.mainArm.getOpposite();
         int k = humanoidArm == HumanoidArm.RIGHT ? 1 : -1;
-        if (interactionHand == InteractionHand.MAIN_HAND && FirstPersonDropAnimation.isActive(f) && !abstractClientPlayer.isUsingItem()) {
-            renderDropAnimation(abstractClientPlayer, itemStack, humanoidArm, h, i, f, poseStack, submitNodeCollector, j);
+        if (interactionHand == InteractionHand.MAIN_HAND && FirstPersonDropAnimation.isActive(f) && !playerState.avatarRenderState.isUsingItem) {
+            renderDropAnimation(playerState, state, itemStack, interactionHand, humanoidArm, h, i, f, poseStack, submitNodeCollector, j);
             ci.cancel();
             poseStack.popPose();
             return;
         }
-        if (abstractClientPlayer.getUseItem().is(Items.CROSSBOW)) {
-            if (abstractClientPlayer.isUsingItem() && abstractClientPlayer.getUseItemRemainingTicks() > 0 && abstractClientPlayer.getUsedItemHand() == interactionHand) {
-                if (!abstractClientPlayer.isInvisible() || Legacy4JClient.isHostInvisible(abstractClientPlayer)) {
+        AvatarRenderState avatarRenderState = playerState.avatarRenderState;
+        boolean isMainHand = interactionHand == InteractionHand.MAIN_HAND;
+        int useDuration = isMainHand ? state.mainHandUseDuration : state.offHandUseDuration;
+        int chargeDuration = isMainHand ? state.mainHandChargeDuration : state.offHandChargeDuration;
+
+        boolean charged = CrossbowItem.isCharged(itemStack);
+        if (avatarRenderState.getUseItemStackForArm(humanoidArm).is(Items.CROSSBOW)) {
+            if (avatarRenderState.isUsingItem && avatarRenderState.ticksUsingItem > 0 && playerState.avatarRenderState.useItemHand == interactionHand) {
+                if (!avatarRenderState.isInvisible || Legacy4JClient.isHostInvisible(playerState)) {
                     poseStack.pushPose();
-                    float duration = (float) CrossbowItem.getChargeDuration(abstractClientPlayer.getUseItem()/*? if >=1.20.5 {*/, abstractClientPlayer/*?}*/);
-                    float c = Mth.clamp((float) abstractClientPlayer.getTicksUsingItem() + f, 0.0F, duration);
+                    float c = Mth.clamp((float) useDuration - (state.useItemRemainingTicks - f + 1.0F), 0.0F, chargeDuration);
                     poseStack.mulPose(Axis.YN.rotationDegrees(k * 20.0F));
-                    poseStack.translate(k * Mth.lerp(c / duration, 0.2F, 0.85F), 0, 0.54);
-                    this.renderPlayerArm(poseStack, submitNodeCollector, j, -1.0f, 0.5f, humanoidArm.getOpposite());
+                    poseStack.translate(k * Mth.lerp(c / chargeDuration, 0.2F, 0.85F), 0, 0.54);
+                    this.renderPlayerArm(poseStack, submitNodeCollector, j, -1.0f, 0.5f, humanoidArm.getOpposite(), playerState);
                     poseStack.popPose();
                 }
                 applyItemTransforms(poseStack, h, humanoidArm, i, k);
-                float l = (float) itemStack.getUseDuration(/*? if >=1.20.5 {*/abstractClientPlayer/*?}*/) - ((float) abstractClientPlayer.getUseItemRemainingTicks() - f + 1.0F);
-                float m = l / (float) CrossbowItem.getChargeDuration(itemStack/*? if >=1.20.5 {*/, abstractClientPlayer/*?}*/);
+                float l = (float) useDuration - ((float) state.useItemRemainingTicks - f + 1.0F);
+                float m = l / (float) chargeDuration;
                 if (m > 1.0F) {
                     m = 1.0F;
                 }
@@ -148,30 +148,30 @@ public abstract class ItemInHandRendererMixin implements LegacyItemInHandRendere
                 poseStack.mulPose(Axis.YP.rotationDegrees((float) k * 25.0F));
             } else {
                 applyItemTransforms(poseStack, h, humanoidArm, i, k);
-                if (CrossbowItem.isCharged(itemStack) && h < 0.001F && interactionHand == InteractionHand.MAIN_HAND) {
+                if (charged && h < 0.001F && interactionHand == InteractionHand.MAIN_HAND) {
                     poseStack.translate((float) k * -0.641864F, 0.0F, 0.0F);
                     poseStack.mulPose(Axis.YP.rotationDegrees((float) k * 10.0F));
                 }
             }
-            this.renderItem(abstractClientPlayer, itemStack, humanoidArm == HumanoidArm.RIGHT ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, poseStack, submitNodeCollector, j);
+            (isMainHand ? state.mainHandRenderState : state.offHandRenderState).submit(poseStack, submitNodeCollector, j, OverlayTexture.NO_OVERLAY, 0);
             ci.cancel();
             poseStack.popPose();
-            return;
         }
     }
 
     @Unique
-    private void renderDropAnimation(AbstractClientPlayer player, ItemStack itemStack, HumanoidArm arm, float swingProgress, float equipProgress, float partialTick, PoseStack poseStack, SubmitNodeCollector collector, int light) {
+    private void renderDropAnimation(PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, ItemStack itemStack, InteractionHand hand, HumanoidArm arm, float swingProgress, float equipProgress, float partialTick, PoseStack poseStack, SubmitNodeCollector collector, int light) {
+        boolean isMainHand = hand == InteractionHand.MAIN_HAND;
         float progress = FirstPersonDropAnimation.progress(partialTick);
         float offset = Mth.sin(progress * (float) Math.PI);
         if (itemStack.isEmpty()) {
             poseStack.translate(0.0F, -0.5F * offset, 0.0F);
-            if (!player.isInvisible() || Legacy4JClient.isHostInvisible(player)) renderPlayerArm(poseStack, collector, light, equipProgress, swingProgress, arm);
+            if (!playerState.avatarRenderState.isInvisible || Legacy4JClient.isHostInvisible(playerState)) renderPlayerArm(poseStack, collector, light, equipProgress, swingProgress, arm, playerState);
             return;
         }
         applyItemArmTransform(poseStack, arm, equipProgress);
         poseStack.translate(0.0F, -0.5F * offset, 0.0F);
-        renderItem(player, itemStack, arm == HumanoidArm.RIGHT ? ItemDisplayContext.FIRST_PERSON_RIGHT_HAND : ItemDisplayContext.FIRST_PERSON_LEFT_HAND, poseStack, collector, light);
+        (isMainHand ? state.mainHandRenderState : state.offHandRenderState).submit(poseStack, collector, light, OverlayTexture.NO_OVERLAY, 0);
     }
 
     @Unique
@@ -183,22 +183,6 @@ public abstract class ItemInHandRendererMixin implements LegacyItemInHandRendere
         this.applyItemArmTransform(poseStack, humanoidArm, i);
         this.applyItemArmAttackTransform(poseStack, humanoidArm, h);
     }
-
-    //? if <1.21.4 {
-    /*@Inject(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;applyItemArmTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/HumanoidArm;F)V", shift = At.Shift.AFTER, ordinal = 4))
-    private void renderArmWithItemBlockAnim(AbstractClientPlayer abstractClientPlayer, float f, float g, InteractionHand interactionHand, float h, ItemStack itemStack, float i, PoseStack poseStack, MultiBufferSource multiBufferSource, int j, CallbackInfo ci) {
-        if (FactoryConfig.hasCommonConfigEnabled(LegacyCommonOptions.legacySwordBlocking) && !(itemStack.getItem() instanceof ShieldItem)) {
-            boolean bl = interactionHand == InteractionHand.MAIN_HAND;
-            HumanoidArm humanoidArm = bl ? abstractClientPlayer.getMainArm() : abstractClientPlayer.getMainArm().getOpposite();
-            int q = humanoidArm == HumanoidArm.RIGHT ? 1 : -1;
-            this.applyItemArmAttackTransform(poseStack, humanoidArm, h);
-            poseStack.translate(-0.14142136F, 0.08F, 0.14142136F);
-            poseStack.mulPose(Axis.XP.rotationDegrees(-102.25F));
-            poseStack.mulPose(Axis.YP.rotationDegrees((float)q * 13.365F));
-            poseStack.mulPose(Axis.ZP.rotationDegrees((float)q * 78.05F));
-        }
-    }
-    *///?}
 }
 
 

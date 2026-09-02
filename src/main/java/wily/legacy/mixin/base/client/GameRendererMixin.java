@@ -2,16 +2,15 @@ package wily.legacy.mixin.base.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.state.GameRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import org.joml.Matrix4fc;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
+import net.minecraft.world.item.ItemStack;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,12 +22,11 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import wily.factoryapi.FactoryAPI;
+import wily.legacy.client.LegacyActivationAnim;
 import wily.legacy.client.LegacyGamma;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacySaveCache;
-import wily.legacy.client.ScreenshotToast;
 import wily.legacy.entity.PlayerYBobbing;
-import wily.legacy.util.client.LegacyRenderUtil;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -50,14 +48,9 @@ public abstract class GameRendererMixin {
     @Shadow
     protected abstract void takeAutoScreenshot(Path path);
 
-    // TODO 26.2 ActualGuiMixin
-    //? if <26.2 {
-    /*@Inject(method = "extractGui", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/toasts/ToastManager;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", shift = At.Shift.AFTER))
-    private void extractGui(DeltaTracker deltaTracker, boolean bl, boolean bl2, CallbackInfo ci, @Local GuiGraphicsExtractor graphics) {
-        LegacyRenderUtil.renderGameOverlay(graphics);
-        ScreenshotToast.render(graphics);
-    }
-    *///?}
+    @Shadow
+    @Final
+    private GameRenderState gameRenderState;
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V", shift = At.Shift.AFTER))
     private void render(CallbackInfo ci) {
@@ -89,8 +82,8 @@ public abstract class GameRendererMixin {
         if (!LegacyOptions.displayHUD.get()) cir.setReturnValue(false);
     }
 
-    @WrapWithCondition(method = "render3dHud", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V"))
-    private boolean renderLevel(GameRenderer instance, CameraRenderState cameraState, GpuTextureView depthTextureView) {
+    @WrapWithCondition(method = "render3dHud", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lcom/mojang/renderpearl/api/textures/GpuTextureView;)V"))
+    private boolean renderLevel(GameRenderer instance, CameraRenderState cameraRenderState, PlayerRenderState playerRenderState, GpuTextureView gpuTextureView) {
         return LegacyOptions.displayHand.get();
     }
 
@@ -110,5 +103,11 @@ public abstract class GameRendererMixin {
                     }
                 }
         );
+    }
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    private void tick(CallbackInfo ci) {
+        if (!(this.gameRenderState.levelRenderState.playerRenderState.itemActivation instanceof PlayerRenderState.ItemActivationRenderState state && state.item instanceof ItemStack stack && stack.isEmpty()) && LegacyActivationAnim.itemActivationRenderReplacement != null)
+            LegacyActivationAnim.itemActivationRenderReplacement = null;
     }
 }
