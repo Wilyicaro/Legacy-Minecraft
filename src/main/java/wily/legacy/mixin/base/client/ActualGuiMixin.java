@@ -26,7 +26,8 @@ import wily.legacy.Legacy4JClient;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyTipManager;
 import wily.legacy.client.ScreenshotToast;
-import wily.legacy.client.screen.ControlTooltip;
+import wily.legacy.client.control.tooltip.ControlTooltip;
+import wily.legacy.client.control.tooltip.ControlTooltipRenderer;
 import wily.legacy.client.screen.LegacyAdvancementsScreen;
 import wily.legacy.client.screen.LegacyLoading;
 import wily.legacy.client.screen.OverlayPanelScreen;
@@ -35,7 +36,7 @@ import wily.legacy.util.client.LegacyRenderUtil;
 import wily.legacy.util.client.LegacySoundUtil;
 
 @Mixin(Gui.class)
-public abstract class ActualGuiMixin implements ControlTooltip.Event {
+public abstract class ActualGuiMixin implements ControlTooltip.Listener {
     @Shadow
     @Final
     private Minecraft minecraft;
@@ -70,8 +71,8 @@ public abstract class ActualGuiMixin implements ControlTooltip.Event {
         if (newScreen == null && minecraft.level != null) {
             LegacyGuiElements.lastGui = Util.getMillis();
             Gui gui = (Gui) (Object) this;
-            ControlTooltip.Event.of(gui).setupControlTooltips();
-            ControlTooltip.Renderer.GUI_EVENT.invoker.accept(gui, ControlTooltip.Event.of(gui).getControlTooltips());
+            ControlTooltip.Listener.of(gui).setupControlTooltips();
+            ControlTooltipRenderer.GUI_EVENT.invoker.accept(gui, ControlTooltip.Listener.of(gui).getControlTooltips());
         }
     }
 
@@ -87,8 +88,8 @@ public abstract class ActualGuiMixin implements ControlTooltip.Event {
 
     @Inject(method = "setScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;added()V"))
     private void addedScreen(Screen screen, CallbackInfo ci) {
-        ControlTooltip.Event.of(screen).setupControlTooltips();
-        ControlTooltip.Renderer.SCREEN_EVENT.invoker.accept(screen, ControlTooltip.Event.of(screen).getControlTooltips());
+        ControlTooltip.Listener.of(screen).setupControlTooltips();
+        ControlTooltipRenderer.SCREEN_EVENT.invoker.accept(screen, ControlTooltip.Listener.of(screen).getControlTooltips());
         LegacyTipManager.resetTipOffset(true);
     }
 

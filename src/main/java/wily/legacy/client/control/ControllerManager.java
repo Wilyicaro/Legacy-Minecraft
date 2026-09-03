@@ -1,4 +1,4 @@
-package wily.legacy.client.controller;
+package wily.legacy.client.control;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
@@ -33,7 +33,6 @@ import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyTipManager;
 import wily.legacy.client.ReplayCompat;
 import wily.legacy.client.screen.LegacyMenuAccess;
-import wily.legacy.entity.LegacyPlayerInfo;
 import wily.legacy.mixin.base.client.KeyboardHandlerAccessor;
 import wily.legacy.mixin.base.client.MouseHandlerAccessor;
 import wily.legacy.util.client.LegacySoundUtil;
@@ -303,7 +302,7 @@ public class ControllerManager {
                     minecraft.setLastInputType(InputType.KEYBOARD_ARROW);
                     FactoryAPIClient.getScreen().afterKeyboardAction();
                 }
-                Controller.Event.of(FactoryAPIClient.getScreen()).bindingStateTick(state);
+                Controller.Listener.of(FactoryAPIClient.getScreen()).bindingStateTick(state);
                 if (FactoryAPIClient.getScreen() == null) break s;
 
                 if (!isCursorDisabled) {
@@ -367,7 +366,7 @@ public class ControllerManager {
                         FactoryAPIClient.getScreen().mouseDragged(getMouseEvent(0), 0, 0);
                         LegacySoundUtil.playSimpleUISound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f);
                     }
-                    int mouseClick = Controller.Event.of(FactoryAPIClient.getScreen()).getBindingMouseClick(state);
+                    int mouseClick = Controller.Listener.of(FactoryAPIClient.getScreen()).getBindingMouseClick(state);
                     if (mouseClick != 0 &&
                             (!state.is(ControllerBinding.LEFT_TRIGGER) || (FactoryAPIClient.getScreen() instanceof LegacyMenuAccess<?> a && a.isOutsideClick(mouseClick)))) {
                         isControllerSimulatingInput = true;
@@ -381,7 +380,7 @@ public class ControllerManager {
 
                 ControllerBinding<?> cursorBinding = LegacyKeyMapping.of(Legacy4JClient.keyToggleCursor).getBinding();
                 if (cursorBinding != null && state.is(cursorBinding) && state.canClick()) toggleCursor();
-                Controller.Event.of(FactoryAPIClient.getScreen()).simulateKeyAction(this, state);
+                Controller.Listener.of(FactoryAPIClient.getScreen()).simulateKeyAction(this, state);
                 if (state.is(ControllerBinding.RIGHT_STICK) && state instanceof BindingState.Axis stick && Math.abs(stick.y) > Math.abs(stick.x) && state.pressed && state.canClick())
                     FactoryAPIClient.getScreen().mouseScrolled(getPointerX(), getPointerY()/*? if >1.20.1 {*/, 0/*?}*/, Math.signum(-stick.y));
 
@@ -441,7 +440,7 @@ public class ControllerManager {
                     , component -> this.minecraft.execute(() -> FactoryAPIClient.getGuiOrHud(minecraft).getChat().addClientSystemMessage(component)));
         }
 
-        if (FactoryAPIClient.getScreen() != null) Controller.Event.of(FactoryAPIClient.getScreen()).controllerTick(controller);
+        if (FactoryAPIClient.getScreen() != null) Controller.Listener.of(FactoryAPIClient.getScreen()).controllerTick(controller);
         if (LegacyTipManager.getActualTip() != null) LegacyTipManager.getActualTip().controllerTick(controller);
     }
 
@@ -501,7 +500,7 @@ public class ControllerManager {
 
     public void simulateKeyAction(Predicate<BindingState> canSimulate, int key, int keyCode, BindingState state, boolean onlyScreen) {
         boolean clicked = state.pressed && state.canClick();
-        if (canSimulate.test(state) && (!Controller.Event.of(FactoryAPIClient.getScreen()).onceClickBindings(state) || state.released || state.onceClick(true))) {
+        if (canSimulate.test(state) && (!Controller.Listener.of(FactoryAPIClient.getScreen()).onceClickBindings(state) || state.released || state.onceClick(true))) {
             simulateKeyAction(key, keyCode, state, clicked, onlyScreen);
         }
     }
@@ -573,7 +572,7 @@ public class ControllerManager {
     }
 
     public void tryDisableCursor() {
-        if (getCursorMode().isAlways() || FactoryAPIClient.getScreen() == null || FactoryAPIClient.getScreen() instanceof Controller.Event e && !e.disableCursorOnInit())
+        if (getCursorMode().isAlways() || FactoryAPIClient.getScreen() == null || FactoryAPIClient.getScreen() instanceof Controller.Listener e && !e.disableCursorOnInit())
             return;
         disableCursor();
     }

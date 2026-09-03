@@ -1,4 +1,4 @@
-package wily.legacy.client.controller;
+package wily.legacy.client.control;
 
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
@@ -7,7 +7,6 @@ import org.lwjgl.sdl.SDLJoystick;
 import org.lwjgl.sdl.SDLStdinc;
 import org.lwjgl.system.MemoryUtil;
 import wily.legacy.Legacy4J;
-import wily.legacy.client.ControlType;
 
 import java.io.BufferedReader;
 import java.nio.ByteBuffer;
