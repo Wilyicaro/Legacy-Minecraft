@@ -1,7 +1,10 @@
 package wily.legacy.mixin.base.client;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -10,6 +13,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ShieldItem;
+import net.minecraft.world.item.component.SwingAnimation;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -19,11 +23,14 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import wily.factoryapi.FactoryAPIClient;
+import wily.legacy.client.FirstPersonDropAnimation;
 import wily.legacy.client.screen.CreativeModeScreen;
 import wily.legacy.entity.LegacyShieldPlayer;
 import wily.legacy.init.LegacyGameRules;
 import wily.legacy.util.LegacyBlockProtection;
 import wily.legacy.util.LegacyItemUtil;
+
+import static wily.legacy.Legacy4JClient.PLAYER_DROPPING_VIA_KEYBOARD;
 
 @Mixin(MultiPlayerGameMode.class)
 public class MultiplayerGameModeMixin {
@@ -72,5 +79,17 @@ public class MultiplayerGameModeMixin {
 
     private static boolean isOffhandSlot(Slot slot) {
         return slot.container instanceof Inventory && slot.getContainerSlot() == 40;
+    }
+
+
+    @Inject(method = "dropItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
+    private void drop(LocalPlayer player, boolean all, CallbackInfo ci) {
+        FirstPersonDropAnimation.start();
+    }
+
+    @WrapOperation(method = "dropItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
+    private boolean cancelSwingFromDropViaKeyboard(LocalPlayer instance, InteractionHand interactionHand, SwingAnimation swingAnimation, boolean b, Operation<Boolean> original) {
+        if (PLAYER_DROPPING_VIA_KEYBOARD.isBound()) return false; // return value is not used
+        return original.call(instance, interactionHand, swingAnimation, b);
     }
 }

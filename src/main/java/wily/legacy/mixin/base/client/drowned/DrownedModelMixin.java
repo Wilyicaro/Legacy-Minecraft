@@ -21,8 +21,8 @@ public class DrownedModelMixin extends ZombieModel {
         super(modelPart);
     }
 
-    @Inject(method = "setupAnim(Lnet/minecraft/client/renderer/entity/state/ZombieRenderState;)V", at = @At(value = "FIELD", target ="Lnet/minecraft/client/renderer/entity/state/ZombieRenderState;swimAmount:F", ordinal = 0), cancellable = true)
-    public void setupAnim(ZombieRenderState renderState, CallbackInfo ci) {
+    @Inject(method = "setupSwimAnimation(Lnet/minecraft/client/renderer/entity/state/ZombieRenderState;FF)V", at = @At("HEAD"), cancellable = true)
+    public void setupAnim(ZombieRenderState renderState, float animationPos, float swimAmount, CallbackInfo ci) {
         if (LegacyOptions.legacyDrownedAnimation.get()) {
             ci.cancel();
             if (renderState.swimAmount <= 0) return;

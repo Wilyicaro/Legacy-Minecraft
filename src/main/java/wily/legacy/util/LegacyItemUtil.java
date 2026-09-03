@@ -28,6 +28,7 @@ import net.minecraft.world.level.block.AbstractSkullBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BannerPatternLayers;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.material.Fluid;
 import wily.factoryapi.ItemContainerPlatform;
 import wily.factoryapi.base.config.FactoryConfig;
@@ -338,7 +339,7 @@ public class LegacyItemUtil {
     }
     public static boolean blockTransformerAffectsLocation(BlockTransformer transformer, final Level level, final RandomSource random, final BlockPos pos, Type type) {
         for (BlockTransformer.BlockTransformData transform : transformer.transforms()) {
-            if (transform.blockStateProvider().getOptionalState(level, random, pos) != null) {
+            if (transform.blockStateProvider().value() instanceof BlockStateProvider provider && provider.getOptionalState(level, random, pos) != null) {
                 if (type == Type.SCRAPE) {
                     return transform.sound().equals(SoundEvents.AXE_WAX_OFF);
                 }

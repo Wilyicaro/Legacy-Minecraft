@@ -234,9 +234,9 @@ public abstract class MinecraftMixin {
         return !((LegacyShieldPlayer) player).isAutoShielding();
     }
 
-    @WrapOperation(method = "handleKeybinds", slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;keyDrop:Lnet/minecraft/client/KeyMapping;"), to = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;keyUse:Lnet/minecraft/client/KeyMapping;")), at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;drop(Z)V"))
-    private void handleDropSwing(LocalPlayer instance, boolean all, Operation<Void> original) {
-        ScopedValue.where(Legacy4JClient.PLAYER_DROPPING_VIA_KEYBOARD, true).run(() -> original.call(instance, all));
+    @WrapOperation(method = "handleKeybinds", slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;keyDrop:Lnet/minecraft/client/KeyMapping;"), to = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;keyUse:Lnet/minecraft/client/KeyMapping;")), at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;dropItem(Lnet/minecraft/client/player/LocalPlayer;Z)V"))
+    private void handleDropSwing(MultiPlayerGameMode mode, LocalPlayer instance, boolean all, Operation<Void> original) {
+        ScopedValue.where(Legacy4JClient.PLAYER_DROPPING_VIA_KEYBOARD, true).run(() -> original.call(mode, instance, all));
     }
 
     @WrapOperation(method = "startUseItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
@@ -384,7 +384,7 @@ public abstract class MinecraftMixin {
             clicked = true;
         }
         if (FactoryAPIClient.getScreen() == null && !player.isSpectator() && !down && (legacy$dropKeyDown || clicked)) {
-            player.drop(hasControlDown());
+            gameMode.dropItem(player, hasControlDown());
         }
         legacy$dropKeyDown = down;
     }
