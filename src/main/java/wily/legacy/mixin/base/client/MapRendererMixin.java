@@ -75,7 +75,7 @@ public abstract class MapRendererMixin {
             if (isPlayerDecoration(type)) {
                 poseStack.pushPose();
                 poseStack.translate(0.0f + (float) mapDecoration.x / 2.0f + 64.0f, 0.0f + (float) mapDecoration.y / 2.0f + 64.0f, -0.02f);
-                poseStack.mulPose(Axis.ZP.rotationDegrees((float) (mapDecoration.rot * 360) / 16.0f));
+                poseStack.rotate(Axis.ZP.rotationDegrees((float) (mapDecoration.rot * 360) / 16.0f));
                 poseStack.scale(4.0f, 4.0f, 3.0f);
                 poseStack.translate(-0.125f, 0.125f, 0.0f);
                 Minecraft minecraft = Minecraft.getInstance();

@@ -89,7 +89,7 @@ public abstract class LivingEntityRendererMixin extends EntityRenderer<LivingEnt
         if (FactoryRenderStateExtension.Accessor.of(livingEntityRenderState).getExtension(LegacyVillagerRenderState.class) != null && FactoryRenderStateExtension.Accessor.of(livingEntityRenderState).getExtension(LegacyVillagerRenderState.class).isTrading && LegacyOptions.merchantTradingIndicator.get()) {
             poseStack.pushPose();
             poseStack.translate(0, livingEntityRenderState.boundingBoxHeight + 0.5f, 0);
-            poseStack.mulPose(cameraRenderState.orientation);
+            poseStack.rotate(cameraRenderState.orientation);
             poseStack.scale(1.0f, 1.0f, 0.0001f);
             ItemStackRenderState itemStackRenderState = new ItemStackRenderState();
             this.itemModelResolver.updateForTopItem(itemStackRenderState, legacy$emerald(), ItemDisplayContext.GROUND, Minecraft.getInstance().level, null, 0);

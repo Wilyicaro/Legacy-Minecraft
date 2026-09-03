@@ -20,7 +20,7 @@ public abstract class FogRendererMixin {
     @Unique
     private Vector4f legacy$exactUnderwaterFogColor;
 
-    @ModifyExpressionValue(method = "computeFogColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;redFloat(I)F"))
+    @ModifyExpressionValue(method = "computeFogColor", at = @At(value = "INVOKE", target = "Lorg/joml/Vector3fc;x()F"))
     private float legacy$useExactUnderwaterFogRed(float original, Camera camera, float partialTick, ClientLevel level) {
         if (LegacyUnderwaterFog.isEnabled() && camera.getFluidInCamera() == FogType.WATER) {
             legacy$exactUnderwaterFogColor = LegacyUnderwaterFog.getExactFogColor(level, camera);
@@ -31,12 +31,12 @@ public abstract class FogRendererMixin {
         return original;
     }
 
-    @ModifyExpressionValue(method = "computeFogColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;greenFloat(I)F"))
+    @ModifyExpressionValue(method = "computeFogColor", at = @At(value = "INVOKE", target = "Lorg/joml/Vector3fc;y()F"))
     private float legacy$useExactUnderwaterFogGreen(float original) {
         return legacy$exactUnderwaterFogColor == null ? original : legacy$exactUnderwaterFogColor.y;
     }
 
-    @ModifyExpressionValue(method = "computeFogColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;blueFloat(I)F"))
+    @ModifyExpressionValue(method = "computeFogColor", at = @At(value = "INVOKE", target = "Lorg/joml/Vector3fc;z()F"))
     private float legacy$useExactUnderwaterFogBlue(float original) {
         if (legacy$exactUnderwaterFogColor == null) {
             return original;

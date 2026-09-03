@@ -24,7 +24,7 @@ public class DrownedRendererMixin {
         float k = /*? if <1.21.2 {*//*drowned.getViewXRot(h)*//*?} else {*/renderState.xRot/*?}*/;
         float l = /*? if <1.21.2 {*//*drowned.isInWater()*//*?} else {*/renderState.isInWater/*?}*/ ? -90.0F - k : -90.0F;
         float m = Mth.lerp(j, 0.0F, l);
-        poseStack.mulPose(Axis.XP.rotationDegrees(m));
+        poseStack.rotate(Axis.XP.rotationDegrees(m));
         if (/*? if <1.21.2 {*//*drowned.isVisuallySwimming()*//*?} else {*/renderState.isVisuallySwimming/*?}*/) {
             poseStack.translate(0.0F, -1.0F, 0.3F);
         }

@@ -109,7 +109,7 @@ public class SubtitleOverlayMixin {
                 for (SubtitleOverlay.Subtitle subtitle2 : list) {
                     Component component = subtitle2.getText();
                     //? if >=1.20.5 {
-                    SubtitleOverlay.SoundPlayedAt soundPlayedAt = subtitle2.getClosest(vec3);
+                    SubtitleOverlay.SoundPlayedAt soundPlayedAt = subtitle2.getBestSubtitleCandidate(vec3);
                     if (soundPlayedAt == null) continue;
                     //?}
 

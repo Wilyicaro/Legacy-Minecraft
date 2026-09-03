@@ -1,5 +1,6 @@
 package wily.legacy.client;
 
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -9,6 +10,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.biome.Biome;
+import org.joml.Vector3fc;
 import org.joml.Vector4f;
 import wily.legacy.entity.LegacyLocalPlayer;
 
@@ -48,15 +50,15 @@ public final class LegacyUnderwaterFog {
         return LegacyBiomeOverride.hasDefaultWaterFogDistance();
     }
 
-    public static int getFogColor(ClientLevel level, Camera camera) {
+    public static Vector3fc getFogColor(ClientLevel level, Camera camera) {
         long now = Util.getMillis();
         Entity cameraEntity = camera.entity();
         update(level, cameraEntity, cameraEntity.blockPosition(), cameraEntity.getY(), now);
-        return packLceColor(
+        return ARGB.vector3fFromRGB24(packLceColor(
                 colorCurrentRed,
                 colorCurrentGreen,
                 colorCurrentBlue
-        );
+        ));
     }
 
     public static Vector4f getExactFogColor(ClientLevel level, Camera camera) {

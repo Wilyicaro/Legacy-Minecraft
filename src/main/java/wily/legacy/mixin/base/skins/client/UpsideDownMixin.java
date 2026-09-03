@@ -43,13 +43,13 @@ public abstract class UpsideDownMixin {
         if (!consoleskins$isUpsideDownSkin(state)) return;
         if (state.id == GuiDollRender.MENU_DOLL_ID) {
             poseStack.translate(0.0F, 2.0F, 0.0F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
             return;
         }
         if (state.isUpsideDown) return;
         if (state.isFallFlying) return;
         poseStack.translate(0.0F, state.boundingBoxHeight + 0.1F, 0.0F);
-        poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+        poseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
     }
 
     private static boolean consoleskins$isUpsideDownSkin(AvatarRenderState state) {

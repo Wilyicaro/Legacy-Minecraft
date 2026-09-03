@@ -26,6 +26,6 @@ public class FishRendererMixin {
         if (/*? if <1.21.2 {*//*entity.isInWater()*//*?} else {*/state.isInWater/*?}*/) return;
         boolean pufferfish = /*? if <1.21.2 {*//*entity instanceof Pufferfish*//*?} else {*/state instanceof PufferfishRenderState/*?}*/;
         float animationTime = /*? if <1.21.2 {*//*ageInTicks*//*?} else {*/state.ageInTicks/*?}*/;
-        poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.cos(animationTime * 0.25F) * 90.0F - (pufferfish ? 0.0F : 90.0F)));
+        poseStack.rotate(Axis.ZP.rotationDegrees(Mth.cos(animationTime * 0.25F) * 90.0F - (pufferfish ? 0.0F : 90.0F)));
     }
 }

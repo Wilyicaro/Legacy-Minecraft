@@ -3,6 +3,7 @@ package wily.legacy.mixin.base.client;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.fog.environment.AtmosphericFogEnvironment;
+import org.joml.Vector3fc;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,7 +18,7 @@ public abstract class AirBasedFogEnvironmentMixin {
         Camera camera,
         int renderDistanceChunks,
         float partialTick,
-        CallbackInfoReturnable<Integer> cir
+        CallbackInfoReturnable<Vector3fc> cir
     ) {
         if (!LegacyCloudAtmosphere.shouldUseConsoleAtmosphere(level)) {
             return;

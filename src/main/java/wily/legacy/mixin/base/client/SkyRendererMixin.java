@@ -86,7 +86,7 @@ public class SkyRendererMixin {
     }
 
     @Inject(method = "renderSunMoonAndStars", at = @At("RETURN"))
-    private void renderHaloRing(PoseStack poseStack, float sunAngle, /*? if >=1.21.11 {*/float moonAngle, float starAngle, MoonPhase moonPhase, /*?} else {*//*int moonPhase, *//*?}*/float rainLevel, float starBrightness, CallbackInfo ci) {
+    private void renderHaloRing(RenderPass pass, PoseStack poseStack, float sunAngle, float moonAngle, float starAngle, MoonPhase moonPhase, float rainLevel, float starBrightness, CallbackInfo ci) {
         LegacyHaloRing.render(poseStack);
     }
 

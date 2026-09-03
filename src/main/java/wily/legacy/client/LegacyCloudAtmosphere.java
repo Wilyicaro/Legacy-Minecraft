@@ -11,7 +11,9 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.dimension.DimensionType;
+import org.joml.Vector3f;
 import org.joml.Vector3fc;
+import org.joml.Vector4fc;
 import wily.factoryapi.FactoryAPI;
 //? if fabric || (>=1.21 && neoforge) {
 import wily.legacy.client.screen.compat.IrisCompat;
@@ -104,7 +106,7 @@ public final class LegacyCloudAtmosphere {
         }
 
         float sampledPartialTick = partialTick - Mth.floor(partialTick);
-        if (getSunriseColor(getTimeOfDay(level, sampledPartialTick)) == 0) {
+        if (ARGB.colorFromVector4f(getSunriseColor(getTimeOfDay(level, sampledPartialTick))) == 0) {
             return false;
         }
 
@@ -120,23 +122,23 @@ public final class LegacyCloudAtmosphere {
     }
 
 
-    private static int getSkyColor(ClientLevel level, Camera camera, float partialTick) {
+    private static Vector3fc getSkyColor(ClientLevel level, Camera camera, float partialTick) {
         float brightness = getDayBrightness(getTimeOfDay(level, partialTick));
-        int skyColor = getVisualColor(camera, EnvironmentAttributes.SKY_COLOR, partialTick);
+        Vector3fc skyColor = getVisualColor(camera, EnvironmentAttributes.SKY_COLOR, partialTick);
         float[] rgb = new float[]{
-            ARGB.redFloat(skyColor) * brightness,
-            ARGB.greenFloat(skyColor) * brightness,
-            ARGB.blueFloat(skyColor) * brightness
+            skyColor.x() * brightness,
+            skyColor.y() * brightness,
+            skyColor.z() * brightness
         };
 
         applyWeatherGreyscale(rgb, level.getRainLevel(partialTick), 0.6f);
         applyWeatherGreyscale(rgb, level.getThunderLevel(partialTick), 0.2f);
 
-        return ARGB.colorFromFloat(1.0f, rgb[0], rgb[1], rgb[2]);
+        return ARGB.vector3fFromRGB24(ARGB.colorFromFloat(1.0f, rgb[0], rgb[1], rgb[2]));
     }
 
 
-    public static int getAtmosphericFogColor(ClientLevel level, Camera camera, int renderDistanceChunks, float partialTick) {
+    public static Vector3fc getAtmosphericFogColor(ClientLevel level, Camera camera, int renderDistanceChunks, float partialTick) {
         if (!shouldUseConsoleAtmosphere(level)) {
             return getVisualColor(camera, EnvironmentAttributes.FOG_COLOR, partialTick);
         }
@@ -147,31 +149,31 @@ public final class LegacyCloudAtmosphere {
             : getVisualRgb(camera, EnvironmentAttributes.FOG_COLOR, partialTick);
 
         if (!isNightVisionActive(camera) && renderDistanceChunks >= 4) {
-            int sunriseColor = getSunriseColor(getTimeOfDay(level, partialTick));
-            if (sunriseColor != 0) {
+            Vector4fc sunriseColor = getSunriseColor(getTimeOfDay(level, partialTick));
+            if (ARGB.colorFromVector4f(sunriseColor) != 0) {
                 float sunriseBlend = getSunriseFogBlend(level, camera, partialTick, sunriseColor);
                 if (sunriseBlend > 0.0f) {
-                    rgb[0] = Mth.lerp(sunriseBlend, rgb[0], ARGB.redFloat(sunriseColor));
-                    rgb[1] = Mth.lerp(sunriseBlend, rgb[1], ARGB.greenFloat(sunriseColor));
-                    rgb[2] = Mth.lerp(sunriseBlend, rgb[2], ARGB.blueFloat(sunriseColor));
+                    rgb[0] = Mth.lerp(sunriseBlend, rgb[0], sunriseColor.x());
+                    rgb[1] = Mth.lerp(sunriseBlend, rgb[1], sunriseColor.y());
+                    rgb[2] = Mth.lerp(sunriseBlend, rgb[2], sunriseColor.z());
                 }
             }
         }
 
-        int skyColor = clearWeather ? getSkyColor(level, camera, partialTick) : getVisualColor(camera, EnvironmentAttributes.SKY_COLOR, partialTick);
+        Vector3fc skyColor = clearWeather ? getSkyColor(level, camera, partialTick) : getVisualColor(camera, EnvironmentAttributes.SKY_COLOR, partialTick);
         float skyBlend = getFogToSkyBlendFactor(renderDistanceChunks);
-        rgb[0] += (ARGB.redFloat(skyColor) - rgb[0]) * skyBlend;
-        rgb[1] += (ARGB.greenFloat(skyColor) - rgb[1]) * skyBlend;
-        rgb[2] += (ARGB.blueFloat(skyColor) - rgb[2]) * skyBlend;
+        rgb[0] += (skyColor.x() - rgb[0]) * skyBlend;
+        rgb[1] += (skyColor.y() - rgb[1]) * skyBlend;
+        rgb[2] += (skyColor.z() - rgb[2]) * skyBlend;
 
-        return ARGB.colorFromFloat(1.0f, rgb[0], rgb[1], rgb[2]);
+        return ARGB.vector3fFromRGB24(ARGB.colorFromFloat(1.0f, rgb[0], rgb[1], rgb[2]));
     }
 
 
-    public static int getSunriseColor(float timeOfDay) {
+    public static Vector4fc getSunriseColor(float timeOfDay) {
         float cosine = Mth.cos(timeOfDay * TWO_PI);
         if (cosine < -SunriseColors.SPAN || cosine > SunriseColors.SPAN) {
-            return 0;
+            return ARGB.vector4fFromARGB32(0);
         }
 
         float gradient = cosine / SunriseColors.SPAN * 0.5f + 0.5f;
@@ -179,10 +181,10 @@ public final class LegacyCloudAtmosphere {
         float red = Mth.lerp(gradient, ARGB.redFloat(SunriseColors.DARK), ARGB.redFloat(SunriseColors.BRIGHT));
         float green = Mth.lerp(gradient, ARGB.greenFloat(SunriseColors.DARK), ARGB.greenFloat(SunriseColors.BRIGHT));
         float blue = Mth.lerp(gradient, ARGB.blueFloat(SunriseColors.DARK), ARGB.blueFloat(SunriseColors.BRIGHT));
-        return ARGB.colorFromFloat(alpha, red, green, blue);
+        return ARGB.vector4fFromARGB32(ARGB.colorFromFloat(alpha, red, green, blue));
     }
 
-    public static int getSunriseAndSunsetColor(ClientLevel level, float partialTick) {
+    public static Vector4fc getSunriseAndSunsetColor(ClientLevel level, float partialTick) {
         return getSunriseColor(getTimeOfDay(level, partialTick));
     }
 
@@ -190,22 +192,22 @@ public final class LegacyCloudAtmosphere {
         float brightness = getDayBrightness(getTimeOfDay(level, partialTick));
         float redGreenBrightness = brightness * 0.94f + 0.06f;
         float blueBrightness = brightness * 0.91f + 0.09f;
-        int fogColor = getVisualColor(camera, EnvironmentAttributes.FOG_COLOR, partialTick);
+        Vector3fc fogColor = getVisualColor(camera, EnvironmentAttributes.FOG_COLOR, partialTick);
         return new float[]{
-            ARGB.redFloat(fogColor) * redGreenBrightness,
-            ARGB.greenFloat(fogColor) * redGreenBrightness,
-            ARGB.blueFloat(fogColor) * blueBrightness
+            fogColor.x() * redGreenBrightness,
+            fogColor.y() * redGreenBrightness,
+            fogColor.z() * blueBrightness
         };
     }
 
-    private static int getVisualColor(Camera camera, EnvironmentAttribute<Integer> attribute, float partialTick) {
+    private static Vector3fc getVisualColor(Camera camera, EnvironmentAttribute<Vector3fc> attribute, float partialTick) {
         return camera.attributeProbe().getValue(attribute, partialTick);
     }
 
 
-    private static float[] getVisualRgb(Camera camera, EnvironmentAttribute<Integer> attribute, float partialTick) {
-        int color = getVisualColor(camera, attribute, partialTick);
-        return new float[]{ARGB.redFloat(color), ARGB.greenFloat(color), ARGB.blueFloat(color)};
+    private static float[] getVisualRgb(Camera camera, EnvironmentAttribute<Vector3fc> attribute, float partialTick) {
+        Vector3fc color = getVisualColor(camera, attribute, partialTick);
+        return new float[]{color.x(), color.y(), color.z()};
     }
 
 
@@ -255,7 +257,7 @@ public final class LegacyCloudAtmosphere {
     }
 
 
-    private static float getSunriseFogBlend(ClientLevel level, Camera camera, float partialTick, int sunriseColor) {
+    private static float getSunriseFogBlend(ClientLevel level, Camera camera, float partialTick, Vector4fc sunriseColor) {
         float horizontalFacing = getSunriseHorizontalFacing(level, camera, partialTick);
         if (horizontalFacing <= 0.0f) {
             return 0.0f;
@@ -263,7 +265,7 @@ public final class LegacyCloudAtmosphere {
 
         Vector3fc look = camera.forwardVector();
         float horizonWeight = Mth.clamp((float) (1.0d - Math.abs(look.y()) * 1.0d), 0.0f, 1.0f);
-        float timeWeight = Mth.sqrt(ARGB.alphaFloat(sunriseColor));
+        float timeWeight = Mth.sqrt(ARGB.alphaFloat(ARGB.colorFromVector4f(sunriseColor)));
         return Mth.clamp(timeWeight * FogTuning.SUNRISE_TINT_STRENGTH * Mth.sqrt(horizontalFacing) * Mth.sqrt(horizonWeight), 0.0f, 1.0f);
     }
 

@@ -22,7 +22,7 @@ public class ConduitBlockEntityRendererMixin {
         poseStack.translate(0.5F, state.isActive ? -0.1125F : -0.3125F, 0.5F);
         ClientLevel level = Minecraft.getInstance().level;
         Integer rotation = level == null ? null : ConduitRotationCache.get(level, state.blockPos);
-        if (rotation != null) poseStack.mulPose(Axis.YP.rotationDegrees(-rotation * 22.5F));
+        if (rotation != null) poseStack.rotate(Axis.YP.rotationDegrees(-rotation * 22.5F));
         poseStack.translate(-0.5F, 0.0F, -0.5F);
     }
 

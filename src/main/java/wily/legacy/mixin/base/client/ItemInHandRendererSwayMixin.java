@@ -7,8 +7,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 
 @Mixin(FirstPersonHandsAndItemsRenderer.class)
 public class ItemInHandRendererSwayMixin {
-    //~ if >=26.2 'renderHandsWithItems' -> 'submitHandsWithItems'
-    @ModifyArg(method = "submitHandsWithItems", at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;"))
+    @ModifyArg(method = "submitHandsWithItems", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;rotateDegrees(Lcom/mojang/math/Axis;F)V"))
     public float renderHandsWithItems(float f) {
         return f * 0.5f;
     }

@@ -41,7 +41,7 @@ public class LegacyActivationAnim {
             renderTex(sprite, pose, source);
             pose.pushPose();
             pose.translate(0.5f, 0.5f, 0.5f);
-            pose.mulPose(Axis.ZP.rotationDegrees(180));
+            pose.rotate(Axis.ZP.rotationDegrees(180));
             pose.translate(-0.5f, -0.5f, -0.5f);
             renderTex(sprite, pose, source);
             pose.popPose();

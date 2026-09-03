@@ -20,7 +20,7 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.component.BlockTransformerMappings;
+import net.minecraft.world.item.component.BlockTransformers;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
@@ -316,14 +316,14 @@ public class LegacyItemUtil {
 
     // TODO
     public static boolean canScrape(ItemStack stack) {
-        BlockTransformer blockTransformer = stack.getComponents().get(DataComponents.BLOCK_TRANSFORMER);
+        Holder<BlockTransformer> blockTransformer = stack.getComponents().get(DataComponents.BLOCK_TRANSFORMER);
         if (blockTransformer == null) return false;
-        if (blockTransformer == BlockTransformerMappings.AXE) return true;
+        if (blockTransformer.is(BlockTransformers.AXE)) return true;
         return false;
     }
 
     public static boolean blockTransformerAffectsLocation(ItemStack stack, final Level level, final BlockPos pos, Type type) {
-        return stack.getComponents().get(DataComponents.BLOCK_TRANSFORMER) instanceof BlockTransformer t && blockTransformerAffectsLocation(t, level, level.getRandom(), pos, type);
+        return stack.getComponents().get(DataComponents.BLOCK_TRANSFORMER) instanceof Holder<BlockTransformer> t && t.value() instanceof BlockTransformer tr && blockTransformerAffectsLocation(tr, level, level.getRandom(), pos, type);
     }
 
     public static boolean blockTransformerAffectsLocation(BlockTransformer transformer, final Level level, final BlockPos pos, Type type) {

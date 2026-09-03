@@ -74,7 +74,7 @@ public abstract class GameRendererMixin {
     @Inject(method = "bobView", at = @At("RETURN"))
     private void bobView(CameraRenderState cameraRenderState, PoseStack poseStack, CallbackInfo ci) {
         float xAngle = PlayerYBobbing.getAngle(minecraft, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
-        if (xAngle != 0) poseStack.mulPose(Axis.XP.rotationDegrees(xAngle));
+        if (xAngle != 0) poseStack.rotate(Axis.XP.rotationDegrees(xAngle));
     }
 
     @Inject(method = "shouldRenderBlockOutline", at = @At("HEAD"), cancellable = true)

@@ -45,6 +45,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.joml.Vector4f;
 import wily.factoryapi.mixin.base.RenderPipelinesAccessor;
 import wily.legacy.Legacy4J;
@@ -105,13 +106,13 @@ public final class LegacyHaloRing {
         //~ if >=26.2 'getMainCamera' -> 'mainCamera'
         Camera camera = minecraft.gameRenderer.mainCamera();
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        int skyColor = /*? if >=1.21.11 {*/camera.attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, partialTick)/*?} else {*//*level.getSkyColor(camera.getPosition(), partialTick)*//*?}*/;
-        float luminance = (ARGB.redFloat(skyColor) * 2.0f + ARGB.greenFloat(skyColor) * 3.0f + ARGB.blueFloat(skyColor)) / 6.0f;
+        Vector3fc skyColor = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, partialTick);
+        float luminance = (skyColor.x() * 2.0f + skyColor.y() * 3.0f + skyColor.z()) / 6.0f;
         float brightness = 0.6f + Mth.clamp(luminance, 0.0f, 1.0f) * 0.4f;
 
         poseStack.pushPose();
-        poseStack.mulPose(Axis.XP.rotationDegrees(-90.0f));
-        poseStack.mulPose(Axis.YP.rotationDegrees(90.0f));
+        poseStack.rotate(Axis.XP.rotationDegrees(-90.0f));
+        poseStack.rotate(Axis.YP.rotationDegrees(90.0f));
         draw(poseStack.last().pose(), brightness);
         poseStack.popPose();
     }

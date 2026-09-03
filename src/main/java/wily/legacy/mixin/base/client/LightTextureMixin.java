@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import net.minecraft.client.renderer.state.LightmapRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.LightLayer;
@@ -66,6 +67,6 @@ public class LightTextureMixin {
 
     @ModifyExpressionValue(method = "extract", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/EnvironmentAttributeProbe;getValue(Lnet/minecraft/world/attribute/EnvironmentAttribute;F)Ljava/lang/Object;", ordinal = 0))
     public Object updateLightTexture(Object original) {
-        return CommonColor.BLOCK_LIGHT.get() & 0xFFFFFF;
+        return ARGB.vector3fFromRGB24(CommonColor.BLOCK_LIGHT.get() & 0xFFFFFF);
     }
 }

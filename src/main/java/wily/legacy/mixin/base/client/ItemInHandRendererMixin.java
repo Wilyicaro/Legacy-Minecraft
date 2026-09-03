@@ -123,7 +123,7 @@ public abstract class ItemInHandRendererMixin {
                 if (!avatarRenderState.isInvisible || Legacy4JClient.isHostInvisible(playerState)) {
                     poseStack.pushPose();
                     float c = Mth.clamp((float) useDuration - (state.useItemRemainingTicks - f + 1.0F), 0.0F, chargeDuration);
-                    poseStack.mulPose(Axis.YN.rotationDegrees(k * 20.0F));
+                    poseStack.rotate(Axis.YN.rotationDegrees(k * 20.0F));
                     poseStack.translate(k * Mth.lerp(c / chargeDuration, 0.2F, 0.85F), 0, 0.54);
                     this.renderPlayerArm(poseStack, submitNodeCollector, j, -1.0f, 0.5f, humanoidArm.getOpposite(), playerState);
                     poseStack.popPose();
@@ -144,13 +144,13 @@ public abstract class ItemInHandRendererMixin {
 
                 poseStack.translate(k * 0.2, -0.1F, m * 0.04F - 0.2);
                 poseStack.scale(1.0F, 1.0F, 1.0F + m * 0.2F);
-                poseStack.mulPose(Axis.ZP.rotationDegrees((float) k * 25.0F));
-                poseStack.mulPose(Axis.YP.rotationDegrees((float) k * 25.0F));
+                poseStack.rotate(Axis.ZP.rotationDegrees((float) k * 25.0F));
+                poseStack.rotate(Axis.YP.rotationDegrees((float) k * 25.0F));
             } else {
                 applyItemTransforms(poseStack, h, humanoidArm, i, k);
                 if (charged && h < 0.001F && interactionHand == InteractionHand.MAIN_HAND) {
                     poseStack.translate((float) k * -0.641864F, 0.0F, 0.0F);
-                    poseStack.mulPose(Axis.YP.rotationDegrees((float) k * 10.0F));
+                    poseStack.rotate(Axis.YP.rotationDegrees((float) k * 10.0F));
                 }
             }
             (isMainHand ? state.mainHandRenderState : state.offHandRenderState).submit(poseStack, submitNodeCollector, j, OverlayTexture.NO_OVERLAY, 0);

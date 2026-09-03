@@ -46,8 +46,8 @@ public abstract class FireworkEntityRendererMixin extends EntityRenderer<Firewor
             ci.cancel();
             LegacyFireworkRenderState renderState = FactoryRenderStateExtension.Accessor.of(fireworkRocketRenderState).getExtension(LegacyFireworkRenderState.class);
             poseStack.pushPose();
-            poseStack.mulPose(Axis.YP.rotationDegrees(renderState.yRot - 90.0F));
-            poseStack.mulPose(Axis.ZP.rotationDegrees(renderState.xRot));
+            poseStack.rotate(Axis.YP.rotationDegrees(renderState.yRot - 90.0F));
+            poseStack.rotate(Axis.ZP.rotationDegrees(renderState.xRot));
             submitNodeCollector.submitModel(model, new ArrowRenderState(), poseStack, RenderTypes.entityCutout(FIREWORK_LOCATION), fireworkRocketRenderState.lightCoords, OverlayTexture.NO_OVERLAY, fireworkRocketRenderState.outlineColor /*? if <26.3 {*//*, null*//*?}*/);
             poseStack.popPose();
             super.submit(fireworkRocketRenderState, poseStack, submitNodeCollector, cameraRenderState);
