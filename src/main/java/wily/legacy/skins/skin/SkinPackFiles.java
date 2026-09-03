@@ -9,19 +9,28 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.GsonHelper;
-import org.lwjgl.PointerBuffer;
+import org.lwjgl.sdl.SDLDialog;
+import org.lwjgl.sdl.SDLError;
+import org.lwjgl.sdl.SDLEvents;
+import org.lwjgl.sdl.SDLLog;
+import org.lwjgl.sdl.SDLProperties;
+import org.lwjgl.sdl.SDLStdinc;
+import org.lwjgl.sdl.SDL_DialogFileFilter;
 import org.lwjgl.system.MemoryStack;
-import org.lwjgl.util.tinyfd.TinyFileDialogs;
+import org.lwjgl.system.MemoryUtil;
 import wily.legacy.client.PackAlbum;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.ref.Reference;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 
 public final class SkinPackFiles {
     private SkinPackFiles() {
@@ -62,14 +71,75 @@ public final class SkinPackFiles {
     }
 
     public static Path choosePng(Minecraft minecraft, String title) {
-        try (MemoryStack stack = MemoryStack.stackPush()) {
-            PointerBuffer filters = stack.mallocPointer(1);
-            filters.put(stack.UTF8("*.png"));
-            filters.flip();
+        AtomicBoolean isDone = new AtomicBoolean(false);
+        AtomicReference<Path> selectedPath = new AtomicReference<>(null);
+
+        MemoryStack stack = MemoryStack.stackPush();
+        try {
             String startPath = minecraft == null || minecraft.gameDirectory == null ? "" : minecraft.gameDirectory.getAbsolutePath();
-            String path = TinyFileDialogs.tinyfd_openFileDialog(title, startPath, filters, "PNG Files", false);
-            return path == null || path.isBlank() ? null : Path.of(path);
+            int id = SDLProperties.SDL_CreateProperties();
+            if (id == 0) {
+                String s = SDLError.SDL_GetError();
+                SDLLog.SDL_Log("Error " + s);
+                stack.close();
+                return null;
+            }
+
+            SDL_DialogFileFilter sdlDialogFileFilter = SDL_DialogFileFilter.malloc(stack);
+            sdlDialogFileFilter.name(stack.UTF8("PNG Files"));
+            sdlDialogFileFilter.pattern(stack.UTF8("png"));
+
+            SDLProperties.SDL_SetStringProperty(id, "SDL.filedialog.title", title);
+            SDLProperties.SDL_SetStringProperty(id, "SDL.filedialog.location", startPath);
+            SDLProperties.SDL_SetBooleanProperty(id, "SDL.filedialog.many", false);
+
+            if (minecraft != null && minecraft.getWindow() != null) {
+                SDLProperties.SDL_SetPointerProperty(id, "SDL.filedialog.window", minecraft.getWindow().handle());
+            }
+
+            SDLProperties.SDL_SetPointerProperty(id, "SDL.filedialog.filters", sdlDialogFileFilter.address());
+            SDLProperties.SDL_SetNumberProperty(id, "SDL.filedialog.nfilters", 1);
+
+
+            SDLDialog.SDL_ShowFileDialogWithProperties(0, (userdata, filelist, filter) -> {
+                try {
+                    if (filelist == 0) {
+                        SDLLog.SDL_Log("Cancelled select");
+                        return;
+                    }
+                    long filePathAddress = MemoryUtil.memGetAddress(filelist);
+
+                    if (filePathAddress != 0) {
+                        String chosenPath = MemoryUtil.memUTF8(filePathAddress);
+                        selectedPath.set(Path.of(chosenPath));
+                        SDLLog.SDL_Log("User selected file: " + chosenPath);
+                    }
+                } finally {
+                    isDone.set(true);
+                }
+            }, 0, id);
+            SDLProperties.SDL_DestroyProperties(id);
+        } catch (Exception e) {
+            stack.close();
+            throw e;
         }
+
+        while (!isDone.get()) {
+            try {
+                Thread.sleep(16);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+
+            SDLEvents.SDL_PumpEvents();
+        }
+
+        stack.close();
+
+        Reference.reachabilityFence(isDone);
+
+        return selectedPath.get();
     }
 
     static boolean managesTargetDirectory(String folderName, String targetDir) {

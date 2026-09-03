@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -35,7 +36,7 @@ public class LevelExtractorMixin {
     private Minecraft minecraft;
 
     @Inject(method = "extractPlayerState", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/level/PlayerRenderState;avatarRenderState:Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;", opcode = Opcodes.PUTFIELD))
-    private <T extends PlayerRenderState & LegacyPlayerRenderState> void extractPlayerState(Camera camera, float deltaPartialTick, T state, CallbackInfo ci, @Local(name = "player") LocalPlayer player) {
+    private <T extends PlayerRenderState & LegacyPlayerRenderState> void extractPlayerState(Camera camera, DeltaTracker tracker, float deltaPartialTick, T state, CallbackInfo ci, @Local(name = "player") LocalPlayer player) {
         state.legacy$playerUUID(player.getUUID());
         state.legacy$fireResistance(player.hasEffect(MobEffects.FIRE_RESISTANCE));
     }

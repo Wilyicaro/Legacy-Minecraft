@@ -48,7 +48,7 @@ public class ServerGamePacketListenerImplMixin {
 
     @Inject(method = "handleUseItem", at = @At("HEAD"))
     private void handleUseItem(ServerboundUseItemPacket packet, CallbackInfo ci) {
-        if (!(player.getItemInHand(packet.getHand()).getItem() instanceof ShieldItem)) legacy$lowerShield();
+        if (!(player.getItemInHand(packet.hand()).getItem() instanceof ShieldItem)) legacy$lowerShield();
     }
 
     @Inject(method = "handleInteract", at = @At("HEAD"))

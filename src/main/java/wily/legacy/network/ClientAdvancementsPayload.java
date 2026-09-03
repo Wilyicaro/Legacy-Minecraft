@@ -4,11 +4,14 @@ package wily.legacy.network;
 /*import net.minecraft.advancements.AdvancementList;
  *///?} else {
 
+import io.netty.buffer.ByteBuf;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementTree;
 //?}
 import net.minecraft.advancements.Advancement;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import wily.factoryapi.base.network.CommonNetwork;
@@ -24,12 +27,12 @@ public record ClientAdvancementsPayload(/*? if >1.20.1 {*/List<AdvancementHolder
     public static /*? if >1.20.1 {*/ AdvancementTree/*?} else {*/ /*AdvancementList*//*?}*/ advancements = new /*? if >1.20.1 {*/AdvancementTree/*?} else {*//*AdvancementList*//*?}*/();
 
     public ClientAdvancementsPayload(CommonNetwork.PlayBuf buf) {
-        this(AdvancementHolder.LIST_STREAM_CODEC.decode(buf.get()));
+        this(ByteBufCodecs.<RegistryFriendlyByteBuf, AdvancementHolder>list().apply(AdvancementHolder.STREAM_CODEC).decode(buf.get()));
     }
 
     @Override
     public void encode(CommonNetwork.PlayBuf buf) {
-        AdvancementHolder.LIST_STREAM_CODEC.encode(buf.get(), collection);
+        ByteBufCodecs.<RegistryFriendlyByteBuf, AdvancementHolder>list().apply(AdvancementHolder.STREAM_CODEC).encode(buf.get(), collection);
     }
 
     @Override

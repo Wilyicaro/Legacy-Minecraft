@@ -52,7 +52,7 @@ public class LegacyAdvancementsScreen extends PanelVListScreen implements TabLis
             DisplayInfo displayInfo = a.advancement().display().orElse(null);
             if (displayInfo == null) return;
 
-            tabList.add(LegacyTabButton.Type.MIDDLE, LegacyTabButton.iconOf(displayInfo.getIcon().create()), displayInfo.getTitle(), b -> repositionElements());
+            tabList.add(LegacyTabButton.Type.MIDDLE, LegacyTabButton.iconOf(displayInfo.icon().create()), displayInfo.title(), b -> repositionElements());
             RenderableVList renderableVList = new RenderableVList(this).layoutSpacing(l -> 4).forceWidth(false).cyclic(false);
             renderableVLists.add(renderableVList);
             displayInfos.add(displayInfo);
@@ -77,7 +77,7 @@ public class LegacyAdvancementsScreen extends PanelVListScreen implements TabLis
     }
 
     public static AdvancementTree getActualAdvancements() {
-        return Legacy4JClient.hasModOnServer() ? ClientAdvancementsPayload.advancements : getAdvancements().getTree();
+        return Legacy4JClient.hasModOnServer() ? ClientAdvancementsPayload.advancements : getAdvancements().tree();
     }
 
     public static ClientAdvancements getAdvancements() {
@@ -123,13 +123,13 @@ public class LegacyAdvancementsScreen extends PanelVListScreen implements TabLis
         addRenderableOnly(((GuiGraphicsExtractor, i, j, f) -> {
             LegacyFontUtil.applySDFont(b -> GuiGraphicsExtractor.text(font, showDescription && !tabList.tabButtons.isEmpty() ? tabList.tabButtons.get(tabList.getIndex()).getMessage() : getTitle(), panel.x + (panel.width - font.width(showDescription && !tabList.tabButtons.isEmpty() ? tabList.tabButtons.get(tabList.getIndex()).getMessage() : getTitle())) / 2, panel.y + 10, CommonColor.GRAY_TEXT.get(), false));
             if (!displayInfos.isEmpty()) {
-                Identifier background = displayInfos.get(tabList.getIndex()).getBackground().orElse(null).texturePath();
+                Identifier background = displayInfos.get(tabList.getIndex()).background().orElse(null).texturePath();
                 if (background != null)
                     FactoryGuiGraphics.of(GuiGraphicsExtractor).blit(background, panel.x + 14, panel.y + 24, 0, 0, panelRecess.width - 4, 23, 16, 16);
             }
             LegacyRenderUtil.renderPanelTranslucentRecess(GuiGraphicsExtractor, panel.x + 12, panel.y + 22, panelRecess.width, 27);
             if (getFocused() instanceof AdvancementButton a)
-                GuiGraphicsExtractor.text(font, a.info.getTitle(), panel.x + (panel.width - font.width(a.info.getTitle())) / 2, panel.y + 32, 0xFFFFFFFF);
+                GuiGraphicsExtractor.text(font, a.info.title(), panel.x + (panel.width - font.width(a.info.title())) / 2, panel.y + 32, 0xFFFFFFFF);
         }));
         addRenderableOnly(panelRecess);
         tabList.init(panel.x, panel.y - 37, panel.width, 43, (b, i) -> {
@@ -205,7 +205,7 @@ public class LegacyAdvancementsScreen extends PanelVListScreen implements TabLis
         protected boolean unlocked;
 
         public AdvancementButton(int x, int y, int width, int height, AdvancementNode advancement, DisplayInfo info) {
-            super(x, y, width, height, info.getTitle());
+            super(x, y, width, height, info.title());
             this.info = info;
             this.id = advancement.holder().id();
             this.advancement = advancement.advancement();
@@ -219,7 +219,7 @@ public class LegacyAdvancementsScreen extends PanelVListScreen implements TabLis
             unlocked = (a = getAdvancements().get(id)) != null && (p = getAdvancements().progress.getOrDefault(a, null)) != null && p.isDone();
             if (lastUnlocked == unlocked && ((AbstractWidgetAccessor) this).getTooltip().get() != null) return;
             Component progressText = p == null || p.getProgressText() == null ? null : p.getProgressText();
-                    setTooltip(progressText == null ? Tooltip.create(info.getDescription()) : Tooltip.create(info.getDescription().copy().append("\n").append(progressText)));
+                    setTooltip(progressText == null ? Tooltip.create(info.description()) : Tooltip.create(info.description().copy().append("\n").append(progressText)));
         }
 
         public boolean isUnlocked() {
@@ -247,7 +247,7 @@ public class LegacyAdvancementsScreen extends PanelVListScreen implements TabLis
             GuiGraphicsExtractor.pose().pushMatrix();
             GuiGraphicsExtractor.pose().translate(getX() + (getWidth() - 32) / 2f, getY() + (getHeight() - 32) / 2f);
             GuiGraphicsExtractor.pose().scale(2f, 2f);
-            GuiGraphicsExtractor.fakeItem(info.getIcon().create(), 0, 0);
+            GuiGraphicsExtractor.fakeItem(info.icon().create(), 0, 0);
             GuiGraphicsExtractor.pose().popMatrix();
         }
 
