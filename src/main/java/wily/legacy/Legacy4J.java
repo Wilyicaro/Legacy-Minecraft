@@ -5,9 +5,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.item.component.Compostable;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.level.block.ComposterBlock;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import wily.factoryapi.base.network.CommonRecipeManager;
 import net.minecraft.world.item.*;
 import net.minecraft.world.phys.Vec3;
@@ -140,6 +142,7 @@ public class Legacy4J {
         ArmorStandPose.init();
         LegacyMobCaps.init();
         FactoryEvent.setItemComponent(Items.CAKE, DataComponents.MAX_STACK_SIZE, 64);
+        FactoryEvent.setItemComponent(Items.GRASS_BLOCK, DataComponents.COMPOSTABLE, new Compostable(ContextIntProviders.COMPOSTABLE_LOW));
         FactoryEvent.registerCommands(TipCommand::register);
         FactoryEvent.setup(Legacy4J::setup);
         FactoryEvent.serverStarted(Legacy4J::onServerStart);
@@ -157,10 +160,6 @@ public class Legacy4J {
         CommonRecipeManager.addRecipeTypeToSync(RecipeType.STONECUTTING);
 
         LegacyBlockBehaviors.setup();
-        // TODO
-        //? if <26.3 {
-        /*ComposterBlock.COMPOSTABLES.put(Items.GRASS_BLOCK, 0.3f);
-        *///?}
     }
 
     public static boolean isChunkPosVisibleInSquare(int centerX, int centerZ, int viewDistance, int x, int z, boolean offset) {
