@@ -201,6 +201,7 @@ public class Legacy4JClient {
     public static KnownListing<EntityType<?>> knownEntities;
     public static GameType defaultServerGameType;
     public static boolean trustPlayers = true;
+    public static boolean allowHostCheats;
     public static GameRules gameRules;
     public static Consumer<ServerPlayer> serverPlayerJoinConsumer;
     public static final ScopedValue<Object> PLAYER_DROPPING_VIA_KEYBOARD = ScopedValue.newInstance();
@@ -225,6 +226,7 @@ public class Legacy4JClient {
             if (minecraft.getConnection() != null && minecraft.getConnection().getPlayerInfo(s) instanceof LegacyPlayerInfo info)
                 info.copyFrom(i);
         });
+        if (FactoryAPIClient.getScreen() instanceof HostOptionsScreen screen) screen.refreshHostOptionsButton();
         LeaderboardsScreen.refreshStatsBoards(minecraft);
         if (FactoryAPIClient.getScreen() instanceof LeaderboardsScreen s && LeaderboardsScreen.statsBoards.get(s.selectedStatBoard).statsList.isEmpty())
             minecraft.executeIfPossible(() -> s.changeStatBoard(false));
@@ -774,7 +776,9 @@ public class Legacy4JClient {
 
     public static void onClientPlayerInfoChange() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (FactoryAPIClient.getScreen() instanceof HostOptionsScreen s) s.reloadPlayerButtons();
+        if (FactoryAPIClient.getScreen() instanceof PlayerHostOptionsScreen s) s.closeIfPlayerLeft();
+        else if (FactoryAPIClient.getScreen() instanceof ConfirmationScreen s && s.parent instanceof PlayerHostOptionsScreen playerOptions) playerOptions.closeIfPlayerLeft();
+        else if (FactoryAPIClient.getScreen() instanceof HostOptionsScreen s) s.reloadPlayerButtons();
         else if (FactoryAPIClient.getScreen() instanceof LeaderboardsScreen s) {
             s.rebuildRenderableVList(minecraft);
             UIAccessor.of(s).reloadUI();
