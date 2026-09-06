@@ -1,5 +1,6 @@
 package wily.legacy.mixin.base.client;
 
+import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
@@ -13,12 +14,23 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+import wily.factoryapi.base.client.FactoryOptions;
 import wily.legacy.client.LegacyChunkLoading;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LevelRendererAccessor;
 
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin implements LevelRendererAccessor {
+    @ModifyArgs(method = "lambda$addMainPass$0", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;createSampler(Lcom/mojang/renderpearl/api/textures/AddressMode;Lcom/mojang/renderpearl/api/textures/AddressMode;Lcom/mojang/renderpearl/api/textures/FilterMode;Lcom/mojang/renderpearl/api/textures/FilterMode;ILjava/util/OptionalDouble;)Lcom/mojang/renderpearl/api/textures/GpuSampler;"))
+    private void nearestMipmapSampling(Args args) {
+        if (!FactoryOptions.NEAREST_MIPMAP_SCALING.get() || !LegacyOptions.legacyLeafMipmaps.get()) return;
+        args.set(2, FilterMode.NEAREST);
+        args.set(3, FilterMode.NEAREST);
+    }
+
     // TODO 26.2 a lot of stuff moved to LevelExtractor
     //? if <26.2 {
     /*@Inject(method = "getLightCoords(Lnet/minecraft/client/renderer/LevelRenderer$BrightnessGetter;Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I", at = @At("RETURN"), cancellable = true)
@@ -82,7 +94,7 @@ public abstract class LevelRendererMixin implements LevelRendererAccessor {
         if (skyRenderer == null) return;
         //? if <26.2 {
         /*onResourceManagerReload(minecraft.getResourceManager());
-        *///?} else {
+         *///?} else {
         skyRenderer.close();
         skyRenderer = null;
         //?}

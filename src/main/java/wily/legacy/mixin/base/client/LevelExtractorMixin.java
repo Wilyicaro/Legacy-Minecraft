@@ -3,6 +3,7 @@ package wily.legacy.mixin.base.client;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
@@ -14,6 +15,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
+import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.state.BlockState;
 import org.objectweb.asm.Opcodes;
@@ -22,18 +24,31 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+import wily.factoryapi.base.client.FactoryOptions;
 import wily.factoryapi.util.ColorUtil;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyPlayerRenderState;
 
 import java.util.Collections;
 import java.util.List;
 
 @Mixin(LevelExtractor.class)
-public class LevelExtractorMixin {
+public abstract class LevelExtractorMixin {
     @Shadow
     @Final
     private Minecraft minecraft;
+
+
+    @Shadow
+    public abstract void resetSampler();
+
+    @Inject(method = "onResourceManagerReload", at = @At("TAIL"))
+    private void resetTerrainSampler(ResourceManager resourceManager, CallbackInfo ci) {
+        resetSampler();
+    }
 
     @Inject(method = "extractPlayerState", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/level/PlayerRenderState;avatarRenderState:Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;", opcode = Opcodes.PUTFIELD))
     private <T extends PlayerRenderState & LegacyPlayerRenderState> void extractPlayerState(Camera camera, DeltaTracker tracker, float deltaPartialTick, T state, CallbackInfo ci, @Local(name = "player") LocalPlayer player) {

@@ -24,8 +24,10 @@
     //?}
     "client.crafter.CrafterScreenMixin",
     //? fabric || neoforge {
+    "compat.sodium.BlendedColorProviderMixin",
     "compat.sodium.FluidRendererFactoryMixin",
     "compat.sodium.DefaultFluidRendererMixin",
+    "compat.sodium.ShaderLoaderMixin",
     "compat.sodium.BlockRendererMixin",
     "compat.sodium.OcclusionCullerMixin",
     "compat.sodium.LevelSliceMixin",
@@ -212,6 +214,7 @@
     "client.BubbleParticleMixin",
     "client.gui.SubtitleOverlayMixin",
     "client.ItemPickupParticleMixin",
+    "client.MipmapMetadataSectionMixin",
     "client.gui.ContextualBarRendererMixin",
     "client.gui.ExperienceBarRendererMixin",
     "client.book.BookSignScreenMixin",
@@ -313,6 +316,7 @@
     "EmptyMapItemMixin",
     "EntityTypeMixin",
     "FallingBlockEntityMixin",
+    "FireworkRocketEntityMixin",
     "FlowerBlockMixin",
     "FoodDataMixin",
     "GrowingPlantBlockMixin",
