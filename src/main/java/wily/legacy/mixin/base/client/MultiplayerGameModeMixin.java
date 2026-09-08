@@ -164,7 +164,7 @@ public class MultiplayerGameModeMixin {
 
 
     @Inject(method = "dropItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;swing(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/item/component/SwingAnimation;Z)Z"))
-    private void drop(LocalPlayer player, boolean all, CallbackInfo ci) {
+    private void playDropAnimation(LocalPlayer player, boolean all, CallbackInfo ci) {
         FirstPersonDropAnimation.start();
     }
 
