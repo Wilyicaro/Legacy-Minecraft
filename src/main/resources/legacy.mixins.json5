@@ -101,9 +101,7 @@
     "client.enchantment.EnchantmentScreenMixin",
     "client.EndCrystalModelMixin",
     "client.EndCrystalRendererMixin",
-    // TODO 26.2
-    //? if <26.2
-    //"client.NameTagFeatureMixin",
+    "client.NameTagFeatureMixin",
     "client.FileFixerProgressScreenMixin",
     "client.FireworkEntityRendererMixin",
     "client.AirBasedFogEnvironmentMixin",
@@ -235,12 +233,7 @@
     "client.ItemPickupParticleGroupMixin",
     "client.CloudRendererMixin",
     "client.CloudTextureDataAccessor",
-    // TODO 26.3
-//    "client.NameTagSubmitMixin",
     "client.EntityRendererMixin",
-    // TODO 26.2
-    //? if <26.2
-    //"client.NameTagFeatureRendererStorageMixin",
     "client.AvatarRendererMixin",
     "client.MovingBlockRenderStateMixin",
     "client.ClientAvatarStateMixin",

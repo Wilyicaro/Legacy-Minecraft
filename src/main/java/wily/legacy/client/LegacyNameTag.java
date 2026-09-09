@@ -1,95 +1,50 @@
 package wily.legacy.client;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.feature.TextFeatureRenderer;
 import net.minecraft.util.LightCoordsUtil;
-//? if <26.2 {
-/*import net.minecraft.client.renderer.MultiBufferSource;
-*///?} else {
-// TODO 26.3
-//import net.minecraft.client.renderer.feature.NameTagFeatureRenderer;
-//?}
-import net.minecraft.client.renderer.SubmitNodeStorage;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import org.joml.Matrix4fc;
+import wily.factoryapi.base.client.FactoryRenderStateExtension;
+import wily.factoryapi.util.ColorUtil;
+import wily.legacy.Legacy4JClient;
+import wily.legacy.entity.LegacyPlayerInfo;
 
-public interface LegacyNameTag {
-    LegacyNameTag NEXT_SUBMIT = new Instance();
+import java.util.UUID;
+import java.util.function.Consumer;
 
-// TODO 26.3
-//    //~ if >=26.2 'SubmitNodeStorage.NameTagSubmit' -> 'NameTagFeatureRenderer.Submit'
-//    static LegacyNameTag of(NameTagFeatureRenderer.Submit nameTagSubmit) {
-//        return (LegacyNameTag) (Object) nameTagSubmit;
-//    }
-//
-//    //~ if >=26.2 'SubmitNodeStorage.NameTagSubmit' -> 'NameTagFeatureRenderer.Submit'
-//    static NameTagFeatureRenderer.Submit withColor(NameTagFeatureRenderer.Submit nameTagSubmit, float[] color) {
-//        of(nameTagSubmit).setNameTagColor(color);
-//        return nameTagSubmit;
-//    }
+public record LegacyNameTag(int color, float thickness) {
+    public static final ThreadLocal<LegacyNameTag> CURRENT = new ThreadLocal<>();
 
-    static float getThickness(double distanceToCameraSq) {
-        return Math.max(0.1f, (float) Math.sqrt(distanceToCameraSq) / 16f);
-    }
-
-    // TODO 26.2
-    //? if <26.2 {
-    /*static void renderNameTagOutline(Font font, MultiBufferSource.BufferSource bufferSource, SubmitNodeStorage.NameTagSubmit submit, boolean seeThrough) {
-        float thickness = getThickness(submit.distanceToCameraSq());
-        float[] color = LegacyNameTag.of(submit).getNameTagColor();
-        if (!LegacyOptions.displayNameTagBorder.get() || thickness >= 1 || color == null) return;
-        renderOutline(bufferSource.getBuffer(seeThrough ? RenderTypes.textBackgroundSeeThrough() : RenderTypes.textBackground()), submit.pose(), submit.x() - 1.1f, submit.y() - 1.1f, font.width(submit.text()) + 2.1f, 10.1f, thickness, color[0], color[1], color[2], 1.0f);
-    }
-    *///?}
-
-    static void renderOutline(VertexConsumer consumer, Matrix4fc matrix4f, float x, float y, float width, float height, float thickness, float r, float g, float b, float a) {
-        fill(consumer, matrix4f, x, y, x + width, y + thickness, r, g, b, a);
-        fill(consumer, matrix4f, x, y + height - thickness, x + width, y + height, r, g, b, a);
-        fill(consumer, matrix4f, x, y + thickness, x + thickness, y + height - thickness, r, g, b, a);
-        fill(consumer, matrix4f, x + width - thickness, y + thickness, x + width, y + height - thickness, r, g, b, a);
-    }
-
-    static void fill(VertexConsumer vertexConsumer, Matrix4fc matrix4f, float i, float j, float k, float l, float r, float g, float b, float a) {
-        float o;
-        if (i < k) {
-            o = i;
-            i = k;
-            k = o;
+    public static LegacyNameTag forEntity(EntityRenderState state) {
+        int color = 0xFF000000;
+        if (state instanceof AvatarRenderState avatar) {
+            Minecraft minecraft = Minecraft.getInstance();
+            UUID uuid = FactoryRenderStateExtension.Accessor.of(avatar).getExtension(LegacyLivingEntityRenderState.class).uuid;
+            if (uuid != null && minecraft.getConnection() != null
+                    && minecraft.getConnection().getPlayerInfo(uuid) instanceof LegacyPlayerInfo info && info.getIdentifierIndex() != 0) {
+                float[] playerColor = Legacy4JClient.getVisualPlayerColor(info);
+                color = ColorUtil.colorFromFloat(playerColor[0], playerColor[1], playerColor[2], 1.0F);
+            }
         }
-        if (j < l) {
-            o = j;
-            j = l;
-            l = o;
-        }
-        vertexConsumer.addVertex(matrix4f, i, j, 0).setColor(r, g, b, a).setLight(LightCoordsUtil.FULL_BRIGHT);
-        vertexConsumer.addVertex(matrix4f, i, l, 0).setColor(r, g, b, a).setLight(LightCoordsUtil.FULL_BRIGHT);
-        vertexConsumer.addVertex(matrix4f, k, l, 0).setColor(r, g, b, a).setLight(LightCoordsUtil.FULL_BRIGHT);
-        vertexConsumer.addVertex(matrix4f, k, j, 0).setColor(r, g, b, a).setLight(LightCoordsUtil.FULL_BRIGHT);
+        return new LegacyNameTag(color, Math.max(0.1F, (float) Math.sqrt(state.distanceToCameraSq) / 16.0F));
     }
 
-    float[] getNameTagColor();
-
-    void setNameTagColor(float[] color);
-
-    default boolean hasColor() {
-        return getNameTagColor() != null;
+    public void submitOutline(Consumer<TextFeatureRenderer.Submit> output, Matrix4fc pose, float x, float y, Font.DisplayMode displayMode) {
+        float left = x - 1.1F;
+        float top = y - 1.1F;
+        float right = -x + 1.0F;
+        float bottom = y + 9.0F;
+        submitBackground(output, pose, left, top, right, top + thickness, displayMode);
+        submitBackground(output, pose, left, bottom - thickness, right, bottom, displayMode);
+        submitBackground(output, pose, left, top + thickness, left + thickness, bottom - thickness, displayMode);
+        submitBackground(output, pose, right - thickness, top + thickness, right, bottom - thickness, displayMode);
     }
 
-    default void copyFrom(LegacyNameTag tag) {
-        setNameTagColor(tag.getNameTagColor());
-    }
-
-    class Instance implements LegacyNameTag {
-        float[] color;
-
-        @Override
-        public float[] getNameTagColor() {
-            return color;
-        }
-
-        @Override
-        public void setNameTagColor(float[] color) {
-            this.color = color;
-        }
+    private void submitBackground(Consumer<TextFeatureRenderer.Submit> output, Matrix4fc pose, float x0, float y0, float x1, float y1, Font.DisplayMode displayMode) {
+        output.accept(new TextFeatureRenderer.Submit(pose, displayMode, LightCoordsUtil.FULL_BRIGHT,
+                new TextFeatureRenderer.Content.StandaloneBackground(x0, y0, x1, y1, color)));
     }
 }

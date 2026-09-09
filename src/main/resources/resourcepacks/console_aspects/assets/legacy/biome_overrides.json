@@ -1,7 +1,8 @@
 {
   "overrides": {
     "default": {
-      "water_transparency": 1.0
+      "water_transparency": 1.0,
+      "water_fog_distance": 15.0
     },
     "bamboo_jungle": {
       "water_color": "#14A2C5"
@@ -13,7 +14,8 @@
       "water_color": "#826F6E"
     },
     "beach": {
-      "water_color": "#157cab"
+      "water_color": "#157cab",
+      "water_fog_distance": 60.0
     },
     "birch_forest": {
       "water_color": "#0677ce"
@@ -25,11 +27,13 @@
       "water_color": "#0a74c4"
     },
     "snowy_beach": {
-      "water_color": "#1463a5"
+      "water_color": "#1463a5",
+      "water_fog_distance": 50.0
     },
     "cold_ocean": {
       "water_color": "#2080C9",
-      "water_fog_color": "#14559b"
+      "water_fog_color": "#14559b",
+      "water_fog_distance": 60.0
     },
     "snowy_taiga": {
       "water_color": "#205e83"
@@ -39,26 +43,31 @@
     },
     "deep_cold_ocean": {
       "water_color": "#2080C9",
-      "water_fog_color": "#185390"
+      "water_fog_color": "#185390",
+      "water_fog_distance": 60.0
     },
     "deep_dark": {
       "water_color": "#1787D4"
     },
     "deep_frozen_ocean": {
       "water_color": "#2570B5",
-      "water_fog_color": "#1a4879"
+      "water_fog_color": "#1a4879",
+      "water_fog_distance": 60.0
     },
     "deep_lukewarm_ocean": {
       "water_color": "#0D96DB",
-      "water_fog_color": "#0e72b9"
+      "water_fog_color": "#0e72b9",
+      "water_fog_distance": 60.0
     },
     "deep_ocean": {
       "water_color": "#1787D4",
-      "water_fog_color": "#1463a5"
+      "water_fog_color": "#1463a5",
+      "water_fog_distance": 60.0
     },
     "deep_warm_ocean": {
       "water_color": "#02B0E5",
-      "water_fog_color": "#0686ca"
+      "water_fog_color": "#0686ca",
+      "water_fog_distance": 60.0
     },
     "desert": {
       "water_color": "#32A598"
@@ -86,13 +95,15 @@
     },
     "frozen_ocean": {
       "water_color": "#2570B5",
-      "water_fog_color": "#174985"
+      "water_fog_color": "#174985",
+      "water_fog_distance": 60.0
     },
     "frozen_peaks": {
       "water_color": "#1343A4"
     },
     "frozen_river": {
-      "water_color": "#185390"
+      "water_color": "#185390",
+      "water_fog_distance": 20.0
     },
     "grove": {
       "water_color": "#17598E"
@@ -123,13 +134,15 @@
     },
     "lukewarm_ocean": {
       "water_color": "#0D96DB",
-      "water_fog_color": "#0a74c4"
+      "water_fog_color": "#0a74c4",
+      "water_fog_distance": 60.0
     },
     "lush_caves": {
       "water_color": "#1493BA"
     },
     "mangrove_swamp": {
-      "water_color": "#3A7A6A"
+      "water_color": "#3A7A6A",
+      "water_fog_distance": 8.0
     },
     "meadow": {
       "water_color": "#0E4ECF"
@@ -166,13 +179,15 @@
     },
     "ocean": {
       "water_color": "#1787D4",
-      "water_fog_color": "#1165b0"
+      "water_fog_color": "#1165b0",
+      "water_fog_distance": 60.0
     },
     "plains": {
       "water_color": "#44AFF5"
     },
     "river": {
-      "water_color": "#0084FF"
+      "water_color": "#0084FF",
+      "water_fog_distance": 30.0
     },
     "dark_forest": {
       "water_color": "#3B6CD1"
@@ -210,6 +225,7 @@
     "swamp": {
       "water_color": "#4c6559",
       "water_fog_color": "#4c6559",
+      "water_fog_distance": 8.0,
       "water_transparency": 1.0
     },
     "taiga": {
@@ -236,6 +252,7 @@
     "warm_ocean": {
       "water_color": "#02B0E5",
       "water_fog_color": "#0289d5",
+      "water_fog_distance": 60.0,
       "water_transparency": 1.0
     },
     "warped_forest": {
