@@ -21,6 +21,10 @@
       "tip": {"translate": "block.minecraft.carpet.tip"}
     },
     {
+      "item": "#cushions",
+      "tip": {"translate": "item.minecraft.cushion.tip"}
+    },
+    {
       "block": "#banners",
       "tip": {"translate": "block.minecraft.banner.tip"}
     },
