@@ -1,0 +1,6 @@
+{
+  "overrides": {
+    "blocks": ["shelf_mushroom"],
+    "tip": {"translate": "block.minecraft.shelf_mushroom.tip"}
+  }
+}

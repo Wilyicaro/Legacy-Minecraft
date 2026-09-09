@@ -57,6 +57,11 @@ public abstract class ActualGuiMixin implements ControlTooltip.Listener {
         return false;
     }
 
+    @ModifyArg(method = "lambda$buildInitialScreens$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;setScreen(Lnet/minecraft/client/gui/screens/Screen;)V"))
+    private Screen initialSaveWarning(Screen screen) {
+        return LegacyRenderUtil.getInitialScreen();
+    }
+
     @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
     private void setScreen(Screen newScreen, CallbackInfo ci) {
         oldScreen = this.screen;

@@ -676,7 +676,6 @@ public abstract class MinecraftMixin {
         return false;
     }
 
-    // TODO 26.2
     //? if <26.2 {
     /*@ModifyVariable(method = "buildInitialScreens", at = @At(value = "STORE"))
     private Runnable addInitialScreens(Runnable run) {
