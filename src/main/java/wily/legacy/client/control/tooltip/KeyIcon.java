@@ -61,7 +61,7 @@ public class KeyIcon extends CharsIcon {
 
     @Override
     public boolean pressed() {
-        return (key.getType() == InputConstants.Type.KEYBOARD ? InputConstants.isKeyDown(key.getValue()) : (SDLMouse.SDL_GetMouseState(null, null) & (1 << (SDLMouse.SDL_BUTTON_RIGHT - 1))) != 0);
+        return (key.getType() == InputConstants.Type.KEYBOARD ? InputConstants.isKeyDown(key.getValue()) : (SDLMouse.SDL_GetMouseState(null, null) & (1 << (key.getValue() - 1))) != 0);
     }
 
     @Override

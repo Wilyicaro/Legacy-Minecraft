@@ -1,6 +1,7 @@
 package wily.legacy.mixin.base.client;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.server.packs.repository.PackRepository;
@@ -48,7 +49,7 @@ public abstract class OptionsMixin {
 
     @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;<init>(Ljava/lang/String;ILnet/minecraft/client/KeyMapping$Category;)V", ordinal = 5), index = 1)
     protected int initKeyCrafting(int i) {
-        return 73;
+        return InputConstants.KEY_I;
     }
 
     //~ if >=26.2 'Ljava/util/function/Consumer;' -> 'Lnet/minecraft/client/OptionInstance$ValueUpdateListener;' {

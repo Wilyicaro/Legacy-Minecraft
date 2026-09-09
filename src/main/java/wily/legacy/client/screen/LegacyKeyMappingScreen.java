@@ -98,8 +98,8 @@ public class LegacyKeyMappingScreen extends OptionsScreen {
             @Override
             public ComponentIcon getIcon() {
                 if (keyMapping == Legacy4JClient.keyMenuPageLeft || keyMapping == Legacy4JClient.keyMenuPageRight)
-                    return CompoundComponentIcon.of(ControlTooltip.getKeyIcon(InputConstants.KEY_LSHIFT), ControlTooltip.PLUS_ICON, ControlTooltip.getKeyIcon(mapping.getKey().getValue()));
-                return ControlTooltip.getKeyIcon(mapping.getKey().getValue());
+                    return CompoundComponentIcon.of(ControlTooltip.getKeyIcon(InputConstants.KEY_LSHIFT), ControlTooltip.PLUS_ICON, ControlTooltip.getKeyIcon(mapping.getKey()));
+                return ControlTooltip.getKeyIcon(mapping.getKey());
             }
 
             @Override

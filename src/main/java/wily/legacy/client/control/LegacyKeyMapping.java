@@ -44,7 +44,7 @@ public interface LegacyKeyMapping {
     InputConstants.Key getKey();
 
     default Icon getIcon() {
-        return ControlType.getActiveType().isKbm() ? ControlTooltip.getKeyIcon(getKey().getValue()) : getBinding() == null ? null : getBinding().getIcon();
+        return ControlType.getActiveType().isKbm() ? ControlTooltip.getKeyIcon(getKey()) : getBinding() == null ? null : getBinding().getIcon();
     }
 
     default Component getIconComponent() {
