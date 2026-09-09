@@ -71,10 +71,6 @@ public abstract class CloudRendererMixin {
 
     @ModifyVariable(method = "prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V", at = @At("HEAD"), argsOnly = true)
     private CloudStatus legacy$forceFancyClouds(CloudStatus cloudStatus) {
-        if (!LegacyCloudAtmosphere.areLceCloudsEnabled()) {
-            return cloudStatus;
-        }
-
         return LegacyCloudAtmosphere.areLceCloudsEnabled() && cloudStatus != CloudStatus.OFF ? CloudStatus.FANCY : cloudStatus;
     }
 
@@ -83,10 +79,10 @@ public abstract class CloudRendererMixin {
         if (!LegacyCloudAtmosphere.areLceCloudsEnabled()) return color;
         legacy$updateCloudTextureTint();
         return ARGB.colorFromFloat(
-                ARGB.alphaFloat(color),
-                ARGB.redFloat(color) * ARGB.redFloat(legacy$cloudTextureTint),
-                ARGB.greenFloat(color) * ARGB.greenFloat(legacy$cloudTextureTint),
-                ARGB.blueFloat(color) * ARGB.blueFloat(legacy$cloudTextureTint)
+            ARGB.alphaFloat(color),
+            ARGB.redFloat(color) * ARGB.redFloat(legacy$cloudTextureTint),
+            ARGB.greenFloat(color) * ARGB.greenFloat(legacy$cloudTextureTint),
+            ARGB.blueFloat(color) * ARGB.blueFloat(legacy$cloudTextureTint)
         );
     }
 
@@ -150,13 +146,11 @@ public abstract class CloudRendererMixin {
         return legacy$enabled ? legacy$getOitCloudPipeline() : RenderPipelines.OIT_FLAT_CLOUDS;
     }
 
-    //~ if >=26.3 '"render"' -> '"prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V"'
     @ModifyVariable(method = "prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V", at = @At("HEAD"), argsOnly = true, ordinal = 1)
     private int legacy$useExtendedCloudDistance(int cloudDistanceChunks) {
         return LegacyCloudAtmosphere.areLceCloudsEnabled() ? LegacyCloudAtmosphere.getCloudDrawDistanceChunks() : cloudDistanceChunks;
     }
 
-    //~ if >=26.3 '"render"' -> '"prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V"'
     @ModifyVariable(method = "prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V", at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private float legacy$useLegacyCloudHeight(float cloudHeight) {
         return LegacyCloudAtmosphere.areLegacyCloudHeightAndTextureEnabled() ? LEGACY_CLOUD_HEIGHT : cloudHeight;
@@ -224,7 +218,6 @@ public abstract class CloudRendererMixin {
             blue += (long) ARGB.blue(color) * alpha;
             weight += alpha;
         }
-
         if (weight > 0) {
             legacy$cloudTextureTint = ARGB.color(255, (int) (red / weight), (int) (green / weight), (int) (blue / weight));
         }
