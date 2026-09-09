@@ -102,6 +102,7 @@
     // TODO 26.2
     //? if <26.2
     //"client.NameTagFeatureMixin",
+    "client.FileFixerProgressScreenMixin",
     "client.FireworkEntityRendererMixin",
     "client.AirBasedFogEnvironmentMixin",
     "client.AtmosphericFogEnvironmentMixin",
