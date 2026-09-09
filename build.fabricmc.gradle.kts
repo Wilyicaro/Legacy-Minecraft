@@ -65,11 +65,7 @@ fabricApi {
 
 repositories {
 	mavenCentral()
-	if (projectVersion == "26.3") {
-		strictMaven("https://maven.terraformersmc.com/repository/maven-releases", "com.terraformersmc") { name = "TerraformersMC" }
-	} else {
-		strictMaven("https://maven.terraformersmc.com/", "com.terraformersmc") { name = "TerraformersMC" }
-	}
+	strictMaven("https://maven.terraformersmc.com/", "com.terraformersmc") { name = "TerraformersMC" }
 	strictMaven("https://api.modrinth.com/maven", "maven.modrinth") { name = "Modrinth" }
 	mavenLocal()
 	maven("https://raw.githubusercontent.com/Kyubion-Studios/Mod-Resources/main/maven/") { name = "Kyubion Mod Resources" }

@@ -21,7 +21,7 @@ import wily.legacy.client.screen.compat.IrisCompat;
 
 public final class LegacyCloudAtmosphere {
     private static final float TWO_PI = 6.2831855f;
-    private static final Identifier VANILLA_CLOUD_SHADER = Identifier.withDefaultNamespace("shaders/core/rendertype_clouds.fsh");
+    private static final Identifier VANILLA_CLOUD_SHADER = Identifier.withDefaultNamespace("shaders/core/clouds.fsh");
 
     private static final class CloudGeometry {
         private static final float LEGACY_HEIGHT = 128.0f;

@@ -29,7 +29,7 @@ void main() {
         #ifdef OIT_ALPHA_ONLY
         executeAlphaOnlyPhase(gl_FragCoord.z, vertexColor.a);
         #else
-        fragColor = vertexColor;
+        fragColor = calculateFinalColor(vertexColor);
         #endif
         return;
     }

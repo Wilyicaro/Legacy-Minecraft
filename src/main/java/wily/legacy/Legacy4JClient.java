@@ -175,14 +175,14 @@ public class Legacy4JClient {
         return new LegacyFlatWorldScreen(createWorldScreen, createWorldScreen.getUiState(), biomeGetter, structureGetter, flatLevelGeneratorSettings -> createWorldScreen.getUiState().updateDimensions(PresetEditor.flatWorldConfigurator(flatLevelGeneratorSettings)), chunkGenerator instanceof FlatLevelSource ? ((FlatLevelSource) chunkGenerator).settings() : FlatLevelGeneratorSettings.getDefault(biomeGetter, structureGetter, placeFeatureGetter));
     }, Optional.of(WorldPresets.SINGLE_BIOME_SURFACE), (createWorldScreen, settings) -> new LegacyBuffetWorldScreen(createWorldScreen, settings.worldgenLoadContext().lookupOrThrow(Registries.BIOME), holder -> createWorldScreen.getUiState().updateDimensions(PresetEditor.fixedBiomeConfigurator(holder)))));
     public static final KeyMapping keyCrafting = new KeyMapping("legacy.key.crafting", InputConstants.KEY_E, KeyMapping.Category.INVENTORY);
-    public static final KeyMapping keyToggleCrafting = new KeyMapping("legacy.key.toggleCrafting", -1, KeyMapping.Category.INVENTORY);
+    public static final KeyMapping keyToggleCrafting = new KeyMapping("legacy.key.toggleCrafting", InputConstants.UNKNOWN.getValue(), KeyMapping.Category.INVENTORY);
     public static final KeyMapping keyCycleHeldLeft = new KeyMapping("legacy.key.cycleHeldLeft", InputConstants.KEY_PAGEDOWN, KeyMapping.Category.INVENTORY);
     public static final KeyMapping keyCycleHeldRight = new KeyMapping("legacy.key.cycleHeldRight", InputConstants.KEY_PAGEUP, KeyMapping.Category.INVENTORY);
     public static final KeyMapping keyMenuTabLeft = new KeyMapping(MOD_ID + ".key.menuTabLeft", InputConstants.KEY_LBRACKET, KeyMapping.Category.MISC);
     public static final KeyMapping keyMenuTabRight = new KeyMapping(MOD_ID + ".key.menuTabRight", InputConstants.KEY_RBRACKET, KeyMapping.Category.MISC);
     public static final KeyMapping keyMenuPageLeft = new KeyMapping(MOD_ID + ".key.menuPageLeft", InputConstants.KEY_LEFT, KeyMapping.Category.MISC);
     public static final KeyMapping keyMenuPageRight = new KeyMapping(MOD_ID + ".key.menuPageRight", InputConstants.KEY_RIGHT, KeyMapping.Category.MISC);
-    public static final KeyMapping keyToggleCursor = new KeyMapping("legacy.key.toggleCursor", -1, KeyMapping.Category.MISC);
+    public static final KeyMapping keyToggleCursor = new KeyMapping("legacy.key.toggleCursor", InputConstants.UNKNOWN.getValue(), KeyMapping.Category.MISC);
     public static final KeyMapping keyHostOptions = new KeyMapping(MOD_ID + ".key.host_options", InputConstants.KEY_H, KeyMapping.Category.MISC);
     public static final KeyMapping keyLegacy4JSettings = new KeyMapping(MOD_ID + ".key.legacy4JSettings", InputConstants.KEY_Y, KeyMapping.Category.MISC);
     public static final KeyMapping keyFlyUp = new KeyMapping(MOD_ID + ".key.flyUp", InputConstants.KEY_UP, KeyMapping.Category.MOVEMENT);

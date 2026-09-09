@@ -2,7 +2,6 @@ package wily.legacy.mixin.base.client;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.CloudStatus;
@@ -51,9 +50,6 @@ public abstract class CloudRendererMixin {
     @Shadow
     private CloudRenderer.TextureData texture;
 
-    @Shadow
-    public abstract void render(CloudStatus cloudStatus, RenderPass renderPass);
-
     @Inject(method = "prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V", at = @At("HEAD"))
     private void legacy$prepareClouds(int color, CloudStatus cloudStatus, float cloudHeight, int cloudDistanceChunks, Vec3 cameraPosition, long ticks, float partialTick, CallbackInfo ci) {
         boolean enabled = cloudStatus != CloudStatus.OFF && LegacyCloudAtmosphere.areLceCloudsEnabled();
@@ -86,9 +82,15 @@ public abstract class CloudRendererMixin {
         );
     }
 
-    @Redirect(method = "render(Lnet/minecraft/client/CloudStatus;Lcom/mojang/renderpearl/api/commands/RenderPass;)V", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/RenderPipelines;CLOUDS:Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"))
-    private RenderPipeline legacy$useLegacyCloudPipeline() {
-        return legacy$enabled ? legacy$getCloudPipeline().color() : RenderPipelines.CLOUDS;
+    @WrapOperation(method = "render(Lnet/minecraft/client/CloudStatus;Lcom/mojang/renderpearl/api/commands/RenderPass;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/CloudRenderer;render(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)V"))
+    private void legacy$renderDepthFirst(CloudRenderer renderer, RenderPass renderPass, RenderPipeline renderPipeline, Operation<Void> original) {
+        if (legacy$enabled) {
+            LegacyRenderPipelines.CloudPipeline pipeline = legacy$getCloudPipeline();
+            original.call(renderer, renderPass, pipeline.depth());
+            original.call(renderer, renderPass, pipeline.color());
+        } else {
+            original.call(renderer, renderPass, renderPipeline);
+        }
     }
 
     @Redirect(
@@ -99,18 +101,7 @@ public abstract class CloudRendererMixin {
             )
     )
     private OitPipelineSet legacy$useLegacyOitCloudPipeline() {
-        return legacy$enabled ? legacy$getOitCloudPipeline() : RenderPipelines.OIT_CLOUDS;
-    }
-
-    @WrapOperation(method = "render(Lcom/mojang/renderpearl/api/commands/RenderPass;Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)V", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/RenderPass;drawIndexed(IIIII)V", remap = false))
-    private void legacy$renderDepthFirst(RenderPass renderPass, int indexCount, int instanceCount, int firstIndex, int vertexOffset, int firstInstance, Operation<Void> original) {
-        if (legacy$enabled) {
-            LegacyRenderPipelines.CloudPipeline pipeline = legacy$getCloudPipeline();
-            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline.depth()));
-            original.call(renderPass, indexCount, instanceCount, firstIndex, vertexOffset, firstIndex);
-            renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline.color()));
-        }
-        original.call(renderPass, indexCount, instanceCount, firstIndex, vertexOffset, firstIndex);
+        return legacy$enabled ? legacy$getCloudPipeline().oit() : RenderPipelines.OIT_CLOUDS;
     }
 
     @Unique
@@ -124,17 +115,6 @@ public abstract class CloudRendererMixin {
         return legacy$insideClouds ? LegacyRenderPipelines.LEGACY_CLOUDS_INSIDE : LegacyRenderPipelines.LEGACY_CLOUDS;
     }
 
-    @Unique
-    private OitPipelineSet legacy$getOitCloudPipeline() {
-        if (legacy$packCloudShader) {
-            return legacy$insideClouds ? LegacyRenderPipelines.LEGACY_PACK_OIT_CLOUDS_INSIDE : LegacyRenderPipelines.LEGACY_PACK_OIT_CLOUDS;
-        }
-        if (legacy$warmClouds) {
-            return legacy$insideClouds ? LegacyRenderPipelines.LEGACY_OIT_WARM_CLOUDS_INSIDE : LegacyRenderPipelines.LEGACY_OIT_WARM_CLOUDS;
-        }
-        return legacy$insideClouds ? LegacyRenderPipelines.LEGACY_OIT_CLOUDS_INSIDE : LegacyRenderPipelines.LEGACY_OIT_CLOUDS;
-    }
-
     @Redirect(
             method = "renderOit",
             at = @At(
@@ -143,7 +123,7 @@ public abstract class CloudRendererMixin {
             )
     )
     private OitPipelineSet legacy$useLegacyOitFlatCloudPipeline() {
-        return legacy$enabled ? legacy$getOitCloudPipeline() : RenderPipelines.OIT_FLAT_CLOUDS;
+        return legacy$enabled ? legacy$getCloudPipeline().oit() : RenderPipelines.OIT_FLAT_CLOUDS;
     }
 
     @ModifyVariable(method = "prepare(ILnet/minecraft/client/CloudStatus;FILnet/minecraft/world/phys/Vec3;JF)V", at = @At("HEAD"), argsOnly = true, ordinal = 1)
