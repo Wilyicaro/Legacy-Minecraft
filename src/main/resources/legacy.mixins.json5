@@ -21,6 +21,7 @@
     "client.AbstractRecipeBookScreenMixin",
     //? if >=26.2 {
     "client.ActualGuiMixin",
+    "client.GuiItemAtlasMixin",
     //?}
     "client.crafter.CrafterScreenMixin",
     //? fabric || neoforge {
