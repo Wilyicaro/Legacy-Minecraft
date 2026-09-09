@@ -1,6 +1,6 @@
 package wily.legacy.client.screen;
 
-import net.minecraft.util.Util;
+import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -19,6 +19,7 @@ import wily.legacy.util.LegacySprites;
 import wily.legacy.util.client.LegacyFontUtil;
 import wily.legacy.util.client.LegacyRenderUtil;
 
+import java.net.URI;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
@@ -81,7 +82,7 @@ public class ConfirmationScreen extends OverlayPanelScreen implements Renderable
 
     public static ConfirmationScreen createLinkScreen(Screen parent, Component title, Component message, String link) {
         return new ConfirmationScreen(parent, ConfirmationScreen::getPanelWidth, ConfirmationScreen::getBaseHeight, title, message, s -> {
-            Util.getPlatform().openUri(link);
+            Blaze3D.openUri(URI.create(link));
             s.onClose();
         });
     }

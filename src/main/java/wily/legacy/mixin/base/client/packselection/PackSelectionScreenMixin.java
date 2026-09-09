@@ -1,10 +1,10 @@
 package wily.legacy.mixin.base.client.packselection;
 
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Tooltip;
-import net.minecraft.util.Util;
 import net.minecraft.client.gui.ComponentPath;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -376,11 +376,7 @@ public abstract class PackSelectionScreenMixin extends Screen implements Control
             if (renderableVList.keyPressed(keyEvent.key())) return true;
         }
         if (keyEvent.key() == InputConstants.KEY_O) {
-            //? if <1.20.5 {
-            /*Util.getPlatform().openUri(this.packDir.toUri());
-             *///?} else {
-            Util.getPlatform().openPath(this.packDir);
-            //?}
+            Blaze3D.openPath(this.packDir);
             return true;
         }
         return super.keyPressed(keyEvent);

@@ -26,6 +26,7 @@ import com.google.gson.*;
 import com.google.gson.stream.JsonWriter;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.exceptions.AuthenticationException;
+import com.mojang.blaze3d.Blaze3D;
 import com.mojang.datafixers.util.Pair;
 import com.sun.net.httpserver.HttpServer;
 import io.netty.channel.ConnectTimeoutException;
@@ -275,7 +276,7 @@ public interface MCAccount {
      * @see #acquireMSAuthCode(Consumer, Function, Executor)
      */
     static CompletableFuture<String> acquireMSAuthCode(final Function<Boolean, String> browserMessage, final Executor executor) {
-        return acquireMSAuthCode(Util.getPlatform()::openUri, browserMessage, executor);
+        return acquireMSAuthCode(Blaze3D::openUri, browserMessage, executor);
     }
 
     /**
@@ -294,7 +295,7 @@ public interface MCAccount {
      * @see #acquireMSAuthCode(Consumer, Function, Executor)
      */
     static CompletableFuture<String> acquireMSAuthCode(final Function<Boolean, String> browserMessage, final Executor executor, final @Nullable MicrosoftPrompt prompt) {
-        return acquireMSAuthCode(Util.getPlatform()::openUri, browserMessage, executor, prompt);
+        return acquireMSAuthCode(Blaze3D::openUri, browserMessage, executor, prompt);
     }
 
     /**
