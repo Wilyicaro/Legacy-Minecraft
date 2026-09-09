@@ -1,11 +1,16 @@
 package wily.legacy.mixin.base.client.pause;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
+//? if >=26.2 {
+import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
+import net.minecraft.client.gui.screens.options.OnlineOptionsScreen;
+//?}
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
@@ -18,6 +23,7 @@ import wily.factoryapi.base.client.UIAccessor;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacySaveCache;
 import wily.legacy.client.control.tooltip.ControlTooltip;
+import wily.legacy.client.control.tooltip.ControlTooltipList;
 import wily.legacy.client.screen.*;
 import wily.legacy.util.LegacyComponents;
 import wily.legacy.util.client.LegacyRenderUtil;
@@ -40,8 +46,22 @@ public class PauseScreenMixin extends Screen implements ControlTooltip.Listener,
     @Override
     public boolean keyPressed(KeyEvent keyEvent) {
         if (renderableVList.keyPressed(keyEvent.key())) return true;
+        //? if >=26.2 {
+        if (keyEvent.key() == InputConstants.KEY_O) {
+            OnlineOptionsScreen.confirmFriendsListEnabled(minecraft, () -> FactoryAPIClient.setScreen(new FriendsOverlayScreen(this)), this);
+            return true;
+        }
+        //?}
         return super.keyPressed(keyEvent);
     }
+
+    //? if >=26.2 {
+    @Override
+    public void addControlTooltips(ControlTooltipList list) {
+        ControlTooltip.setupDefaultScreen(list, this);
+        list.add(ControlTooltip.OPTION::get, () -> Component.translatable("gui.friends.open"));
+    }
+    //?}
 
     @Unique
     private void setAutoSave(int autoSave, Button button) {
