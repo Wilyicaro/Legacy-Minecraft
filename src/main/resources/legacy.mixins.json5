@@ -160,6 +160,7 @@
     "client.pause.PauseScreenMixin",
     "client.PlayerInfoMixin",
     "client.ItemInHandLayerMixin",
+    "client.ItemModelResolverMixin",
     "client.PlayerRendererMixin",
     "client.PresetEditorMixin",
     "client.RecipeBookComponentMixin",
