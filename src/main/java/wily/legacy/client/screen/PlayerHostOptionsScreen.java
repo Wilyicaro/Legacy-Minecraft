@@ -10,7 +10,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.GameType;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.client.UIDefinition;
 import wily.factoryapi.base.network.CommonNetwork;
 import wily.legacy.Legacy4JClient;
@@ -114,7 +113,7 @@ public class PlayerHostOptionsScreen extends PanelVListScreen {
                     setPlayerOptionEnabled(option, moderator);
             }));
         if (canKick)
-            getRenderableVList().addRenderable(new LegacyButton(Component.translatable("legacy.menu.host_options.player.kick"), b -> FactoryAPIClient.setScreen(new ConfirmationScreen(this, Component.translatable("legacy.menu.host_options.player.kick"), Component.translatable("legacy.menu.host_options.player.kick.confirmation"), screen -> kickPlayer()))));
+            getRenderableVList().addRenderable(new LegacyButton(Component.translatable("legacy.menu.host_options.player.kick"), b -> minecraft.gui.setScreen(new ConfirmationScreen(this, Component.translatable("legacy.menu.host_options.player.kick"), Component.translatable("legacy.menu.host_options.player.kick.confirmation"), screen -> kickPlayer()))));
 
         if (!canManagePlayerOptions) return;
 
@@ -193,13 +192,13 @@ public class PlayerHostOptionsScreen extends PanelVListScreen {
 
     public void closeIfPlayerLeft() {
         if (minecraft.getConnection() == null || minecraft.getConnection().getPlayerInfo(playerInfo.getProfile().id()) == null)
-            FactoryAPIClient.setScreen(parent);
+            minecraft.gui.setScreen(parent);
     }
 
     protected void kickPlayer() {
         applyChanges();
         if (Legacy4JClient.hasModOnServer()) CommonNetwork.sendToServer(ServerHostOptionsPayload.kick(playerInfo.getProfile().id()));
-        FactoryAPIClient.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     @Override

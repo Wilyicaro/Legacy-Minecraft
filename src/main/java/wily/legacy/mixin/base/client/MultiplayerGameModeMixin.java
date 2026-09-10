@@ -31,7 +31,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.client.FirstPersonDropAnimation;
 import wily.legacy.Legacy4J;
 import wily.legacy.client.LegacyOptions;
@@ -55,7 +54,7 @@ public class MultiplayerGameModeMixin {
     //? if >=1.21.2 {
     @ModifyVariable(method = "handleCreativeModeItemDrop", at = @At("STORE"))
     public boolean handleCreativeModeItemDrop(boolean original) {
-        return original && !(FactoryAPIClient.getScreen() instanceof CreativeModeScreen);
+        return original && !(minecraft.gui.screen() instanceof CreativeModeScreen);
     }
     //?}
 

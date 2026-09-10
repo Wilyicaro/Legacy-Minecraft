@@ -22,7 +22,6 @@ import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.apache.commons.io.FileUtils;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.Stocker;
 import wily.factoryapi.base.client.FactoryGuiGraphics;
 import wily.factoryapi.base.client.UIAccessor;
@@ -107,7 +106,7 @@ public class CreationList extends RenderableVList {
                     mashupPacks = fetchedMashupPacks;
                     LegacyWorldTemplate.refreshDownloadedPacks();
                     rebuildEntries();
-                    if (FactoryAPIClient.getScreen() == getScreen() && getScreen() instanceof RenderableVListScreen screen) screen.repositionElements();
+                    if (minecraft.gui.screen() == getScreen() && getScreen() instanceof RenderableVListScreen screen) screen.repositionElements();
                 });
             });
         });
@@ -115,7 +114,7 @@ public class CreationList extends RenderableVList {
 
     private void rebuildEntries() {
         renderables.clear();
-        addIconButton(this, Legacy4J.createModLocation("creation_list/create_world"), Component.translatable("legacy.menu.create_world"), c -> CreateWorldScreen.openFresh(this.minecraft, () -> FactoryAPIClient.setScreen(getScreen())));
+        addIconButton(this, Legacy4J.createModLocation("creation_list/create_world"), Component.translatable("legacy.menu.create_world"), c -> CreateWorldScreen.openFresh(this.minecraft, () -> minecraft.gui.setScreen(getScreen())));
         List<LegacyWorldTemplate> localTemplates = new ArrayList<>(LegacyWorldTemplate.list);
         localTemplates.stream().filter(template -> !isDownloadedTemplate(template)).forEach(this::addLocalTemplateButton);
         if (mashupPacks.isEmpty()) {
@@ -150,7 +149,7 @@ public class CreationList extends RenderableVList {
         if (template.isGamePath() && !Files.exists(template.getPath())) {
             Path path = template.getDownloadPath();
             if (path == null) {
-                FactoryAPIClient.setScreen(ConfirmationScreen.createInfoScreen(getScreen(), LegacyComponents.MISSING_WORLD_TEMPLATE, Component.translatable("legacy.menu.missing_world_template_message", template.buttonMessage())));
+                minecraft.gui.setScreen(ConfirmationScreen.createInfoScreen(getScreen(), LegacyComponents.MISSING_WORLD_TEMPLATE, Component.translatable("legacy.menu.missing_world_template_message", template.buttonMessage())));
                 return;
             }
             File file = path.toFile();
@@ -166,7 +165,7 @@ public class CreationList extends RenderableVList {
                 @Override
                 public void onClose() {
                     if (file.exists()) file.delete();
-                    FactoryAPIClient.setScreen(getScreen());
+                    minecraft.gui.setScreen(getScreen());
                     LegacyLoadingScreen.closeExecutor(executor);
                 }
 
@@ -175,7 +174,7 @@ public class CreationList extends RenderableVList {
                     return true;
                 }
             };
-            FactoryAPIClient.setScreen(screen);
+            minecraft.gui.setScreen(screen);
             CompletableFuture.runAsync(() -> {
                 try {
                     URL url = template.downloadURI().orElseThrow().toURL();
@@ -229,13 +228,13 @@ public class CreationList extends RenderableVList {
             ContentManager.prepareDownloadTarget(pack, mashupCategory);
         } catch (IOException e) {
             Component message = e.getMessage() == null || e.getMessage().isBlank() ? Component.literal(e.toString()) : Component.literal(e.getMessage());
-            FactoryAPIClient.setScreen(ConfirmationScreen.createInfoScreen(parent, pack.nameComponent(), message));
+            minecraft.gui.setScreen(ConfirmationScreen.createInfoScreen(parent, pack.nameComponent(), message));
             return;
         }
 
         LegacyLoadingScreen loadingScreen = new LegacyLoadingScreen(LegacyComponents.DOWNLOADING_WORLD_TEMPLATE, pack.nameComponent());
         loadingScreen.setGenericLoading(true);
-        FactoryAPIClient.setScreen(loadingScreen);
+        minecraft.gui.setScreen(loadingScreen);
         ContentManager.downloadPack(pack, mashupCategory, installedAnything -> {
             if (!ContentManager.isPackInstalled(pack, mashupCategory)) {
                 showMashupInstallFailure(parent, pack);
@@ -258,7 +257,7 @@ public class CreationList extends RenderableVList {
     }
 
     private void showMashupInstallFailure(Screen parent, ContentManager.Pack pack) {
-        FactoryAPIClient.setScreen(ConfirmationScreen.createInfoScreen(parent, LegacyComponents.MISSING_WORLD_TEMPLATE, Component.translatable("legacy.menu.missing_world_template_message", pack.nameComponent())));
+        minecraft.gui.setScreen(ConfirmationScreen.createInfoScreen(parent, LegacyComponents.MISSING_WORLD_TEMPLATE, Component.translatable("legacy.menu.missing_world_template_message", pack.nameComponent())));
     }
 
     private static Optional<LegacyWorldTemplate> findDownloadedTemplate(ContentManager.Pack pack) {
@@ -302,7 +301,7 @@ public class CreationList extends RenderableVList {
             access.close();
             if (template.directJoin()) {
                 Legacy4JClient.hideNextExperimentalWorldWarning(() -> LoadSaveScreen.loadWorld(parent, minecraft, LegacySaveCache.getLevelStorageSource(), summary));
-            } else FactoryAPIClient.setScreen(new LoadSaveScreen(parent, summary, access, (album.isPresent() || template.albumId().isEmpty()) && template.isLocked()) {
+            } else minecraft.gui.setScreen(new LoadSaveScreen(parent, summary, access, (album.isPresent() || template.albumId().isEmpty()) && template.isLocked()) {
                 @Override
                 public void onClose() {
                     if (!LegacyOptions.saveCache.get() || LegacyOptions.alwaysClearSaveCache.get())

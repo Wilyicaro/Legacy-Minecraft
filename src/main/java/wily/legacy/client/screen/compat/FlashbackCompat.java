@@ -17,7 +17,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import wily.factoryapi.FactoryAPI;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.client.screen.RenderableVList;
 
 import java.util.ArrayList;
@@ -113,17 +112,17 @@ public final class FlashbackCompat {
             Minecraft minecraft = Minecraft.getInstance();
             List<String> incompatibleMods = minecraft.hasShiftDown() ? List.of() : Flashback.getReplayIncompatibleMods();
             if (incompatibleMods.isEmpty()) {
-                FactoryAPIClient.setScreen(new SelectReplayScreen(parent));
+                minecraft.gui.setScreen(new SelectReplayScreen(parent));
                 return;
             }
             Component description = Component.translatable("flashback.incompatible_with_viewing_description").append(Component.literal(String.join(", ", incompatibleMods)).withStyle(ChatFormatting.RED));
-            FactoryAPIClient.setScreen(new AlertScreen(() -> FactoryAPIClient.setScreen(parent), Component.translatable("flashback.incompatible_with_viewing"), description));
+            minecraft.gui.setScreen(new AlertScreen(() -> minecraft.gui.setScreen(parent), Component.translatable("flashback.incompatible_with_viewing"), description));
         }
 
         private static void confirmCancel(Screen parent) {
-            FactoryAPIClient.setScreen(new ConfirmScreen(value -> {
+            Minecraft.getInstance().gui.setScreen(new ConfirmScreen(value -> {
                 if (value) runAndClose(Flashback::cancelRecordingReplay);
-                else FactoryAPIClient.setScreen(parent);
+                else Minecraft.getInstance().gui.setScreen(parent);
             }, Component.translatable("flashback.confirm_cancel_recording"), Component.translatable("flashback.confirm_cancel_recording_description")));
         }
 
@@ -133,7 +132,7 @@ public final class FlashbackCompat {
 
         private static void runAndClose(Runnable action) {
             action.run();
-            FactoryAPIClient.setScreen(null);
+            Minecraft.getInstance().gui.setScreen(null);
         }
     }
 }

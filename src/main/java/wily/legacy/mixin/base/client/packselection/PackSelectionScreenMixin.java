@@ -28,7 +28,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.client.FactoryGuiGraphics;
 import wily.factoryapi.base.client.UIAccessor;
 import wily.factoryapi.util.FactoryScreenUtil;
@@ -250,9 +249,9 @@ public abstract class PackSelectionScreenMixin extends Screen implements Control
                     if (e.getCompatibility().isCompatible()) {
                         e.select();
                     } else
-                        FactoryAPIClient.setScreen(new ConfirmationScreen(self(), INCOMPATIBLE_CONFIRM_TITLE, e.getCompatibility().getConfirmation(), (b) -> {
+                        minecraft.gui.setScreen(new ConfirmationScreen(self(), INCOMPATIBLE_CONFIRM_TITLE, e.getCompatibility().getConfirmation(), (b) -> {
                             e.select();
-                            if (FactoryAPIClient.getScreen() != null) FactoryAPIClient.getScreen().onClose();
+                            if (minecraft.gui.screen() != null) minecraft.gui.screen().onClose();
                         }));
                 }
 

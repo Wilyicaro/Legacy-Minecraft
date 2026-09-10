@@ -21,7 +21,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.Legacy4JClient;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyTipManager;
@@ -68,10 +67,10 @@ public abstract class ActualGuiMixin implements ControlTooltip.Listener {
         Screen replacement = Legacy4JClient.getReplacementScreen(newScreen);
         if (replacement != newScreen) {
             ci.cancel();
-            FactoryAPIClient.setScreen(replacement);
+            minecraft.gui.setScreen(replacement);
             return;
         }
-        if (FactoryAPIClient.getScreen() == null && minecraft.level != null && newScreen != null && !(newScreen instanceof LegacyLoading) && (newScreen instanceof PauseScreen || !newScreen.isPauseScreen()))
+        if (minecraft.gui.screen() == null && minecraft.level != null && newScreen != null && !(newScreen instanceof LegacyLoading) && (newScreen instanceof PauseScreen || !newScreen.isPauseScreen()))
             LegacySoundUtil.playSimpleUISound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f);
         if (newScreen == null && minecraft.level != null) {
             LegacyGuiElements.lastGui = Util.getMillis();

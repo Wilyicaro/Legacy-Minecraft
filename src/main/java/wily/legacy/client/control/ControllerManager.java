@@ -94,7 +94,7 @@ public class ControllerManager {
 
     public static void updatePlayerCamera(BindingState.Axis stick, Controller controller) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!minecraft.mouseHandler.isMouseGrabbed() || !minecraft.isWindowActive() || FactoryAPIClient.getScreen() != null || !stick.pressed || minecraft.player == null) return;
+        if (!minecraft.mouseHandler.isMouseGrabbed() || !minecraft.isWindowActive() || minecraft.gui.screen() != null || !stick.pressed || minecraft.player == null) return;
         double f = Math.pow(LegacyOptions.controllerSensitivity.get() * 0.6 + 0.2, 3) * 7.5f * Legacy4JClient.controllerManager.getInputScale() * (minecraft.player.isScoping() ? 0.125 : 1.0);
         minecraft.player.turn(getCameraCurve(stick.getSmoothX()) * f, getCameraCurve(stick.getSmoothY()) * f * (LegacyOptions.invertYController.get() ? -1 : 1));
     }
@@ -212,7 +212,7 @@ public class ControllerManager {
 
     public void setRawPointerPos(double x, double y, boolean onlyVirtual) {
         Window window = minecraft.getWindow();
-        if (FactoryAPIClient.getScreen() instanceof LegacyMenuAccess<?> a && LegacyOptions.limitCursor.get()) {
+        if (minecraft.gui.screen() instanceof LegacyMenuAccess<?> a && LegacyOptions.limitCursor.get()) {
             ScreenRectangle rect = a.getMenuRectangleLimit();
             double scaleX = getGuiScaleX();
             double scaleY = getGuiScaleY();
@@ -234,7 +234,7 @@ public class ControllerManager {
         updateBindings(Controller.EMPTY);
         connectedController = null;
         activeControllerSlot = -1;
-        Screen screen = FactoryAPIClient.getScreen();
+        Screen screen = minecraft.gui.screen();
         if (!isCursorDisabled && screen != null) minecraft.execute(() -> UIAccessor.of(screen).reloadUI());
     }
 
@@ -292,18 +292,18 @@ public class ControllerManager {
                 );
 
             if (state.is(ControllerBinding.START) && state.justPressed)
-                if (FactoryAPIClient.getScreen() == null) minecraft.pauseGame(false);
-                else if (FactoryAPIClient.getScreen() instanceof AbstractContainerScreen<?> || FactoryAPIClient.getScreen() instanceof PauseScreen)
-                    FactoryAPIClient.getScreen().onClose();
+                if (minecraft.gui.screen() == null) minecraft.pauseGame(false);
+                else if (minecraft.gui.screen() instanceof AbstractContainerScreen<?> || minecraft.gui.screen() instanceof PauseScreen)
+                    minecraft.gui.screen().onClose();
 
             s:
-            if (FactoryAPIClient.getScreen() != null) {
+            if (minecraft.gui.screen() != null) {
                 if (state.pressed && state.canClick()) {
                     minecraft.setLastInputType(InputType.KEYBOARD_ARROW);
-                    FactoryAPIClient.getScreen().afterKeyboardAction();
+                    minecraft.gui.screen().afterKeyboardAction();
                 }
-                Controller.Listener.of(FactoryAPIClient.getScreen()).bindingStateTick(state);
-                if (FactoryAPIClient.getScreen() == null) break s;
+                Controller.Listener.of(minecraft.gui.screen()).bindingStateTick(state);
+                if (minecraft.gui.screen() == null) break s;
 
                 if (!isCursorDisabled) {
                     double sensitivity = LegacyOptions.interfaceSensitivity.get() * 2;
@@ -343,32 +343,32 @@ public class ControllerManager {
                                 minecraft.mouseHandler.ypos() + moveY * getGuiScaleY());
                     }
 
-                    if (FactoryAPIClient.getScreen() instanceof LegacyMenuAccess<?> menu) {
+                    if (minecraft.gui.screen() instanceof LegacyMenuAccess<?> menu) {
                         if (state.is(ControllerBinding.LEFT_STICK) && state.released)
                             centerPointerOnHovered(menu);
                     }
 
-                    if (state.is(ControllerBinding.LEFT_TRIGGER) && state.justPressed && FactoryAPIClient.getScreen() instanceof LegacyMenuAccess<?> m && m.getMenu().getCarried().getCount() > 1) {
-                        if (FactoryAPIClient.getScreen().isDragging()) {
-                            FactoryAPIClient.getScreen().mouseReleased(new MouseButtonEvent(getPointerX(), getPointerY(), new MouseButtonInfo(0, 0)));
-                            FactoryAPIClient.getScreen().setDragging(false);
+                    if (state.is(ControllerBinding.LEFT_TRIGGER) && state.justPressed && minecraft.gui.screen() instanceof LegacyMenuAccess<?> m && m.getMenu().getCarried().getCount() > 1) {
+                        if (minecraft.gui.screen().isDragging()) {
+                            minecraft.gui.screen().mouseReleased(new MouseButtonEvent(getPointerX(), getPointerY(), new MouseButtonInfo(0, 0)));
+                            minecraft.gui.screen().setDragging(false);
                         } else {
-                            FactoryAPIClient.getScreen().mouseClicked(getMouseEvent(0), false);
-                            FactoryAPIClient.getScreen().mouseDragged(getMouseEvent(0), 0, 0);
-                            FactoryAPIClient.getScreen().setDragging(true);
+                            minecraft.gui.screen().mouseClicked(getMouseEvent(0), false);
+                            minecraft.gui.screen().mouseDragged(getMouseEvent(0), 0, 0);
+                            minecraft.gui.screen().setDragging(true);
                         }
                     }
-                    if (FactoryAPIClient.getScreen().isDragging() && (state.is(ControllerBinding.LEFT_STICK) || state.is(ControllerBinding.DPAD_DOWN) || state.is(ControllerBinding.DPAD_LEFT) || state.is(ControllerBinding.DPAD_RIGHT) || state.is(ControllerBinding.DPAD_UP)) && state.pressed)
-                        FactoryAPIClient.getScreen().mouseDragged(getMouseEvent(0), 0, 0);
+                    if (minecraft.gui.screen().isDragging() && (state.is(ControllerBinding.LEFT_STICK) || state.is(ControllerBinding.DPAD_DOWN) || state.is(ControllerBinding.DPAD_LEFT) || state.is(ControllerBinding.DPAD_RIGHT) || state.is(ControllerBinding.DPAD_UP)) && state.pressed)
+                        minecraft.gui.screen().mouseDragged(getMouseEvent(0), 0, 0);
 
-                    if (state.is(ControllerBinding.UP_BUTTON) && state.justPressed && FactoryAPIClient.getScreen() instanceof LegacyMenuAccess<?> a && a.isMouseDragging()) {
+                    if (state.is(ControllerBinding.UP_BUTTON) && state.justPressed && minecraft.gui.screen() instanceof LegacyMenuAccess<?> a && a.isMouseDragging()) {
                         minecraft.gameMode.handleContainerInput(a.getMenu().containerId, a.getHoveredSlot().index, 0, ContainerInput.QUICK_MOVE, minecraft.player);
-                        FactoryAPIClient.getScreen().mouseDragged(getMouseEvent(0), 0, 0);
+                        minecraft.gui.screen().mouseDragged(getMouseEvent(0), 0, 0);
                         LegacySoundUtil.playSimpleUISound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f);
                     }
-                    int mouseClick = Controller.Listener.of(FactoryAPIClient.getScreen()).getBindingMouseClick(state);
+                    int mouseClick = Controller.Listener.of(minecraft.gui.screen()).getBindingMouseClick(state);
                     if (mouseClick != 0 &&
-                            (!state.is(ControllerBinding.LEFT_TRIGGER) || (FactoryAPIClient.getScreen() instanceof LegacyMenuAccess<?> a && a.isOutsideClick(mouseClick)))) {
+                            (!state.is(ControllerBinding.LEFT_TRIGGER) || (minecraft.gui.screen() instanceof LegacyMenuAccess<?> a && a.isOutsideClick(mouseClick)))) {
                         isControllerSimulatingInput = true;
                         if (state.pressed && state.onceClick(true))
                             ((MouseHandlerAccessor) minecraft.mouseHandler).pressMouse(minecraft.getWindow().handle(), new MouseButtonInfo(mouseClick, 0), 1);
@@ -380,9 +380,9 @@ public class ControllerManager {
 
                 ControllerBinding<?> cursorBinding = LegacyKeyMapping.of(Legacy4JClient.keyToggleCursor).getBinding();
                 if (cursorBinding != null && state.is(cursorBinding) && state.canClick()) toggleCursor();
-                Controller.Listener.of(FactoryAPIClient.getScreen()).simulateKeyAction(this, state);
+                Controller.Listener.of(minecraft.gui.screen()).simulateKeyAction(this, state);
                 if (state.is(ControllerBinding.RIGHT_STICK) && state instanceof BindingState.Axis stick && Math.abs(stick.y) > Math.abs(stick.x) && state.pressed && state.canClick())
-                    FactoryAPIClient.getScreen().mouseScrolled(getPointerX(), getPointerY()/*? if >1.20.1 {*/, 0/*?}*/, Math.signum(-stick.y));
+                    minecraft.gui.screen().mouseScrolled(getPointerX(), getPointerY()/*? if >1.20.1 {*/, 0/*?}*/, Math.signum(-stick.y));
 
                 Predicate<Predicate<BindingState.Axis>> isStickAnd = s ->
                         state.is(ControllerBinding.LEFT_STICK) && state instanceof BindingState.Axis stick && s.test(stick) &&
@@ -412,7 +412,7 @@ public class ControllerManager {
             if (LegacyKeyMapping.of(keyMapping).getBinding() == null) break;
             BindingState state = LegacyKeyMapping.of(keyMapping).getBinding().state();
             Screen screen;
-            if (FactoryAPIClient.getScreen() == null || (screen = FactoryAPIClient.getScreen()) instanceof PauseScreen/*? if >1.20.1 {*/ && !((PauseScreen) screen).showsPauseMenu()/*?}*/) {
+            if (minecraft.gui.screen() == null || (screen = minecraft.gui.screen()) instanceof PauseScreen/*? if >1.20.1 {*/ && !((PauseScreen) screen).showsPauseMenu()/*?}*/) {
                 if (state.is(ControllerBinding.START) && state.pressed) {
                     keyMapping.setDown(false);
                 } else {
@@ -440,7 +440,7 @@ public class ControllerManager {
                     , component -> this.minecraft.execute(() -> FactoryAPIClient.getGuiOrHud(minecraft).getChat().addClientSystemMessage(component)));
         }
 
-        if (FactoryAPIClient.getScreen() != null) Controller.Listener.of(FactoryAPIClient.getScreen()).controllerTick(controller);
+        if (minecraft.gui.screen() != null) Controller.Listener.of(minecraft.gui.screen()).controllerTick(controller);
         if (LegacyTipManager.getActualTip() != null) LegacyTipManager.getActualTip().controllerTick(controller);
     }
 
@@ -485,12 +485,12 @@ public class ControllerManager {
     }
 
     public boolean isHoveringWidget() {
-        return (FactoryAPIClient.getScreen() instanceof LegacyMenuAccess<?> menu && menu.findHoveredSlot() != null) || FactoryAPIClient.getScreen().getChildAt(getPointerX(), getPointerY()).isPresent();
+        return (minecraft.gui.screen() instanceof LegacyMenuAccess<?> menu && menu.findHoveredSlot() != null) || minecraft.gui.screen().getChildAt(getPointerX(), getPointerY()).isPresent();
     }
 
     public void centerPointerOnHovered(LegacyMenuAccess<?> menu) {
         if (!menu.movePointerToSlot(menu.findHoveredSlot()))
-            FactoryAPIClient.getScreen().getChildAt(getPointerX(), getPointerY()).ifPresent(listener -> ComponentPath.path(listener, FactoryAPIClient.getScreen()).applyFocus(true));
+            minecraft.gui.screen().getChildAt(getPointerX(), getPointerY()).ifPresent(listener -> ComponentPath.path(listener, minecraft.gui.screen()).applyFocus(true));
     }
 
     public void simulateKeyAction(Predicate<BindingState> canSimulate, int key, int keyCode, BindingState state) {
@@ -500,7 +500,7 @@ public class ControllerManager {
 
     public void simulateKeyAction(Predicate<BindingState> canSimulate, int key, int keyCode, BindingState state, boolean onlyScreen) {
         boolean clicked = state.pressed && state.canClick();
-        if (canSimulate.test(state) && (!Controller.Listener.of(FactoryAPIClient.getScreen()).onceClickBindings(state) || state.released || state.onceClick(true))) {
+        if (canSimulate.test(state) && (!Controller.Listener.of(minecraft.gui.screen()).onceClickBindings(state) || state.released || state.onceClick(true))) {
             simulateKeyAction(key, keyCode, state, clicked, onlyScreen);
         }
     }
@@ -527,8 +527,8 @@ public class ControllerManager {
     }
 
     public void simulateScreenKeyAction(int key, int keyCode, boolean press) {
-        if (press) FactoryAPIClient.getScreen().keyPressed(new KeyEvent(key, keyCode, 0));
-        else FactoryAPIClient.getScreen().keyReleased(new KeyEvent(key, keyCode, 0));
+        if (press) minecraft.gui.screen().keyPressed(new KeyEvent(key, keyCode, 0));
+        else minecraft.gui.screen().keyReleased(new KeyEvent(key, keyCode, 0));
     }
 
     public double getGuiScaleX() {
@@ -572,7 +572,7 @@ public class ControllerManager {
     }
 
     public void tryDisableCursor() {
-        if (getCursorMode().isAlways() || FactoryAPIClient.getScreen() == null || FactoryAPIClient.getScreen() instanceof Controller.Listener e && !e.disableCursorOnInit())
+        if (getCursorMode().isAlways() || minecraft.gui.screen() == null || minecraft.gui.screen() instanceof Controller.Listener e && !e.disableCursorOnInit())
             return;
         disableCursor();
     }
@@ -584,7 +584,7 @@ public class ControllerManager {
 
     public void resetCursor() {
         if (!resetCursor || isCursorDisabled) return;
-        if (allowCursorAtFirstInventorySlot() && FactoryAPIClient.getScreen() instanceof LegacyMenuAccess<?> a) {
+        if (allowCursorAtFirstInventorySlot() && minecraft.gui.screen() instanceof LegacyMenuAccess<?> a) {
             for (Slot slot : a.getMenu().slots) {
                 if (slot.getContainerSlot() == 0 && (minecraft.player == null || slot.container == minecraft.player.getInventory())) {
                     a.movePointerToSlot(slot);
@@ -615,7 +615,7 @@ public class ControllerManager {
             case ALWAYS -> enableCursor();
             case NEVER -> {
                 tryDisableCursor();
-                if (FactoryAPIClient.getScreen() != null) UIAccessor.of(FactoryAPIClient.getScreen()).reloadUI();
+                if (minecraft.gui.screen() != null) UIAccessor.of(minecraft.gui.screen()).reloadUI();
             }
         }
     }

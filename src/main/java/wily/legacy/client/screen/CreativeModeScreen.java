@@ -36,7 +36,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec2;
 import org.jetbrains.annotations.Nullable;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.Stocker;
 import wily.factoryapi.base.client.FactoryGuiGraphics;
 import wily.factoryapi.base.client.UIAccessor;
@@ -183,7 +182,7 @@ public class CreativeModeScreen extends AbstractContainerScreen<CreativeModeScre
     protected void init() {
         super.init();
         if (!Legacy4JClient.playerHasInfiniteMaterials()) {
-            FactoryAPIClient.setScreen(new InventoryScreen(minecraft.player));
+            minecraft.gui.setScreen(new InventoryScreen(minecraft.player));
             return;
         }
         for (int i = 0; i < creativeModeGrid.getContainerSize(); i++) {

@@ -23,7 +23,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.client.UIAccessor;
 import wily.legacy.Legacy4J;
 import wily.legacy.Legacy4JClient;
@@ -78,22 +77,22 @@ public abstract class TitleScreenMixin extends Screen implements ControlTooltip.
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
-            } else FactoryAPIClient.setScreen(PlayGameScreen.createAndCheckNewerVersions(this));
+            } else minecraft.gui.setScreen(PlayGameScreen.createAndCheckNewerVersions(this));
         }).build());
         boolean optedOut = GlobalLeaderboardsFeature.isOptedOut();
         Button modButton = optedOut
-                ? Button.builder(Component.translatable("legacy.menu.mods"), b -> FactoryAPIClient.setScreen(new ModsScreen(this))).build()
-                : Button.builder(Component.translatable("legacy.menu.leaderboards"), b -> FactoryAPIClient.setScreen(LeaderboardsScreen.getOverallLeaderboardsScreenInstance(this))).build();
+                ? Button.builder(Component.translatable("legacy.menu.mods"), b -> minecraft.gui.setScreen(new ModsScreen(this))).build()
+                : Button.builder(Component.translatable("legacy.menu.leaderboards"), b -> minecraft.gui.setScreen(LeaderboardsScreen.getOverallLeaderboardsScreenInstance(this))).build();
         if (LegacyOptions.legacySettingsMenus.get()) {
-            renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.leaderboards"), b -> FactoryAPIClient.setScreen(LeaderboardsScreen.getOverallLeaderboardsScreenInstance(this))).build());
+            renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.leaderboards"), b -> minecraft.gui.setScreen(LeaderboardsScreen.getOverallLeaderboardsScreenInstance(this))).build());
         }
         if (!LegacyOptions.legacySettingsMenus.get()) {
             renderableVList.addRenderable(modButton);
-            renderableVList.addRenderable(Button.builder(Component.translatable("options.language"), b -> FactoryAPIClient.setScreen(new LegacyLanguageScreen(this, this.minecraft.getLanguageManager()))).build());
+            renderableVList.addRenderable(Button.builder(Component.translatable("options.language"), b -> minecraft.gui.setScreen(new LegacyLanguageScreen(this, this.minecraft.getLanguageManager()))).build());
         }
-        renderableVList.addRenderable(Button.builder(Component.translatable("menu.options"), b -> FactoryAPIClient.setScreen(new HelpAndOptionsScreen(this))).build());
-        renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.store"), b -> FactoryAPIClient.setScreen(new Legacy4JStoreScreen(this, ContentManager.CATEGORIES))).build());
-        renderableVList.addRenderable(Button.builder(Component.translatable("menu.quit"), (button) -> FactoryAPIClient.setScreen(new ExitConfirmationScreen(this))).build());
+        renderableVList.addRenderable(Button.builder(Component.translatable("menu.options"), b -> minecraft.gui.setScreen(new HelpAndOptionsScreen(this))).build());
+        renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.store"), b -> minecraft.gui.setScreen(new Legacy4JStoreScreen(this, ContentManager.CATEGORIES))).build());
+        renderableVList.addRenderable(Button.builder(Component.translatable("menu.quit"), (button) -> minecraft.gui.setScreen(new ExitConfirmationScreen(this))).build());
         //? if forge || neoforge && <=1.20.4 {
         /*this.modUpdateNotification = TitleScreenModUpdateIndicator.init((TitleScreen) (Object) this, modButton);
          *///?}
@@ -191,15 +190,15 @@ public abstract class TitleScreenMixin extends Screen implements ControlTooltip.
     public boolean keyPressed(KeyEvent keyEvent) {
         if (renderableVList.keyPressed(keyEvent.key())) return true;
         if (keyEvent.key() == InputConstants.KEY_X) {
-            FactoryAPIClient.setScreen(new ChooseUserScreen(this));
+            minecraft.gui.setScreen(new ChooseUserScreen(this));
             return true;
         }
         if (keyEvent.key() == InputConstants.KEY_O && PublishScreen.hasWorldHost()) {
-            FactoryAPIClient.setScreen(new WorldHostFriendsScreen(this));
+            minecraft.gui.setScreen(new WorldHostFriendsScreen(this));
             return true;
         }
         if (Legacy4JClient.keyLegacy4JSettings.matches(keyEvent)) {
-            FactoryAPIClient.setScreen(new Legacy4JSettingsScreen(this));
+            minecraft.gui.setScreen(new Legacy4JSettingsScreen(this));
             return true;
         }
         return super.keyPressed(keyEvent);

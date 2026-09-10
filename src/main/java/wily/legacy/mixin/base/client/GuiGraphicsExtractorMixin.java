@@ -89,7 +89,7 @@ public abstract class GuiGraphicsExtractorMixin {
         //?}
         if (legacy$hasLegacyThinItemOffset(itemStack)) arg.pose().translate(0.0F, -2.0F);
         float g = (float) itemStack.getPopTime() - FactoryAPIClient.getGamePartialTick(true);
-        if (g > 0.0F && (FactoryAPIClient.getScreen() == null || FactoryAPIClient.getScreen() instanceof LegacyMenuAccess<?> m && m.allowItemPopping())) {
+        if (g > 0.0F && (minecraft.gui.screen() == null || minecraft.gui.screen() instanceof LegacyMenuAccess<?> m && m.allowItemPopping())) {
             float h = 1.0F + g / 5.0F;
             arg.pose().translate((float) (i + 8), (float) (j + 12));
             arg.pose().scale(1.0F / h, (h + 1.0F) / 2.0F);

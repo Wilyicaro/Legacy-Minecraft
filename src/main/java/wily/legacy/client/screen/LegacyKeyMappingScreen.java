@@ -17,7 +17,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.apache.commons.lang3.ArrayUtils;
 import org.jetbrains.annotations.Nullable;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.FactoryAPIPlatform;
 import wily.factoryapi.base.ArbitrarySupplier;
 import wily.factoryapi.base.client.AdvancedTextWidget;
@@ -70,12 +69,12 @@ public class LegacyKeyMappingScreen extends OptionsScreen {
         KeyMapping[] keyMappings = ArrayUtils.clone(Minecraft.getInstance().options.keyMappings);
         Arrays.sort(keyMappings);
         KeyMapping.Category lastCategory = null;
-        renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.reset_defaults"), button -> FactoryAPIClient.setScreen(new ConfirmationScreen(this, Component.translatable("legacy.menu.reset_keyBinds"), Component.translatable("legacy.menu.reset_keyBinds_message"), b -> {
+        renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.reset_defaults"), button -> minecraft.gui.setScreen(new ConfirmationScreen(this, Component.translatable("legacy.menu.reset_keyBinds"), Component.translatable("legacy.menu.reset_keyBinds_message"), b -> {
             for (KeyMapping keyMapping : keyMappings)
                 keyMapping.setKey(keyMapping.getDefaultKey());
             KeyMapping.resetMapping();
             Minecraft.getInstance().options.save();
-            FactoryAPIClient.setScreen(this);
+            minecraft.gui.setScreen(this);
         }))).size(240, 20).build());
         renderableVList.addOptions(LegacyOptions.unbindConflictingKeys, LegacyOptions.of(Minecraft.getInstance().options.toggleCrouch()), LegacyOptions.of(Minecraft.getInstance().options.toggleSprint()), LegacyOptions.of(Minecraft.getInstance().options.toggleUse()), LegacyOptions.of(Minecraft.getInstance().options.toggleAttack()));
         for (KeyMapping keyMapping : keyMappings) {

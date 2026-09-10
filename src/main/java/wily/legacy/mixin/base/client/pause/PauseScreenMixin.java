@@ -18,7 +18,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.client.UIAccessor;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacySaveCache;
@@ -48,7 +47,7 @@ public class PauseScreenMixin extends Screen implements ControlTooltip.Listener,
         if (renderableVList.keyPressed(keyEvent.key())) return true;
         //? if >=26.2 {
         if (keyEvent.key() == InputConstants.KEY_O) {
-            OnlineOptionsScreen.confirmFriendsListEnabled(minecraft, () -> FactoryAPIClient.setScreen(new FriendsOverlayScreen(this)), this);
+            OnlineOptionsScreen.confirmFriendsListEnabled(minecraft, () -> minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this);
             return true;
         }
         //?}
@@ -78,9 +77,9 @@ public class PauseScreenMixin extends Screen implements ControlTooltip.Listener,
             LegacyLoadingScreen.openFakeManualSaveScreen(PauseScreenMixin.this);
             return;
         }
-        FactoryAPIClient.setScreen(new ConfirmationScreen(PauseScreenMixin.this, LegacyComponents.ENABLE_AUTO_SAVE, LegacyComponents.ENABLE_AUTO_SAVE_MESSAGE, b1 -> {
+        minecraft.gui.setScreen(new ConfirmationScreen(PauseScreenMixin.this, LegacyComponents.ENABLE_AUTO_SAVE, LegacyComponents.ENABLE_AUTO_SAVE_MESSAGE, b1 -> {
             setAutoSave(1, button);
-            FactoryAPIClient.setScreen(PauseScreenMixin.this);
+            minecraft.gui.setScreen(PauseScreenMixin.this);
         }));
     }
 
@@ -90,23 +89,23 @@ public class PauseScreenMixin extends Screen implements ControlTooltip.Listener,
         renderableVLists = Collections.singletonList(renderableVList);
         renderableVList.addRenderables(
                 Button.builder(Component.translatable("menu.returnToGame"), button -> {
-                    FactoryAPIClient.setScreen(null);
+                    minecraft.gui.setScreen(null);
                     this.minecraft.mouseHandler.grabMouse();
                 }).build(),
-                Button.builder(Component.translatable("menu.options"), button -> FactoryAPIClient.setScreen(new HelpAndOptionsScreen(this))).build(),
-                leaderboardsButton = Button.builder(Component.empty(), button -> FactoryAPIClient.setScreen(LeaderboardsScreen.getActualLeaderboardsScreenInstance(this))).build(),
-                Button.builder(Component.translatable("gui.advancements"), button -> FactoryAPIClient.setScreen(LegacyAdvancementsScreen.getActualAdvancementsScreenInstance(this))).build()
+                Button.builder(Component.translatable("menu.options"), button -> minecraft.gui.setScreen(new HelpAndOptionsScreen(this))).build(),
+                leaderboardsButton = Button.builder(Component.empty(), button -> minecraft.gui.setScreen(LeaderboardsScreen.getActualLeaderboardsScreenInstance(this))).build(),
+                Button.builder(Component.translatable("gui.advancements"), button -> minecraft.gui.setScreen(LegacyAdvancementsScreen.getActualAdvancementsScreenInstance(this))).build()
         );
         if (LegacySaveCache.hasSaveSystem(minecraft))
-            renderableVList.addRenderable(saveButton = Button.builder(LegacyOptions.autoSaveInterval.get() > 0 ? LegacyComponents.DISABLE_AUTO_SAVE : LegacyComponents.SAVE_GAME, button -> FactoryAPIClient.setScreen(new ConfirmationScreen(this, LegacyOptions.autoSaveInterval.get() > 0 ? Component.translatable("legacy.menu.disable_autosave_title") : LegacyComponents.SAVE_GAME, LegacyOptions.autoSaveInterval.get() > 0 ? LegacyComponents.DISABLE_AUTO_SAVE_MESSAGE : LegacyComponents.SAVE_GAME_MESSAGE, b -> {
+            renderableVList.addRenderable(saveButton = Button.builder(LegacyOptions.autoSaveInterval.get() > 0 ? LegacyComponents.DISABLE_AUTO_SAVE : LegacyComponents.SAVE_GAME, button -> minecraft.gui.setScreen(new ConfirmationScreen(this, LegacyOptions.autoSaveInterval.get() > 0 ? Component.translatable("legacy.menu.disable_autosave_title") : LegacyComponents.SAVE_GAME, LegacyOptions.autoSaveInterval.get() > 0 ? LegacyComponents.DISABLE_AUTO_SAVE_MESSAGE : LegacyComponents.SAVE_GAME_MESSAGE, b -> {
                 if (LegacyOptions.autoSaveInterval.get() > 0) {
                     setAutoSave(0, button);
-                    FactoryAPIClient.setScreen(PauseScreenMixin.this);
+                    minecraft.gui.setScreen(PauseScreenMixin.this);
                 } else {
                     startManualSaveFlow(button);
                 }
             }))).build());
-        renderableVList.addRenderable(Button.builder(Component.translatable("menu.quit"), button -> FactoryAPIClient.setScreen(new ExitConfirmationScreen(this))).build());
+        renderableVList.addRenderable(Button.builder(Component.translatable("menu.quit"), button -> minecraft.gui.setScreen(new ExitConfirmationScreen(this))).build());
         /*? if fabric && >=26.1 {*/wily.legacy.client.screen.compat.FlashbackCompat.addBelowRecordingButtons(renderableVList, this);/*?}*/
     }
 

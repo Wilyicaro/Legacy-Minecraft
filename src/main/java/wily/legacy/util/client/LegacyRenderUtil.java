@@ -411,7 +411,7 @@ public class LegacyRenderUtil {
         EntityRenderDispatcher entityRenderDispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         EntityRenderer<? super Entity, ?> entityRenderer = entityRenderDispatcher.getRenderer(entity);
         EntityRenderState entityRenderState;
-        suppressInventoryElytraPose = entity == mc.player && FactoryAPIClient.getScreen() instanceof InventoryScreen;
+        suppressInventoryElytraPose = entity == mc.player && mc.gui.screen() instanceof InventoryScreen;
         try {
             entityRenderState = entityRenderer.createRenderState(entity, 1.0F);
         } finally {
@@ -496,7 +496,7 @@ public class LegacyRenderUtil {
 
     public static boolean canDisplayHUD() {
         int hudDelay = LegacyOptions.hudDelay.get();
-        return FactoryAPIClient.getScreen() == null && (hudDelay == 0 || Util.getMillis() - LegacyGuiElements.lastGui > hudDelay);
+        return mc.gui.screen() == null && (hudDelay == 0 || Util.getMillis() - LegacyGuiElements.lastGui > hudDelay);
     }
 
     public static boolean hasAutoFocusButtonAnimation() {
@@ -815,7 +815,7 @@ public class LegacyRenderUtil {
     public static void renderGameOverlay(GuiGraphicsExtractor graphics) {
         if (!MinecraftAccessor.getInstance().hasGameLoaded()) return;
         float partialTick = FactoryAPIClient.getPartialTick();
-        boolean canRenderElement = FactoryAPIClient.getScreen() != null || LegacyOptions.displayHUD.get() &&
+        boolean canRenderElement = mc.gui.screen() != null || LegacyOptions.displayHUD.get() &&
                                                                            //? if <26.2 {
                                                                            /*!mc.options.hideGui;
                                                                            *///?} else {

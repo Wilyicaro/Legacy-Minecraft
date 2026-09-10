@@ -10,7 +10,6 @@ import net.minecraft.world.flag.FeatureFlagSet;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPreset;
 import org.jetbrains.annotations.UnknownNullability;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.Legacy4J;
 import wily.legacy.client.CommonColor;
 import wily.legacy.util.LegacySprites;
@@ -47,9 +46,9 @@ public class LegacyFlatPresetsScreen extends PanelVListScreen {
 
                     @Override
                     public void onPress(InputWithModifiers input) {
-                        FactoryAPIClient.setScreen(new ConfirmationScreen(LegacyFlatPresetsScreen.this, Component.translatable("legacy.menu.create_flat_world.load_preset"), Component.translatable("legacy.menu.create_flat_world.load_preset_message"), b -> {
+                        minecraft.gui.setScreen(new ConfirmationScreen(LegacyFlatPresetsScreen.this, Component.translatable("legacy.menu.create_flat_world.load_preset"), Component.translatable("legacy.menu.create_flat_world.load_preset_message"), b -> {
                             applyPreset.accept(holder);
-                            FactoryAPIClient.setScreen(parent);
+                            minecraft.gui.setScreen(parent);
                         }));
                     }
                 });

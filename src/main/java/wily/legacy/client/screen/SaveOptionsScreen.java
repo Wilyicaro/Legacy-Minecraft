@@ -12,7 +12,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.storage.LevelStorageSource;
 import net.minecraft.world.level.storage.LevelSummary;
 import net.minecraft.world.level.validation.ContentValidationException;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.Legacy4J;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacySaveCache;
@@ -33,23 +32,23 @@ public class SaveOptionsScreen extends ConfirmationScreen {
 
     @Override
     protected void addButtons() {
-        renderableVList.addRenderable(Button.builder(Component.translatable("gui.cancel"), b -> FactoryAPIClient.setScreen(parent)).bounds(panel.x + 15, panel.y + panel.height - 96, 200, 20).build());
+        renderableVList.addRenderable(Button.builder(Component.translatable("gui.cancel"), b -> minecraft.gui.setScreen(parent)).bounds(panel.x + 15, panel.y + panel.height - 96, 200, 20).build());
         EditBox renameBox = new EditBox(font, width / 2 - 100, 0, 200, 20, Component.translatable("selectWorld.enterName"));
         renameBox.setValue(summary.getLevelName());
-        renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.rename_save"), b -> FactoryAPIClient.setScreen(new ConfirmationScreen(parent, ConfirmationScreen::getPanelWidth, () -> LegacyOptions.getUIMode().isSD() ? 92 : 121, Component.translatable("legacy.menu.rename_save_title"), Component.translatable("legacy.menu.rename_save_message"), p -> {
+        renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.rename_save"), b -> minecraft.gui.setScreen(new ConfirmationScreen(parent, ConfirmationScreen::getPanelWidth, () -> LegacyOptions.getUIMode().isSD() ? 92 : 121, Component.translatable("legacy.menu.rename_save_title"), Component.translatable("legacy.menu.rename_save_message"), p -> {
             String id = summary.getLevelId();
             try {
                 LevelStorageSource.LevelStorageAccess levelStorageAccess = minecraft.getLevelSource().validateAndCreateAccess(id);
                 levelStorageAccess.renameLevel(renameBox.getValue());
                 levelStorageAccess.close();
                 parent.saveRenderableList.reloadSaveList();
-                FactoryAPIClient.setScreen(parent);
+                minecraft.gui.setScreen(parent);
             } catch (IOException iOException) {
                 SystemToast.onWorldAccessFailure(minecraft, id);
                 parent.saveRenderableList.reloadSaveList();
             } catch (ContentValidationException contentValidationException) {
                 Legacy4J.LOGGER.warn("{}", contentValidationException.getMessage());
-                FactoryAPIClient.setScreen(/*? if >1.20.2 {*/NoticeWithLinkScreen.createWorldSymlinkWarningScreen(() -> FactoryAPIClient.setScreen(parent))/*?} else {*//*new SymlinkWarningScreen(parent)*//*?}*/);
+                minecraft.gui.setScreen(/*? if >1.20.2 {*/NoticeWithLinkScreen.createWorldSymlinkWarningScreen(() -> minecraft.gui.setScreen(parent))/*?} else {*//*new SymlinkWarningScreen(parent)*//*?}*/);
             }
         }) {
 
@@ -63,13 +62,13 @@ public class SaveOptionsScreen extends ConfirmationScreen {
                 addRenderableWidget(renameBox);
             }
         })).bounds(panel.x + 15, panel.getRectangle().bottom() - 74, 200, 20).build());
-        renderableVList.addRenderable(Button.builder(Component.translatable("selectWorld.delete"), b -> FactoryAPIClient.setScreen(new ConfirmationScreen(parent, Component.translatable("selectWorld.delete"), Component.translatable("selectWorld.deleteQuestion"), b1 -> parent.saveRenderableList.deleteSave(summary)))).bounds(panel.x + 15, panel.getRectangle().bottom() - 52, 200, 20).build());
+        renderableVList.addRenderable(Button.builder(Component.translatable("selectWorld.delete"), b -> minecraft.gui.setScreen(new ConfirmationScreen(parent, Component.translatable("selectWorld.delete"), Component.translatable("selectWorld.deleteQuestion"), b1 -> parent.saveRenderableList.deleteSave(summary)))).bounds(panel.x + 15, panel.getRectangle().bottom() - 52, 200, 20).build());
 
-        renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.copySave"), b -> FactoryAPIClient.setScreen(new ConfirmationScreen(parent, Component.translatable("legacy.menu.copySave"), Component.translatable("legacy.menu.copySaveMessage"), b1 -> {
+        renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.copySave"), b -> minecraft.gui.setScreen(new ConfirmationScreen(parent, Component.translatable("legacy.menu.copySave"), Component.translatable("legacy.menu.copySaveMessage"), b1 -> {
             String id = summary.getLevelId();
             LegacySaveCache.copySaveFile(minecraft.getLevelSource().getBaseDir().resolve(id), minecraft.getLevelSource(), id);
             parent.saveRenderableList.reloadSaveList();
-            FactoryAPIClient.setScreen(parent);
+            minecraft.gui.setScreen(parent);
 
         }))).bounds(panel.x + 15, panel.getRectangle().bottom() - 30, 200, 20).build());
     }

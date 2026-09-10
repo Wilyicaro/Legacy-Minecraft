@@ -45,7 +45,7 @@ public class LegacyLoadingScreen extends Screen implements LegacyLoading, Contro
         LegacyLoadingScreen screen = new LegacyLoadingScreen(od || lastOd ? Component.translatable("legacy.menu." + (lastOd ? "leaving" : "entering"), LegacyComponents.getDimensionName((lastOd ? lastLevel : newLevel))) : Component.empty(), Component.empty()) {
             @Override
             public void tick() {
-                if (levelReady.getAsBoolean() || Util.getMillis() - createdTime >= 30000) FactoryAPIClient.setScreen(null);
+                if (levelReady.getAsBoolean() || Util.getMillis() - createdTime >= 30000) minecraft.gui.setScreen(null);
             }
 
             @Override
@@ -69,7 +69,7 @@ public class LegacyLoadingScreen extends Screen implements LegacyLoading, Contro
         LegacyLoadingScreen screen = new LegacyLoadingScreen(LegacyComponents.RESPAWNING, Component.empty()) {
             @Override
             public void tick() {
-                if (levelReady.getAsBoolean() || Util.getMillis() - createdTime >= 30000) FactoryAPIClient.setScreen(null);
+                if (levelReady.getAsBoolean() || Util.getMillis() - createdTime >= 30000) minecraft.gui.setScreen(null);
             }
 
             @Override
@@ -85,24 +85,24 @@ public class LegacyLoadingScreen extends Screen implements LegacyLoading, Contro
         if (!LegacyOptions.fakeAutosaveScreen.get()) return;
         FactoryAPIClient.getGuiOrHud(Minecraft.getInstance()).autosaveIndicatorValue = 0.0f;
         TopMessage.setMedium(null);
-        FactoryAPIClient.setScreen(getFakeAutoSaveScreen());
+        Minecraft.getInstance().gui.setScreen(getFakeAutoSaveScreen());
     }
 
     public static void openFakeManualSaveScreen(Screen nextScreen) {
         if (!LegacyOptions.fakeManualSaveScreen.get()) {
-            FactoryAPIClient.setScreen(nextScreen);
+            Minecraft.getInstance().gui.setScreen(nextScreen);
             return;
         }
         FactoryAPIClient.getGuiOrHud(Minecraft.getInstance()).autosaveIndicatorValue = 0.0f;
-        FactoryAPIClient.setScreen(getFakeManualSaveScreen(nextScreen));
+        Minecraft.getInstance().gui.setScreen(getFakeManualSaveScreen(nextScreen));
     }
 
     public static LegacyLoadingScreen getFakeAutoSaveScreen() {
-        return createFakeSaveScreen(LegacyComponents.PREPARING_AUTOSAVE, true, () -> FactoryAPIClient.setScreen(null));
+        return createFakeSaveScreen(LegacyComponents.PREPARING_AUTOSAVE, true, () -> Minecraft.getInstance().gui.setScreen(null));
     }
 
     public static LegacyLoadingScreen getFakeManualSaveScreen(Screen nextScreen) {
-        return createFakeSaveScreen(LegacyComponents.PREPARING_MANUAL_SAVE, true, () -> FactoryAPIClient.setScreen(nextScreen));
+        return createFakeSaveScreen(LegacyComponents.PREPARING_MANUAL_SAVE, true, () -> Minecraft.getInstance().gui.setScreen(nextScreen));
     }
 
     private static LegacyLoadingScreen createFakeSaveScreen(Component loadingHeader, boolean controlsAutosaveIndicator, Runnable onClose) {

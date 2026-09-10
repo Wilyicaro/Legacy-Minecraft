@@ -8,13 +8,12 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacySaveCache;
 
 public class ExitConfirmationScreen extends ConfirmationScreen {
     public ExitConfirmationScreen(Screen parent) {
-        super(parent, ConfirmationScreen::getPanelWidth, () -> getBaseHeight() + (LegacySaveCache.hasSaveSystem(Minecraft.getInstance()) ? LegacyOptions.getUIMode().isSD() ? 19 : 33 : 0), Component.translatable("menu.quit"), Minecraft.getInstance().hasSingleplayerServer() && LegacyOptions.autoSaveInterval.get() == 0 ? Component.translatable("legacy.menu.exit_message") : FactoryAPIClient.getScreen() instanceof TitleScreen ? Component.translatable("legacy.menu.gameExitMessage") : Component.translatable("legacy.menu.server_exit_message"), b -> {});
+        super(parent, ConfirmationScreen::getPanelWidth, () -> getBaseHeight() + (LegacySaveCache.hasSaveSystem(Minecraft.getInstance()) ? LegacyOptions.getUIMode().isSD() ? 19 : 33 : 0), Component.translatable("menu.quit"), Minecraft.getInstance().hasSingleplayerServer() && LegacyOptions.autoSaveInterval.get() == 0 ? Component.translatable("legacy.menu.exit_message") : Minecraft.getInstance().gui.screen() instanceof TitleScreen ? Component.translatable("legacy.menu.gameExitMessage") : Component.translatable("legacy.menu.server_exit_message"), b -> {});
         if (LegacySaveCache.hasSaveSystem(Minecraft.getInstance())) LegacySaveCache.retakeWorldIcon = true;
     }
 
@@ -41,9 +40,9 @@ public class ExitConfirmationScreen extends ConfirmationScreen {
         ServerData serverData = minecraft.getCurrentServer();
         TitleScreen mainMenuScreen = new TitleScreen();
         if (serverData != null && serverData.isRealm()) {
-            FactoryAPIClient.setScreen(new RealmsMainScreen(mainMenuScreen));
+            minecraft.gui.setScreen(new RealmsMainScreen(mainMenuScreen));
         } else {
-            FactoryAPIClient.setScreen(mainMenuScreen);
+            minecraft.gui.setScreen(mainMenuScreen);
         }
     }
 
@@ -52,7 +51,7 @@ public class ExitConfirmationScreen extends ConfirmationScreen {
         renderableVList.addRenderable(Button.builder(Component.translatable("gui.cancel"), b -> this.onClose()).build());
         if (LegacySaveCache.hasSaveSystem(minecraft)) {
             renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.exit_and_save"), b -> exit(minecraft, true)).build());
-            renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.exit_without_save"), b -> FactoryAPIClient.setScreen(new ConfirmationScreen(this, Component.translatable("legacy.menu.exit_without_save_title"), Component.translatable("legacy.menu.exit_without_save_message"), b1 -> exit(minecraft, false)))).build());
+            renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.exit_without_save"), b -> minecraft.gui.setScreen(new ConfirmationScreen(this, Component.translatable("legacy.menu.exit_without_save_title"), Component.translatable("legacy.menu.exit_without_save_message"), b1 -> exit(minecraft, false)))).build());
         } else
             renderableVList.addRenderable(Button.builder(Component.translatable("menu.quit"), b -> exit(minecraft, minecraft.hasSingleplayerServer() && (minecraft.getSingleplayerServer().isHardcore() || !LegacySaveCache.isCurrentWorldSource(minecraft.getSingleplayerServer().storageSource)))).build());
     }

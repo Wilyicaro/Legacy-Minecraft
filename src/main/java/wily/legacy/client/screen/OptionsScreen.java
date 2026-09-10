@@ -19,8 +19,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.FactoryAPI;
+import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.ArbitrarySupplier;
 import wily.factoryapi.base.client.FactoryConfigWidgets;
 import wily.factoryapi.base.client.FactoryOptions;
@@ -105,7 +105,7 @@ public class OptionsScreen extends PanelVListScreen {
     public boolean keyPressed(KeyEvent keyEvent) {
         if (super.keyPressed(keyEvent)) return true;
         if (keyEvent.key() == InputConstants.KEY_O && advancedOptionsScreen != null) {
-            FactoryAPIClient.setScreen(advancedOptionsScreen);
+            minecraft.gui.setScreen(advancedOptionsScreen);
             return true;
         }
         return false;
@@ -202,7 +202,7 @@ public class OptionsScreen extends PanelVListScreen {
                         return;
                     }
                     t.selected = false;
-                    FactoryAPIClient.setScreen(createLegacySettingsMenusWarningScreen(screen));
+                    screen.minecraft.gui.setScreen(createLegacySettingsMenusWarningScreen(screen));
                 },
                 LegacyOptions.legacySettingsMenus::get);
     }
@@ -281,7 +281,7 @@ public class OptionsScreen extends PanelVListScreen {
     }
 
     private static void reopenLegacySettingsMenusScreen(Screen screen) {
-        FactoryAPIClient.setScreen(Section.ADVANCED_USER_INTERFACE.build(refreshLegacySettingsParent(screen)));
+        Minecraft.getInstance().gui.setScreen(Section.ADVANCED_USER_INTERFACE.build(refreshLegacySettingsParent(screen)));
     }
 
     private static Screen refreshLegacySettingsParent(Screen screen) {
@@ -293,7 +293,7 @@ public class OptionsScreen extends PanelVListScreen {
 
     private static void showOptionsPresetWarningIfNeeded(Screen parent, Minecraft minecraft) {
         if (!LegacyOptions.optionsPreset.get().isNone() && !LegacyOptions.optionsPreset.get().get().isApplied()) {
-            FactoryAPIClient.setScreen(new OptionsPresetScreen(parent, LegacyOptions.optionsPreset.get().get()));
+            minecraft.gui.setScreen(new OptionsPresetScreen(parent, LegacyOptions.optionsPreset.get().get()));
         }
     }
 
@@ -346,7 +346,7 @@ public class OptionsScreen extends PanelVListScreen {
                                                                                                               //$ if <26.2 '.getMode' else '.mode'
                                                                                                               .mode
                                                                                                                       (integer)));
-                FactoryAPIClient.SECURE_EXECUTOR.executeNowIfPossible(mc.getWindow()::changeFullscreenVideoMode, () -> screen != FactoryAPIClient.getScreen());
+                FactoryAPIClient.SECURE_EXECUTOR.executeNowIfPossible(mc.getWindow()::changeFullscreenVideoMode, () -> screen != mc.gui.screen());
             });
         }
 

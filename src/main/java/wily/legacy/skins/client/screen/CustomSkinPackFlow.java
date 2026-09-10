@@ -4,7 +4,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.screen.ConfirmationScreen;
 import wily.legacy.skins.SkinsClientBootstrap;
@@ -33,7 +32,7 @@ final class CustomSkinPackFlow {
         Screen rootParent = screen.rootParentScreen();
         String customPackId = isReordering() ? reorderingPackId : focusedCustomPackId();
         String downloadedPackId = customPackId == null ? focusedDownloadedPackId() : null;
-        FactoryAPIClient.setScreen(new ConfirmationScreen(screen, ConfirmationScreen::getPanelWidth,
+        screen.minecraft.gui.setScreen(new ConfirmationScreen(screen, ConfirmationScreen::getPanelWidth,
                 () -> optionsHeight(customPackId, downloadedPackId),
                 LegacyComponents.CUSTOM_SKIN_PACK_OPTIONS,
                 Component.translatable("legacy.menu.custom_skin_pack_options_message"),
@@ -206,7 +205,7 @@ final class CustomSkinPackFlow {
         Boolean slim = skin.modelId() == null ? null : BoxModelManager.getSlimFlag(skin.modelId());
         if (slim == null && skin.slimArms()) slim = true;
         if (Boolean.TRUE.equals(slim) && !poses.contains("slim")) poses.add(0, "slim");
-        FactoryAPIClient.setScreen(ImportCustomSkinScreen.edit(screen, screen.rootParentScreen(), packId, skin.id(), skin.name(), theme, poses, skin.cape() != null, savedSkinId -> queueRefresh(packId, savedSkinId)));
+        screen.minecraft.gui.setScreen(ImportCustomSkinScreen.edit(screen, screen.rootParentScreen(), packId, skin.id(), skin.name(), theme, poses, skin.cape() != null, savedSkinId -> queueRefresh(packId, savedSkinId)));
         screen.playPressSound();
     }
 
@@ -249,20 +248,20 @@ final class CustomSkinPackFlow {
     }
 
     private void openCreateScreen(Screen rootParent) {
-        if (screen.minecraft != null) FactoryAPIClient.setScreen(CreateCustomSkinPackScreen.create(screen, rootParent));
+        if (screen.minecraft != null) screen.minecraft.gui.setScreen(CreateCustomSkinPackScreen.create(screen, rootParent));
     }
 
     private void openEditScreen(Screen rootParent, String packId) {
         if (screen.minecraft == null || packId == null) return;
         SkinPack pack = focusedPack();
         if (pack == null || !packId.equals(pack.id())) pack = SkinPackLoader.getPacks().get(packId);
-        FactoryAPIClient.setScreen(CreateCustomSkinPackScreen.edit(screen, rootParent, packId, pack == null ? packId : pack.name()));
+        screen.minecraft.gui.setScreen(CreateCustomSkinPackScreen.edit(screen, rootParent, packId, pack == null ? packId : pack.name()));
     }
 
     private void toggleEditMode(String packId) {
         if (screen.minecraft == null) return;
         setEditing(isEditing() ? null : packId);
-        FactoryAPIClient.setScreen(screen);
+        screen.minecraft.gui.setScreen(screen);
     }
 
     private void openPackRemoveScreen(Screen rootParent, String customPackId, String downloadedPackId) {
@@ -350,7 +349,7 @@ final class CustomSkinPackFlow {
 
     private void openRemoveScreen(Component title, Component message, Runnable action) {
         if (screen.minecraft == null) return;
-        FactoryAPIClient.setScreen(new ConfirmationScreen(screen, ConfirmationScreen::getPanelWidth, ConfirmationScreen::getBaseHeight, title, message, s -> action.run()) {
+        screen.minecraft.gui.setScreen(new ConfirmationScreen(screen, ConfirmationScreen::getPanelWidth, ConfirmationScreen::getBaseHeight, title, message, s -> action.run()) {
             @Override
             protected void addButtons() {
                 renderableVList.addRenderable(Button.builder(Component.translatable("gui.cancel"), button -> onClose()).build());

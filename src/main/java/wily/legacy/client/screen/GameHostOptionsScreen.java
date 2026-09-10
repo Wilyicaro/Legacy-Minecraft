@@ -16,7 +16,6 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.gamerules.GameRule;
 import net.minecraft.world.level.gamerules.GameRules;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.client.SimpleLayoutRenderable;
 import wily.factoryapi.base.client.UIDefinition;
 import wily.factoryapi.base.network.CommonNetwork;
@@ -121,7 +120,7 @@ public class GameHostOptionsScreen extends PanelVListScreen {
                 }
             };
             screen.parent = this;
-            FactoryAPIClient.setScreen(screen);
+            minecraft.gui.setScreen(screen);
         });
     }
 
@@ -182,7 +181,7 @@ public class GameHostOptionsScreen extends PanelVListScreen {
             GameHostOptionsScreen screen = new GameHostOptionsScreen(parent, minecraft);
             screen.nonOpGamerules.putAll(nonOpGamerules);
             screen.actionsOnClose.putAll(actionsOnClose);
-            FactoryAPIClient.setScreen(screen);
+            minecraft.gui.setScreen(screen);
             return true;
         }
         return super.keyPressed(keyEvent);

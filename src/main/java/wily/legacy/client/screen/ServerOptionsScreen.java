@@ -3,7 +3,6 @@ package wily.legacy.client.screen;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.util.LegacyComponents;
 
@@ -20,14 +19,14 @@ public class ServerOptionsScreen extends ConfirmationScreen {
 
     @Override
     protected void addButtons() {
-        renderableVList.addRenderable(Button.builder(Component.translatable("gui.cancel"), b -> FactoryAPIClient.setScreen(parent)).bounds(panel.x + 15, panel.y + panel.height - 96, 200, 20).build());
-        renderableVList.addRenderable(Button.builder(JoinGameScreen.JOIN_GAME, b -> FactoryAPIClient.setScreen(new JoinGameScreen(parent, serverData, b1 -> parent.serverRenderableList.join(serverData)))).bounds(panel.x + 15, panel.y + panel.height - 74, 200, 20).build());
-        renderableVList.addRenderable(Button.builder(Component.translatable("manageServer.edit.title"), b -> FactoryAPIClient.setScreen(new ServerEditScreen(parent, serverData, false))).bounds(panel.x + 15, panel.getRectangle().bottom() - 52, 200, 20).build());
-        renderableVList.addRenderable(Button.builder(Component.translatable("selectServer.delete"), b -> FactoryAPIClient.setScreen(new ConfirmationScreen(parent, Component.translatable("selectServer.delete"), Component.translatable("selectServer.deleteQuestion"), b1 -> {
+        renderableVList.addRenderable(Button.builder(Component.translatable("gui.cancel"), b -> minecraft.gui.setScreen(parent)).bounds(panel.x + 15, panel.y + panel.height - 96, 200, 20).build());
+        renderableVList.addRenderable(Button.builder(JoinGameScreen.JOIN_GAME, b -> minecraft.gui.setScreen(new JoinGameScreen(parent, serverData, b1 -> parent.serverRenderableList.join(serverData)))).bounds(panel.x + 15, panel.y + panel.height - 74, 200, 20).build());
+        renderableVList.addRenderable(Button.builder(Component.translatable("manageServer.edit.title"), b -> minecraft.gui.setScreen(new ServerEditScreen(parent, serverData, false))).bounds(panel.x + 15, panel.getRectangle().bottom() - 52, 200, 20).build());
+        renderableVList.addRenderable(Button.builder(Component.translatable("selectServer.delete"), b -> minecraft.gui.setScreen(new ConfirmationScreen(parent, Component.translatable("selectServer.delete"), Component.translatable("selectServer.deleteQuestion"), b1 -> {
             parent.getServers().remove(serverData);
             parent.getServers().save();
             parent.serverRenderableList.updateServers();
-            FactoryAPIClient.setScreen(parent);
+            minecraft.gui.setScreen(parent);
         }))).bounds(panel.x + 15, panel.getRectangle().bottom() - 30, 200, 20).build());
     }
 }

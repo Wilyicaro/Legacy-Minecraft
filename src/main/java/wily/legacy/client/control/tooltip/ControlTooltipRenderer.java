@@ -8,7 +8,6 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.FactoryEvent;
 import wily.factoryapi.base.client.MinecraftAccessor;
 import wily.factoryapi.util.ColorUtil;
@@ -39,7 +38,7 @@ public class ControlTooltipRenderer implements Renderable {
     }
 
     public boolean allowPressed() {
-        return FactoryAPIClient.getScreen() != null;
+        return minecraft.gui.screen() != null;
     }
 
     public ControlTooltips tooltips() {
@@ -48,7 +47,7 @@ public class ControlTooltipRenderer implements Renderable {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int i, int j, float f) {
-        boolean inGame = FactoryAPIClient.getScreen() == null;
+        boolean inGame = minecraft.gui.screen() == null;
         renderTooltips.clear();
         if (!LegacyOptions.displayControlTooltips.get() || inGame && (!LegacyOptions.displayHUD.get() || minecraft.gui.hud.isHidden() || !LegacyOptions.inGameTooltips.get()))
             return;

@@ -41,7 +41,6 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import wily.factoryapi.FactoryAPI;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.client.FactoryGuiGraphics;
 import wily.factoryapi.base.client.UIAccessor;
 import wily.factoryapi.util.FactoryScreenUtil;
@@ -118,7 +117,7 @@ public class ServerRenderableList extends RenderableVList {
             if (pendingServers != load) return;
             this.servers = servers;
             updateServers();
-            if (FactoryAPIClient.getScreen() == getScreen()) accessor.reloadUI();
+            if (minecraft.gui.screen() == getScreen()) accessor.reloadUI();
         }, minecraft);
     }
 
@@ -179,13 +178,13 @@ public class ServerRenderableList extends RenderableVList {
 
     public void updateServers() {
         renderables.clear();
-        addIconButton(this, Legacy4J.createModLocation("creation_list/add_server"), Component.translatable("legacy.menu.add_server"), c -> FactoryAPIClient.setScreen(new ServerEditScreen(getScreen(PlayGameScreen.class), new ServerData(I18n.get("selectServer.defaultName"), "", /*? if >1.20.1 {*/ServerData.Type.OTHER/*?} else {*//*false*//*?}*/), true)));
+        addIconButton(this, Legacy4J.createModLocation("creation_list/add_server"), Component.translatable("legacy.menu.add_server"), c -> this.minecraft.gui.setScreen(new ServerEditScreen(getScreen(PlayGameScreen.class), new ServerData(I18n.get("selectServer.defaultName"), "", /*? if >1.20.1 {*/ServerData.Type.OTHER/*?} else {*//*false*//*?}*/), true)));
         Component component = this.getMultiplayerDisabledReason();
         Tooltip tooltip = component != null ? Tooltip.create(component) : null;
         if (LegacyOptions.displayRealmsButton.get())
-            addIconButton(this, Legacy4J.createModLocation("creation_list/realms"), Component.translatable("menu.online"), b -> FactoryAPIClient.setScreen(new RealmsMainScreen(getScreen())), tooltip);
+            addIconButton(this, Legacy4J.createModLocation("creation_list/realms"), Component.translatable("menu.online"), b -> this.minecraft.gui.setScreen(new RealmsMainScreen(getScreen())), tooltip);
         //? if >=26.2 {
-        addIconButton(this, Identifier.withDefaultNamespace("friends/friends"), Component.translatable("gui.friends.open"), b -> FactoryAPIClient.setScreen(new FriendsOverlayScreen(getScreen())), tooltip);
+        addIconButton(this, Identifier.withDefaultNamespace("friends/friends"), Component.translatable("gui.friends.open"), b -> this.minecraft.gui.setScreen(new FriendsOverlayScreen(getScreen())), tooltip);
         //?}
         if (FactoryAPI.isModLoaded("bhmenu"))
             addRenderable(BisectModCompat.createButton(this));
@@ -499,7 +498,7 @@ public class ServerRenderableList extends RenderableVList {
                 }
             }
             if (keyEvent.key() == InputConstants.KEY_O) {
-                FactoryAPIClient.setScreen(new ServerOptionsScreen(getScreen(PlayGameScreen.class), server));
+                minecraft.gui.setScreen(new ServerOptionsScreen(getScreen(PlayGameScreen.class), server));
                 getScreen().setFocused(this);
                 return true;
             }

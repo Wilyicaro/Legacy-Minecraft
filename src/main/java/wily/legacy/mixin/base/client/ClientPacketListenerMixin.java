@@ -25,7 +25,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.Legacy4JClient;
 import wily.legacy.client.LegacyDragonEggTeleportParticles;
 import wily.legacy.client.ConduitRotationCache;
@@ -52,9 +51,9 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
     @Inject(method = "handleRespawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;setId(I)V"))
     public void handleRespawn(ClientboundRespawnPacket clientboundRespawnPacket, CallbackInfo ci, @Local(ordinal = 0) ResourceKey<Level> newLevel, @Local(ordinal = 1) ResourceKey<Level> oldLevel) {
         if (!clientboundRespawnPacket.shouldKeep(ClientboundRespawnPacket.KEEP_ALL_DATA)) {
-            FactoryAPIClient.setScreen(LegacyLoadingScreen.getRespawningScreen(levelLoadTracker::isLevelReady));
+            minecraft.gui.setScreen(LegacyLoadingScreen.getRespawningScreen(levelLoadTracker::isLevelReady));
         } else if (LegacyOptions.legacyLoadingAndConnecting.get() && oldLevel != newLevel)
-            FactoryAPIClient.setScreen(LegacyLoadingScreen.getDimensionChangeScreen(levelLoadTracker::isLevelReady, oldLevel, newLevel));
+            minecraft.gui.setScreen(LegacyLoadingScreen.getDimensionChangeScreen(levelLoadTracker::isLevelReady, oldLevel, newLevel));
     }
 
     @Redirect(method = "handleRespawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/MusicManager;stopPlaying()V"))
@@ -100,12 +99,12 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
 
     @WrapWithCondition(method = /*? if <1.21.2 {*//*"handleContainerSetSlot"*//*?} else {*/"handleSetCursorItem"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/AbstractContainerMenu;setCarried(Lnet/minecraft/world/item/ItemStack;)V"))
     public boolean handleContainerSetSlot(AbstractContainerMenu instance, ItemStack itemStack) {
-        return !(FactoryAPIClient.getScreen() instanceof CreativeModeScreen);
+        return !(minecraft.gui.screen() instanceof CreativeModeScreen);
     }
 
     @Inject(method = "handleContainerSetSlot", at = @At("RETURN"))
     public void handleContainerSetSlot(ClientboundContainerSetSlotPacket clientboundContainerSetSlotPacket, CallbackInfo ci) {
-        if (FactoryAPIClient.getScreen() instanceof CreativeModeScreen) {
+        if (minecraft.gui.screen() instanceof CreativeModeScreen) {
             minecraft.player.inventoryMenu.setRemoteSlot(clientboundContainerSetSlotPacket.getSlot(), clientboundContainerSetSlotPacket.getItem());
             minecraft.player.inventoryMenu.broadcastChanges();
         }
@@ -113,7 +112,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
 
     @WrapWithCondition(method = "handleContainerSetSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/AbstractContainerMenu;setItem(IILnet/minecraft/world/item/ItemStack;)V", ordinal = 0))
     public boolean handleContainerSetSlot(AbstractContainerMenu instance, int i, int j, ItemStack itemStack) {
-        return !(FactoryAPIClient.getScreen() instanceof CreativeModeScreen);
+        return !(minecraft.gui.screen() instanceof CreativeModeScreen);
     }
 
     //~ if >=26.2 'net/minecraft/client/gui/Gui' -> 'net/minecraft/client/gui/Hud'
@@ -135,7 +134,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
 
     @Inject(method = "handleAwardStats", at = @At("RETURN"))
     public void handleAwardStats(ClientboundAwardStatsPacket clientboundAwardStatsPacket, CallbackInfo ci) {
-        if (FactoryAPIClient.getScreen() instanceof LeaderboardsScreen s) s.onStatsUpdated();
+        if (minecraft.gui.screen() instanceof LeaderboardsScreen s) s.onStatsUpdated();
     }
 
     @Inject(method = "handleSystemChat", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V", shift = At.Shift.AFTER), cancellable = true)

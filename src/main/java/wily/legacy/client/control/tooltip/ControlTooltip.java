@@ -37,7 +37,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.ArbitrarySupplier;
 import wily.factoryapi.util.FactoryItemUtil;
 import wily.legacy.Legacy4J;
@@ -248,7 +247,7 @@ public interface ControlTooltip {
     }
 
     static float getAlpha() {
-        return Math.max(FactoryAPIClient.getScreen() == null ? 0.0f : 0.2f, LegacyRenderUtil.getHUDOpacity());
+        return Math.max(Minecraft.getInstance().gui.screen() == null ? 0.0f : 0.2f, LegacyRenderUtil.getHUDOpacity());
     }
 
     static ComponentIcon getKbmIcon(String key) {

@@ -14,7 +14,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.client.FactoryGuiGraphics;
 import wily.legacy.Legacy4J;
 import wily.legacy.client.CommonColor;
@@ -94,19 +93,19 @@ public class ChooseUserScreen extends PanelVListScreen {
                 renderableVList.addRenderable(Button.builder(Component.translatable("gui.cancel"), b -> this.onClose()).build());
                 renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.choose_user.microsoft"), b -> {
                     if (allowEncryption)
-                        FactoryAPIClient.setScreen(new ConfirmationScreen(this, ACCOUNT_ENCRYPTION, ACCOUNT_ENCRYPTION_MESSAGE) {
+                        minecraft.gui.setScreen(new ConfirmationScreen(this, ACCOUNT_ENCRYPTION, ACCOUNT_ENCRYPTION_MESSAGE) {
                             @Override
                             protected void addButtons() {
-                                renderableVList.addRenderable(Button.builder(ADD_WITH_ENCRYPTION, b -> FactoryAPIClient.setScreen(passwordScreen(this, s -> MCAccount.create(() -> FactoryAPIClient.setScreen(this), s).thenAcceptAsync(press, minecraft)))).build());
-                                renderableVList.addRenderable(Button.builder(ADD_WITHOUT_ENCRYPTION, b -> MCAccount.create(() -> FactoryAPIClient.setScreen(this), null).thenAcceptAsync(press, minecraft)).build());
+                                renderableVList.addRenderable(Button.builder(ADD_WITH_ENCRYPTION, b -> minecraft.gui.setScreen(passwordScreen(this, s -> MCAccount.create(() -> minecraft.gui.setScreen(this), s).thenAcceptAsync(press, minecraft)))).build());
+                                renderableVList.addRenderable(Button.builder(ADD_WITHOUT_ENCRYPTION, b -> MCAccount.create(() -> minecraft.gui.setScreen(this), null).thenAcceptAsync(press, minecraft)).build());
                             }
                         });
-                    else MCAccount.create(() -> FactoryAPIClient.setScreen(this), null).thenAcceptAsync(press, minecraft);
+                    else MCAccount.create(() -> minecraft.gui.setScreen(this), null).thenAcceptAsync(press, minecraft);
 
                 }).build());
                 renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.choose_user.offline"), b -> {
                     EditBox usernameBox = new EditBox(Minecraft.getInstance().font, 0, 0, 200, 20, Component.translatable("legacy.menu.choose_user.offline.username"));
-                    FactoryAPIClient.setScreen(new ConfirmationScreen(this, ConfirmationScreen::getPanelWidth, () -> LegacyOptions.getUIMode().isSD() ? 87 : 120, usernameBox.getMessage(), Component.translatable("legacy.menu.choose_user.offline.username_message"), b1 -> press.accept(MCAccount.create(new GameProfile(UUID.nameUUIDFromBytes(("offline:" + usernameBox.getValue()).getBytes()), usernameBox.getValue()), false, null, null))) {
+                    minecraft.gui.setScreen(new ConfirmationScreen(this, ConfirmationScreen::getPanelWidth, () -> LegacyOptions.getUIMode().isSD() ? 87 : 120, usernameBox.getMessage(), Component.translatable("legacy.menu.choose_user.offline.username_message"), b1 -> press.accept(MCAccount.create(new GameProfile(UUID.nameUUIDFromBytes(("offline:" + usernameBox.getValue()).getBytes()), usernameBox.getValue()), false, null, null))) {
                         @Override
                         protected void addButtons() {
                             super.addButtons();
@@ -144,7 +143,7 @@ public class ChooseUserScreen extends PanelVListScreen {
     @Override
     public boolean keyPressed(KeyEvent keyEvent) {
         if (keyEvent.key() == InputConstants.KEY_X) {
-            FactoryAPIClient.setScreen(accountScreen(DIRECT_LOGIN, this, false, this::manageLogin));
+            minecraft.gui.setScreen(accountScreen(DIRECT_LOGIN, this, false, this::manageLogin));
             return true;
         }
         return super.keyPressed(keyEvent);
@@ -181,17 +180,17 @@ public class ChooseUserScreen extends PanelVListScreen {
 
     public void manageLogin(MCAccount account) {
         if (account.isEncrypted())
-            FactoryAPIClient.setScreen(passwordScreen(ChooseUserScreen.this, s -> account.login(ChooseUserScreen.this, s)));
+            minecraft.gui.setScreen(passwordScreen(ChooseUserScreen.this, s -> account.login(ChooseUserScreen.this, s)));
         else account.login(ChooseUserScreen.this, null);
     }
 
     protected void addAccountButtons() {
         Minecraft minecraft = Minecraft.getInstance();
-        CreationList.addIconButton(renderableVList, Legacy4J.createModLocation("icon/add_user"), ADD_ACCOUNT, b -> FactoryAPIClient.setScreen(accountScreen(ADD_ACCOUNT, this, true, a -> {
+        CreationList.addIconButton(renderableVList, Legacy4J.createModLocation("icon/add_user"), ADD_ACCOUNT, b -> minecraft.gui.setScreen(accountScreen(ADD_ACCOUNT, this, true, a -> {
             MCAccount.list.add(a);
             MCAccount.saveAll();
             reloadAccountButtons();
-            FactoryAPIClient.setScreen(ChooseUserScreen.this);
+            minecraft.gui.setScreen(ChooseUserScreen.this);
         })));
         for (MCAccount account : MCAccount.list) {
             renderableVList.addRenderable(new IconButton(renderableVList, 0, 0, 230, 30, account.getMSARefreshToken(null).isEmpty() ? Component.translatable("legacy.menu.offline_user", account.getProfile().name()) : Component.literal(account.getProfile().name())) {
@@ -219,22 +218,22 @@ public class ChooseUserScreen extends PanelVListScreen {
                 @Override
                 public boolean keyPressed(KeyEvent keyEvent) {
                     if (keyEvent.key() == InputConstants.KEY_O) {
-                        FactoryAPIClient.setScreen(new ConfirmationScreen(ChooseUserScreen.this, ConfirmationScreen::getPanelWidth, () -> LegacyOptions.getUIMode().isSD() ? 87 : 120, ACCOUNT_OPTIONS, ACCOUNT_OPTIONS_MESSAGE, b -> {
+                        minecraft.gui.setScreen(new ConfirmationScreen(ChooseUserScreen.this, ConfirmationScreen::getPanelWidth, () -> LegacyOptions.getUIMode().isSD() ? 87 : 120, ACCOUNT_OPTIONS, ACCOUNT_OPTIONS_MESSAGE, b -> {
                         }) {
                             @Override
                             protected void addButtons() {
                                 renderableVList.addRenderable(Button.builder(CommonComponents.GUI_CANCEL, b -> onClose()).build());
-                                renderableVList.addRenderable(Button.builder(EDIT_ACCOUNT, b -> FactoryAPIClient.setScreen(accountScreen(EDIT_ACCOUNT, this, true, a -> {
+                                renderableVList.addRenderable(Button.builder(EDIT_ACCOUNT, b -> minecraft.gui.setScreen(accountScreen(EDIT_ACCOUNT, this, true, a -> {
                                     MCAccount.list.set(MCAccount.list.indexOf(account), a);
                                     MCAccount.saveAll();
                                     reloadAccountButtons();
-                                    FactoryAPIClient.setScreen(ChooseUserScreen.this);
+                                    minecraft.gui.setScreen(ChooseUserScreen.this);
                                 }))).build());
                                 renderableVList.addRenderable(Button.builder(DELETE_ACCOUNT, b -> {
                                     MCAccount.list.remove(account);
                                     MCAccount.saveAll();
                                     reloadAccountButtons();
-                                    FactoryAPIClient.setScreen(ChooseUserScreen.this);
+                                    minecraft.gui.setScreen(ChooseUserScreen.this);
                                 }).build());
                             }
                         });

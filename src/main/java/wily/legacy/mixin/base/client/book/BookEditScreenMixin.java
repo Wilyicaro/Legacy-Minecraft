@@ -25,7 +25,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.Legacy4JClient;
 import wily.legacy.client.control.ControlType;
 import wily.legacy.client.control.BindingState;
@@ -109,7 +108,7 @@ public abstract class BookEditScreenMixin extends Screen implements Controller.L
     @Override
     public void onClose() {
         if (!pages.equals(initialPages)) {
-            FactoryAPIClient.setScreen(new ConfirmationScreen(this, EXIT_BOOK, EXIT_BOOK_MESSAGE, b -> FactoryAPIClient.setScreen(null)));
+            minecraft.gui.setScreen(new ConfirmationScreen(this, EXIT_BOOK, EXIT_BOOK_MESSAGE, b -> minecraft.gui.setScreen(null)));
         } else super.onClose();
     }
 
@@ -128,9 +127,9 @@ public abstract class BookEditScreenMixin extends Screen implements Controller.L
         this.addRenderableWidget(this.page);
         this.updatePageContent();
         this.numberOfPages = this.getPageNumberMessage();
-        this.addRenderableWidget(Button.builder(Component.translatable("book.signButton"), button -> FactoryAPIClient.setScreen(this.signScreen)).bounds(this.width / 2 - 108, panel.screenButtonY(), 100, 20).build());
+        this.addRenderableWidget(Button.builder(Component.translatable("book.signButton"), button -> this.minecraft.gui.setScreen(this.signScreen)).bounds(this.width / 2 - 108, panel.screenButtonY(), 100, 20).build());
         this.addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (button) -> {
-            FactoryAPIClient.setScreen(null);
+            this.minecraft.gui.setScreen(null);
             this.saveChanges();
         }).bounds(this.width / 2 + 8, panel.screenButtonY(), 100, 20).build());
 

@@ -14,7 +14,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.Bearer;
 import wily.factoryapi.base.client.MinecraftAccessor;
 import wily.factoryapi.base.config.FactoryConfig;
@@ -440,7 +439,7 @@ public class LegacyOptions {
 
     public static float getLeftStickDeadZone() {
         Minecraft minecraft = Minecraft.getInstance();
-        return FactoryAPIClient.getScreen() == null && minecraft.player != null && minecraft.player.getControlledVehicle() instanceof AbstractBoat ? 0.5f + leftStickDeadZone.get().floatValue() / 2 : leftStickDeadZone.get().floatValue();
+        return minecraft.gui.screen() == null && minecraft.player != null && minecraft.player.getControlledVehicle() instanceof AbstractBoat ? 0.5f + leftStickDeadZone.get().floatValue() / 2 : leftStickDeadZone.get().floatValue();
     }
 
     public static boolean hasClassicCrafting() {

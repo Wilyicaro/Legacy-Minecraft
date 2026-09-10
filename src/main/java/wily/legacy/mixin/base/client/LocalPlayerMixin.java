@@ -30,7 +30,6 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.Legacy4JClient;
 import wily.legacy.entity.LegacyLocalPlayer;
 import wily.legacy.entity.LegacyShieldPlayer;
@@ -79,7 +78,7 @@ public abstract class LocalPlayerMixin extends AbstractClientPlayer implements L
     }
 
     public boolean canSprintController() {
-        return !this.isSprinting() && !this.isFallFlying() && /*? if <1.21.5 {*//*this.hasEnoughFoodToStartSprinting()*//*?} else {*/this.hasEnoughFoodToDoExhaustiveManoeuvres()/*?}*/ && !this.isUsingItem() && !this.isMovingSlowly() && FactoryAPIClient.getScreen() == null;
+        return !this.isSprinting() && !this.isFallFlying() && /*? if <1.21.5 {*//*this.hasEnoughFoodToStartSprinting()*//*?} else {*/this.hasEnoughFoodToDoExhaustiveManoeuvres()/*?}*/ && !this.isUsingItem() && !this.isMovingSlowly() && this.minecraft.gui.screen() == null;
     }
 
     @ModifyExpressionValue(method = /*? if <1.21.5 {*//*"aiStep"*//*?} else {*/"shouldStopRunSprinting"/*?}*/, at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/LocalPlayer;horizontalCollision:Z"))

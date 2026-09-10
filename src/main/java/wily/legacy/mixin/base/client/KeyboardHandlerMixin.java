@@ -13,7 +13,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.Legacy4JClient;
 
 @Mixin(KeyboardHandler.class)
@@ -55,7 +54,7 @@ public class KeyboardHandlerMixin {
         Legacy4JClient.controllerManager.blockNextCharType = false;
         //~ if >=26.2 'minecraft.getOverlay()' -> 'minecraft.gui.overlay()'
         if (minecraft.gui.overlay() == null && original.call(instance, keyEvent)) {
-            if (FactoryAPIClient.getScreen() != instance)
+            if (minecraft.gui.screen() != instance)
                 Legacy4JClient.controllerManager.blockNextCharType = true;
             return true;
         }

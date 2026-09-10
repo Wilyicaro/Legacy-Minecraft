@@ -228,7 +228,7 @@ public abstract class MinecraftMixin {
     private void handleKeybinds(CallbackInfo ci) {
         if (legacy$shieldPauseSyncCooldown > 0) legacy$shieldPauseSyncCooldown--;
         legacy$handleDropKey();
-        if (player != null && FactoryAPIClient.getScreen() == null && player.isUsingItem() && player.getUseItem().getItem() instanceof ShieldItem && LegacyGameRules.getSidedBooleanGamerule(player, LegacyGameRules.LEGACY_SHIELD_CONTROLS) && (options.keyAttack.isDown() || options.keyUse.isDown())) {
+        if (player != null && gui.screen() == null && player.isUsingItem() && player.getUseItem().getItem() instanceof ShieldItem && LegacyGameRules.getSidedBooleanGamerule(player, LegacyGameRules.LEGACY_SHIELD_CONTROLS) && (options.keyAttack.isDown() || options.keyUse.isDown())) {
             legacy$pauseShield();
         }
         if (!options.keyUse.isDown()) lastPlayerBlockUsePos = null;
@@ -392,7 +392,7 @@ public abstract class MinecraftMixin {
         while (options.keyDrop.consumeClick()) {
             clicked = true;
         }
-        if (FactoryAPIClient.getScreen() == null && !player.isSpectator() && !down && (legacy$dropKeyDown || clicked)) {
+        if (gui.screen() == null && !player.isSpectator() && !down && (legacy$dropKeyDown || clicked)) {
             gameMode.dropItem(player, hasControlDown());
         }
         legacy$dropKeyDown = down;
@@ -578,7 +578,7 @@ public abstract class MinecraftMixin {
     private void openToastAdvancement(AdvancementToast toast) {
         FactoryAPIClient.getToasts().clear();
         LegacyAdvancementsScreen screen = new LegacyAdvancementsScreen(null);
-        FactoryAPIClient.setScreen(screen);
+        gui.setScreen(screen);
         screen.focusRenderable(r -> r instanceof LegacyAdvancementsScreen.AdvancementButton b && b.id.equals(AdvancementToastAccessor.of(toast).getAdvancementId()), i -> screen.getTabList().tabButtons.get(i).onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0)));
     }
 
@@ -652,10 +652,10 @@ public abstract class MinecraftMixin {
         Screen replacement = Legacy4JClient.getReplacementScreen(screen);
         if (replacement != screen) {
             ci.cancel();
-            FactoryAPIClient.setScreen(replacement);
+            setScreen(replacement);
             return;
         }
-        if (FactoryAPIClient.getScreen() == null && Minecraft.getInstance().level != null && screen != null && !(screen instanceof LegacyLoading) && (screen instanceof PauseScreen || !screen.isPauseScreen()))
+        if (Minecraft.getInstance().screen == null && Minecraft.getInstance().level != null && screen != null && !(screen instanceof LegacyLoading) && (screen instanceof PauseScreen || !screen.isPauseScreen()))
             LegacySoundUtil.playSimpleUISound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f);
         if (screen == null && level != null) {
             LegacyGuiElements.lastGui = Util.getMillis();
@@ -681,7 +681,7 @@ public abstract class MinecraftMixin {
     private Runnable addInitialScreens(Runnable run) {
         return () -> {
             run.run();
-            if (screen != null) FactoryAPIClient.setScreen(LegacyRenderUtil.getInitialScreen());
+            if (screen != null) setScreen(LegacyRenderUtil.getInitialScreen());
         };
     }
     *///?}

@@ -14,7 +14,6 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.Mth;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.client.FactoryGuiGraphics;
 import wily.factoryapi.base.network.CommonNetwork;
 import wily.factoryapi.util.FactoryScreenUtil;
@@ -137,13 +136,13 @@ public class HostOptionsScreen extends PanelVListScreen {
             return true;
         }
         if (keyEvent.key() == InputConstants.KEY_O) {
-            FactoryAPIClient.setScreen(new ChatScreen("", false));
+            minecraft.gui.setScreen(new ChatScreen("", false));
             return true;
         }
         if (keyEvent.key() == InputConstants.KEY_X && minecraft.hasSingleplayerServer()) {
             if (!minecraft.getSingleplayerServer().isPublished())
-                FactoryAPIClient.setScreen(new PublishScreen(this, minecraft.getSingleplayerServer().getDefaultGameType(), s -> s.publish(minecraft.getSingleplayerServer())));
-            else if (PublishScreen.hasWorldHost()) FactoryAPIClient.setScreen(new WorldHostFriendsScreen(this));
+                minecraft.gui.setScreen(new PublishScreen(this, minecraft.getSingleplayerServer().getDefaultGameType(), s -> s.publish(minecraft.getSingleplayerServer())));
+            else if (PublishScreen.hasWorldHost()) minecraft.gui.setScreen(new WorldHostFriendsScreen(this));
             return true;
         }
         return super.keyPressed(keyEvent);
@@ -156,7 +155,7 @@ public class HostOptionsScreen extends PanelVListScreen {
             boolean canManageTarget = PlayerTrustPolicy.management(Legacy4JClient.trustPlayers, self, hasFullTrustAuthority(minecraft), isModerator(minecraft), target.hasFullTrustAuthority()).canKick();
             boolean canUseOwnOptions = self && Legacy4JClient.allowHostCheats && (target.isModerator() || target.getHostPrivileges().hasPlayerOptions(playerInfo.getGameMode().isSurvival()));
             if (!minecraft.player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER) && !canManageTarget && !canUseOwnOptions) return;
-            FactoryAPIClient.setScreen(new PlayerHostOptionsScreen(this, playerInfo, minecraft));
+            minecraft.gui.setScreen(new PlayerHostOptionsScreen(this, playerInfo, minecraft));
         });
     }
 
@@ -204,7 +203,7 @@ public class HostOptionsScreen extends PanelVListScreen {
     }
 
     protected void pressHostOptionsButton(Button b) {
-        FactoryAPIClient.setScreen(new GameHostOptionsScreen(this, minecraft));
+        minecraft.gui.setScreen(new GameHostOptionsScreen(this, minecraft));
     }
 
     public boolean isPauseScreen() {

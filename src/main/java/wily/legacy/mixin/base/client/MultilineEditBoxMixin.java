@@ -18,7 +18,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.Legacy4JClient;
 import wily.legacy.client.control.tooltip.ControlTooltip;
 import wily.legacy.client.screen.KeyboardScreen;
@@ -37,18 +36,18 @@ public abstract class MultilineEditBoxMixin extends AbstractWidget implements Co
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true)
     private void keyPressed(KeyEvent keyEvent, CallbackInfoReturnable<Boolean> cir) {
-        Screen screen = FactoryAPIClient.getScreen();
+        Screen screen = Minecraft.getInstance().gui.screen();
         if (KeyboardScreen.isOpenKey(keyEvent.key()) && screen != null) {
-            FactoryAPIClient.setScreen(KeyboardScreen.fromStaticListener(this, screen));
+            Minecraft.getInstance().gui.setScreen(KeyboardScreen.fromStaticListener(this, screen));
             cir.setReturnValue(true);
         }
     }
 
     @Inject(method = "onClick", at = @At("HEAD"), cancellable = true)
     private void onClick(MouseButtonEvent event, boolean bl, CallbackInfo ci) {
-        Screen screen = FactoryAPIClient.getScreen();
+        Screen screen = Minecraft.getInstance().gui.screen();
         if (event.hasShiftDown() || Legacy4JClient.controllerManager.isControllerTheLastInput()) {
-            FactoryAPIClient.setScreen(KeyboardScreen.fromStaticListener(this, screen));
+            Minecraft.getInstance().gui.setScreen(KeyboardScreen.fromStaticListener(this, screen));
             ci.cancel();
         }
     }

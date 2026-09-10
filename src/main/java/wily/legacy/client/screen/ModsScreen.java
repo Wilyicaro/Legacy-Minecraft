@@ -118,7 +118,7 @@ public class ModsScreen extends PanelVListScreen {
                 public void onPress(InputWithModifiers input) {
                     if (isFocused()) {
                         Screen config = FactoryAPIClient.getConfigScreen(mod, ModsScreen.this);
-                        if (config != null) FactoryAPIClient.setScreen(config);
+                        if (config != null) minecraft.gui.setScreen(config);
                     }
                 }
 

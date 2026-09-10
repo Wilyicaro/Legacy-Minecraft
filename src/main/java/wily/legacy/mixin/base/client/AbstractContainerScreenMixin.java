@@ -28,7 +28,6 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.client.UIAccessor;
 import wily.factoryapi.base.client.UIDefinition;
 import wily.legacy.Legacy4JClient;
@@ -140,7 +139,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Leg
             cir.setReturnValue(true);
             return;
         }
-        if (keyEvent.key() == InputConstants.KEY_W && hoveredSlot != null && hoveredSlot.hasItem() && !FactoryAPIClient.getScreen().isDragging() && LegacyTipManager.hasTip(hoveredSlot.getItem())) {
+        if (keyEvent.key() == InputConstants.KEY_W && hoveredSlot != null && hoveredSlot.hasItem() && !this.minecraft.gui.screen().isDragging() && LegacyTipManager.hasTip(hoveredSlot.getItem())) {
             if (!Legacy4JClient.consumeKeyboardActionKeyPress(InputConstants.KEY_W)) cir.setReturnValue(true);
             else if (LegacyTipManager.setTip(LegacyTipManager.getTip(hoveredSlot.getItem().copy())))
                 LegacySoundUtil.playSimpleUISound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f);

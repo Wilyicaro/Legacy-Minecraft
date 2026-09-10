@@ -36,7 +36,6 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.FactoryAPIPlatform;
 import wily.factoryapi.base.Bearer;
 import wily.factoryapi.base.client.UIAccessor;
@@ -185,7 +184,7 @@ public abstract class CreateWorldScreenMixin extends Screen implements ControlTo
     private static void legacy$openWorldCreationWhenReady(Minecraft minecraft, Runnable runnable, ResourceKey<WorldPreset> preset, CreateWorldCallback callback, CompletableFuture<WorldCreationContext> future) {
         future.thenAcceptAsync(context -> {
             legacy$openingWorldCreation.set(false);
-            FactoryAPIClient.setScreen(new CreateWorldScreen(minecraft, runnable, context, Optional.of(preset), OptionalLong.empty(), callback));
+            minecraft.gui.setScreen(new CreateWorldScreen(minecraft, runnable, context, Optional.of(preset), OptionalLong.empty(), callback));
         }, minecraft).exceptionallyAsync(throwable -> {
             legacy$openingWorldCreation.set(false);
             minecraft.delayCrash(CrashReport.forThrowable(throwable, "Couldn't prepare world creation"));
@@ -250,7 +249,7 @@ public abstract class CreateWorldScreenMixin extends Screen implements ControlTo
             difficultyButton.active = !uiState.isHardcore();
         });
 
-        addRenderableWidget(accessor.putWidget("moreOptionsButton", Button.builder(Component.translatable("createWorld.tab.more.title"), button -> FactoryAPIClient.setScreen(new WorldMoreOptionsScreen(self(), trustPlayers, Bearer.of(() -> publishScreen.publish, b -> publishScreen.publish = b), legacyBiomeScale))).bounds(layoutX, panel.y + 172, layoutWidth, 20).build()));
+        addRenderableWidget(accessor.putWidget("moreOptionsButton", Button.builder(Component.translatable("createWorld.tab.more.title"), button -> minecraft.gui.setScreen(new WorldMoreOptionsScreen(self(), trustPlayers, Bearer.of(() -> publishScreen.publish, b -> publishScreen.publish = b), legacyBiomeScale))).bounds(layoutX, panel.y + 172, layoutWidth, 20).build()));
         addRenderableWidget(accessor.putWidget("createButton", Button.builder(Component.translatable("selectWorld.create"), button -> legacy$createWorld()).bounds(layoutX, panel.y + 197, layoutWidth, 20).build()));
         onlineTickBox = addRenderableWidget(accessor.putWidget("onlineTickBox", new TickBox(layoutX + 1, panel.y + 155, layoutWidth, publishScreen.publish, b -> PublishScreen.getPublishComponent(), b -> PublishScreen.getPublishTooltip(), button -> {
             if (LegacyOptions.useLegacyWorldOptions()) {
@@ -263,7 +262,7 @@ public abstract class CreateWorldScreenMixin extends Screen implements ControlTo
                 return;
             }
             publishScreen.setGameType(uiState.getGameMode().gameType);
-            FactoryAPIClient.setScreen(publishScreen);
+            minecraft.gui.setScreen(publishScreen);
         }, () -> publishScreen.publish)));
         resourceAlbumSelector.setX(layoutX);
         resourceAlbumSelector.setY(panel.y + 106);
@@ -306,7 +305,7 @@ public abstract class CreateWorldScreenMixin extends Screen implements ControlTo
         LegacyLoadingScreen loadingScreen = new LegacyLoadingScreen();
         loadingScreen.setGenericLoading(true);
         loadingScreen.setBlackBackground(true);
-        FactoryAPIClient.setScreen(loadingScreen);
+        minecraft.gui.setScreen(loadingScreen);
         install.get().whenComplete((installedAlbum, throwable) -> minecraft.execute(() -> {
             if (throwable != null || installedAlbum == null) {
                 legacy$finishRemoteResourceAlbum(throwable == null ? new IOException("Failed to install resource pack") : throwable);
@@ -329,7 +328,7 @@ public abstract class CreateWorldScreenMixin extends Screen implements ControlTo
         legacy$preparingRemoteResourceAlbum = false;
         if (throwable != null) {
             Legacy4J.LOGGER.warn("Failed to prepare remote resource album before world creation", throwable);
-            FactoryAPIClient.setScreen(self());
+            minecraft.gui.setScreen(self());
             return;
         }
         legacy$resourceAlbumPrepared = true;

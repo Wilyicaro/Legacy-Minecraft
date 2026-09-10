@@ -39,7 +39,6 @@ import org.apache.commons.io.FilenameUtils;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Math;
 import wily.factoryapi.FactoryAPI;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.FactoryAPIPlatform;
 import wily.factoryapi.base.Stocker;
 import wily.factoryapi.base.client.FactoryGuiGraphics;
@@ -432,7 +431,7 @@ public record PackAlbum(String id, int version, Component displayName, Component
 
         public static void applyResourceChanges(Minecraft minecraft, List<String> oldSelection, List<String> newSelection, boolean persistSelection, Runnable runnable) {
             GlobalPacks.globalResources.get().applyPacks(minecraft.getResourcePackRepository(), newSelection);
-            FactoryAPIClient.setScreen(new LegacyLoadingScreen());
+            minecraft.gui.setScreen(new LegacyLoadingScreen());
             if (!oldSelection.equals(getSelectedIds(minecraft.getResourcePackRepository()))) {
                 if (persistSelection) updateSavedResourcePacks();
                 Minecraft.getInstance().reloadResourcePacks().thenRun(runnable);
@@ -599,8 +598,8 @@ public record PackAlbum(String id, int version, Component displayName, Component
                     return true;
                 }
                 if (keyEvent.key() == InputConstants.KEY_O) {
-                    Screen screen = FactoryAPIClient.getScreen();
-                    FactoryAPIClient.setScreen(new ConfirmationScreen(FactoryAPIClient.getScreen(), ConfirmationScreen::getPanelWidth, () -> LegacyOptions.getUIMode().isSD() ? 108 : 133, ALBUM_OPTIONS, ALBUM_OPTIONS_MESSAGE, b -> {
+                    Screen screen = Minecraft.getInstance().gui.screen();
+                    minecraft.gui.setScreen(new ConfirmationScreen(minecraft.gui.screen(), ConfirmationScreen::getPanelWidth, () -> LegacyOptions.getUIMode().isSD() ? 108 : 133, ALBUM_OPTIONS, ALBUM_OPTIONS_MESSAGE, b -> {
                     }) {
                         @Override
                         protected void addButtons() {
@@ -610,11 +609,11 @@ public record PackAlbum(String id, int version, Component displayName, Component
                                 while (!resourceById(TEMPLATE_ALBUM + (repeat > 0 ? "_" + repeat : "")).equals(MINECRAFT))
                                     repeat++;
                                 String id = TEMPLATE_ALBUM + (repeat > 0 ? "_" + repeat : "");
-                FactoryAPIClient.setScreen(createAlbumEditScreen(parent, b.getMessage(), LegacyComponents.getResourceAlbumTemplate(repeat), LegacyComponents.getResourceAlbumTemplateDescription(), (name, description) -> {
-                                    FactoryAPIClient.setScreen(new PackSelectionScreen(packRepository, r -> {
+                minecraft.gui.setScreen(createAlbumEditScreen(parent, b.getMessage(), LegacyComponents.getResourceAlbumTemplate(repeat), LegacyComponents.getResourceAlbumTemplateDescription(), (name, description) -> {
+                                    minecraft.gui.setScreen(new PackSelectionScreen(packRepository, r -> {
                                         PackAlbum.resourceAlbums.put(id, new PackAlbum(id, 0, name, description, Optional.empty(), Optional.empty(), getSelectableIds(packRepository), Optional.empty()));
                                         save();
-                                        FactoryAPIClient.setScreen(parent);
+                                        Minecraft.getInstance().gui.setScreen(parent);
                                         packRepository.setSelected(PackAlbum.Selector.this.oldSelection);
                                         updateSavedAlbum();
                                         setSelectedIndex(albums.size());
@@ -624,10 +623,10 @@ public record PackAlbum(String id, int version, Component displayName, Component
                             AbstractButton editButton;
                             renderableVList.addRenderable(editButton = Button.builder(EDIT_ALBUM, b -> {
                                 PackAlbum editAlbum = getSelectedAlbum();
-                                FactoryAPIClient.setScreen(createAlbumEditScreen(parent, b.getMessage(), editAlbum.displayName, editAlbum.description, (name, description) -> {
+                                minecraft.gui.setScreen(createAlbumEditScreen(parent, b.getMessage(), editAlbum.displayName, editAlbum.description, (name, description) -> {
                                     PackAlbum.resourceAlbums.put(editAlbum.id(), new PackAlbum(editAlbum.id(), editAlbum.version(), name, description, editAlbum.iconSprite(), editAlbum.backgroundSprite(), editAlbum.packs(), editAlbum.displayPack()));
                                     save();
-                                    FactoryAPIClient.setScreen(parent);
+                                    Minecraft.getInstance().gui.setScreen(parent);
                                     packRepository.setSelected(PackAlbum.Selector.this.oldSelection);
                                     updateSavedAlbum();
                                 }));
@@ -638,7 +637,7 @@ public record PackAlbum(String id, int version, Component displayName, Component
                                 save();
                                 updateSavedAlbum();
                                 setSelectedIndex(0);
-                                FactoryAPIClient.setScreen(screen);
+                                minecraft.gui.setScreen(screen);
                             }).build());
                             if (DownloadedResourceAlbums.isManagedAlbum(getSelectedAlbum().id())) {
                                 editButton.active = false;
@@ -701,16 +700,16 @@ public record PackAlbum(String id, int version, Component displayName, Component
 
         public void openPackSelectionScreen() {
             if (DownloadedResourceAlbums.isManagedAlbum(getSelectedAlbum().id())) return;
-            if (FactoryAPIClient.getScreen() instanceof Screen screen) {
+            if (minecraft.gui.screen() instanceof Screen screen) {
                 packRepository.setSelected(CustomSkinPackStore.preserveSelection(packRepository, DownloadedSkinPackStore.preserveSelection(packRepository, getSelectedAlbum().packs())));
                 List<String> oldSelection = getSelectedIds(packRepository);
-                FactoryAPIClient.setScreen(new PackSelectionScreen(packRepository, p -> {
+                minecraft.gui.setScreen(new PackSelectionScreen(packRepository, p -> {
                     if (!oldSelection.equals(getSelectedIds(p))) {
                         albums.put(getSelectedAlbum().id(), getSelectedAlbum().withPacks(List.copyOf(getSelectableIds(p))));
                         updateSavedAlbum();
                         save();
                     }
-                    FactoryAPIClient.setScreen(screen);
+                    minecraft.gui.setScreen(screen);
                     packRepository.setSelected(this.oldSelection);
                 }, packPath, getMessage()));
             }

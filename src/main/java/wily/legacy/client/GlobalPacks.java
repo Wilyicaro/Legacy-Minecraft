@@ -22,7 +22,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackRepository;
 import org.jetbrains.annotations.Nullable;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.FactoryAPIPlatform;
 import wily.factoryapi.base.Stocker;
 import wily.factoryapi.base.client.FactoryGuiGraphics;
@@ -229,13 +228,13 @@ public record GlobalPacks(List<String> list, boolean applyOnTop) {
         }
 
         public void openPackSelectionScreen() {
-            if (FactoryAPIClient.getScreen() instanceof Screen screen /*null check and assignment at the same time!*/) {
+            if (minecraft.gui.screen() instanceof Screen screen /*null check and assignment at the same time!*/) {
                 Collection<String> packs = packRepository.getSelectedIds();
                 packRepository.setSelected(CustomSkinPackStore.preserveSelection(packRepository, DownloadedSkinPackStore.preserveSelection(packRepository, getSelectedIds())));
-                FactoryAPIClient.setScreen(new PackSelectionScreen(packRepository, p -> {
+                minecraft.gui.setScreen(new PackSelectionScreen(packRepository, p -> {
                     updateModel();
                     packRepository.setSelected(packs);
-                    FactoryAPIClient.setScreen(screen);
+                    minecraft.gui.setScreen(screen);
                 }, packPath, getMessage()));
             }
         }

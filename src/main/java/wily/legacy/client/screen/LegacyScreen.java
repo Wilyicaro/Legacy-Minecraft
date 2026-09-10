@@ -3,7 +3,6 @@ package wily.legacy.client.screen;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.client.UIAccessor;
 import wily.legacy.client.control.Controller;
 import wily.legacy.client.control.tooltip.ControlTooltip;
@@ -35,6 +34,6 @@ public class LegacyScreen extends Screen implements Controller.Listener, Control
     @Override
     public void onClose() {
         LegacySoundUtil.playBackSound();
-        FactoryAPIClient.setScreen(parent);
+        this.minecraft.gui.setScreen(parent);
     }
 }

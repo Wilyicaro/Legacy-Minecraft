@@ -108,8 +108,8 @@ public interface Controller {
 
     default void connect(ControllerManager manager) {
         manager.setControllerTheLastInput(true);
-        if (!manager.isCursorDisabled && FactoryAPIClient.getScreen() != null)
-            manager.minecraft.execute(() -> UIAccessor.of(FactoryAPIClient.getScreen()).reloadUI());
+        if (!manager.isCursorDisabled && manager.minecraft.gui.screen() != null)
+            manager.minecraft.execute(() -> UIAccessor.of(manager.minecraft.gui.screen()).reloadUI());
         addOrSetControllerToast(CONTROLLER_DETECTED);
     }
 

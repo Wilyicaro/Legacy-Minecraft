@@ -353,7 +353,7 @@ public class ImportCustomSkinScreen extends ConfirmationScreen {
             }
             if (importedAction != null) {
                 importedAction.accept(savedSkinId);
-                FactoryAPIClient.setScreen(parent);
+                minecraft.gui.setScreen(parent);
                 return;
             }
             CustomSkinPackStore.enableResourcePack(minecraft);
@@ -366,7 +366,7 @@ public class ImportCustomSkinScreen extends ConfirmationScreen {
     private void openPoseScreen() {
         if (minecraft == null) return;
         LinkedHashSet<String> selected = new LinkedHashSet<>(poseKeys);
-        FactoryAPIClient.setScreen(new ConfirmationScreen(this, ConfirmationScreen::getPanelWidth, ImportCustomSkinScreen::posePanelHeight, CHARACTER_ANIMATIONS, Component.empty(), screen -> {
+        minecraft.gui.setScreen(new ConfirmationScreen(this, ConfirmationScreen::getPanelWidth, ImportCustomSkinScreen::posePanelHeight, CHARACTER_ANIMATIONS, Component.empty(), screen -> {
         }) {
             @Override
             protected void addButtons() {
@@ -384,7 +384,7 @@ public class ImportCustomSkinScreen extends ConfirmationScreen {
                         if (!SLIM.equals(poseKey)) poseKeys.add(poseKey);
                     }
                     if (poseButton != null) poseButton.setMessage(CHARACTER_ANIMATIONS);
-                    if (minecraft != null) FactoryAPIClient.setScreen(parent);
+                    if (minecraft != null) minecraft.gui.setScreen(parent);
                 }).build());
             }
 
@@ -410,6 +410,6 @@ public class ImportCustomSkinScreen extends ConfirmationScreen {
 
     private void showError(Exception ex) {
         if (minecraft == null) return;
-        FactoryAPIClient.setScreen(ConfirmationScreen.createInfoScreen(this, editing() ? EDIT_TITLE : title, Component.literal(errorText(ex))));
+        minecraft.gui.setScreen(ConfirmationScreen.createInfoScreen(this, editing() ? EDIT_TITLE : title, Component.literal(errorText(ex))));
     }
 }

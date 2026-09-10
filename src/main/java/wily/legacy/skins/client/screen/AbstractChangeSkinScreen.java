@@ -13,7 +13,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.sounds.SoundEvents;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.client.FactoryGuiGraphics;
 import wily.legacy.Legacy4JClient;
 import wily.legacy.client.ContentManager;
@@ -207,11 +206,11 @@ public abstract class AbstractChangeSkinScreen extends PanelVListScreen
             optionsScreen.onClose = screen -> {
                 if (LegacyOptions.tu3ChangeSkinScreen.get() != wasTu3) {
                     source.requestFocus(packId, skinId);
-                    FactoryAPIClient.setScreen(source.create(rootParent));
+                    minecraft.gui.setScreen(source.create(rootParent));
                 }
             };
         }
-        FactoryAPIClient.setScreen(built);
+        minecraft.gui.setScreen(built);
     }
 
     boolean isEditingCustomPack(String packId) {
@@ -265,7 +264,7 @@ public abstract class AbstractChangeSkinScreen extends PanelVListScreen
     protected void openImportSkinScreen(String packId, Consumer<String> importedAction) {
         if (minecraft == null || packId == null || packId.isBlank()) return;
         Screen rootParent = parent != null ? parent : this;
-        FactoryAPIClient.setScreen(new ImportCustomSkinScreen(this, rootParent, packId, importedAction));
+        minecraft.gui.setScreen(new ImportCustomSkinScreen(this, rootParent, packId, importedAction));
         playPressSound();
     }
 
@@ -279,7 +278,7 @@ public abstract class AbstractChangeSkinScreen extends PanelVListScreen
 
     void showError(Component title, Exception ex) {
         if (minecraft != null)
-            FactoryAPIClient.setScreen(ConfirmationScreen.createInfoScreen(this, title, Component.literal(errorText(ex))));
+            minecraft.gui.setScreen(ConfirmationScreen.createInfoScreen(this, title, Component.literal(errorText(ex))));
     }
 
     String errorText(Exception ex) {
@@ -772,11 +771,11 @@ public abstract class AbstractChangeSkinScreen extends PanelVListScreen
         ContentManager.fetchIndex(category).whenComplete((packs, err) -> minecraft.execute(() -> {
             openingSkinMegaBundle = false;
             if (err != null || packs == null) {
-                FactoryAPIClient.setScreen(ConfirmationScreen.createInfoScreen(this, category.title(), Component.literal(err == null ? "" : err.getMessage())));
+                minecraft.gui.setScreen(ConfirmationScreen.createInfoScreen(this, category.title(), Component.literal(err == null ? "" : err.getMessage())));
                 return;
             }
             restoreDefaultSkinPackFocus();
-            FactoryAPIClient.setScreen(new Legacy4JContentListScreen(this, category, packs));
+            minecraft.gui.setScreen(new Legacy4JContentListScreen(this, category, packs));
         }));
     }
 

@@ -25,7 +25,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import org.jetbrains.annotations.Nullable;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.Stocker;
 import wily.factoryapi.base.client.FactoryGuiGraphics;
 import wily.legacy.Legacy4JClient;
@@ -171,7 +170,7 @@ public class KeyboardScreen extends OverlayPanelScreen {
 
     private GuiEventListener returnToParent() {
         if (parent == null) return null;
-        if (FactoryAPIClient.getScreen() == this) onClose();
+        if (minecraft.gui.screen() == this) onClose();
         GuiEventListener listener = listenerSupplier.get();
         if (listener instanceof LayoutElement original && !parent.children().contains(listener)) {
             for (GuiEventListener child : parent.children()) {

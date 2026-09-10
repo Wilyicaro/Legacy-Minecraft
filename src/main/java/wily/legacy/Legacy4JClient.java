@@ -227,9 +227,9 @@ public class Legacy4JClient {
             if (minecraft.getConnection() != null && minecraft.getConnection().getPlayerInfo(s) instanceof LegacyPlayerInfo info)
                 info.copyFrom(i);
         });
-        if (FactoryAPIClient.getScreen() instanceof HostOptionsScreen screen) screen.refreshHostOptionsButton();
+        if (minecraft.gui.screen() instanceof HostOptionsScreen screen) screen.refreshHostOptionsButton();
         LeaderboardsScreen.refreshStatsBoards(minecraft);
-        if (FactoryAPIClient.getScreen() instanceof LeaderboardsScreen s && LeaderboardsScreen.statsBoards.get(s.selectedStatBoard).statsList.isEmpty())
+        if (minecraft.gui.screen() instanceof LeaderboardsScreen s && LeaderboardsScreen.statsBoards.get(s.selectedStatBoard).statsList.isEmpty())
             minecraft.executeIfPossible(() -> s.changeStatBoard(false));
         if (minecraft.player != null) {
             LegacyOptions.classicCrafting.set(LegacyOptions.classicCrafting.get());
@@ -263,7 +263,7 @@ public class Legacy4JClient {
         else if (screen instanceof DisconnectedScreen s)
             return ConfirmationScreen.createInfoScreen(getReplacementScreen(DisconnectedScreenAccessor.of(s).getParent()), s.getTitle(), DisconnectedScreenAccessor.of(s).getReason());
         else if (screen instanceof AlertScreen s) {
-            return new ConfirmationScreen(FactoryAPIClient.getScreen(), ConfirmationScreen::getPanelWidth, () -> LegacyOptions.getUIMode().isSD() ? 50 : 75, s.getTitle(), s.messageText, LegacyScreen::onClose) {
+            return new ConfirmationScreen(Minecraft.getInstance().gui.screen(), ConfirmationScreen::getPanelWidth, () -> LegacyOptions.getUIMode().isSD() ? 50 : 75, s.getTitle(), s.messageText, LegacyScreen::onClose) {
                 protected void addButtons() {
                     renderableVList.addRenderable(okButton = Button.builder(Component.translatable("gui.ok"), b -> s.callback.run()).bounds(panel.x + 15, panel.y + panel.height - 30, 200, 20).build());
                 }
@@ -277,9 +277,9 @@ public class Legacy4JClient {
                 hideNextExperimentalWorldWarning = false;
                 Minecraft minecraft = Minecraft.getInstance();
                 minecraft.execute(() -> BackupConfirmScreenAccessor.of(s).proceed(false, false));
-                return FactoryAPIClient.getScreen();
+                return minecraft.gui.screen();
             }
-            return new ConfirmationScreen(FactoryAPIClient.getScreen(), ConfirmationScreen::getPanelWidth, () -> (LegacyOptions.getUIMode().isSD() ? 94 : 141) + (BackupConfirmScreenAccessor.of(s).hasCacheErase() ? LegacyOptions.getUIMode().isSD() ? 11 : 14 : 0), s.getTitle(), BackupConfirmScreenAccessor.of(s).getDescription(), LegacyScreen::onClose) {
+            return new ConfirmationScreen(Minecraft.getInstance().gui.screen(), ConfirmationScreen::getPanelWidth, () -> (LegacyOptions.getUIMode().isSD() ? 94 : 141) + (BackupConfirmScreenAccessor.of(s).hasCacheErase() ? LegacyOptions.getUIMode().isSD() ? 11 : 14 : 0), s.getTitle(), BackupConfirmScreenAccessor.of(s).getDescription(), LegacyScreen::onClose) {
                 boolean eraseCache = false;
 
                 protected void addButtons() {
@@ -358,38 +358,38 @@ public class Legacy4JClient {
             }
         }
 
-        if (FactoryAPIClient.getScreen() instanceof ReplaceableScreen r && r.canReplace()) FactoryAPIClient.setScreen(r.getReplacement());
+        if (minecraft.gui.screen() instanceof ReplaceableScreen r && r.canReplace()) minecraft.gui.setScreen(r.getReplacement());
 
         while (keyToggleCrafting.consumeClick()) {
-            if (minecraft.player != null && FactoryAPIClient.getScreen() == null)
+            if (minecraft.player != null && minecraft.gui.screen() == null)
                 FactoryConfig.saveOptionAndConsume(LegacyOptions.classicCrafting, !LegacyOptions.classicCrafting.get(), v -> {});
         }
         while (keyCrafting.consumeClick()) {
             if (!consumeKeyboardToggleKeyPress(keyCrafting)) continue;
             if (minecraft.player != null && (minecraft.player.isCreative() || minecraft.player.isSpectator())) {
                 if (minecraft.player.isSpectator()) FactoryAPIClient.getGuiOrHud(minecraft).getSpectatorGui().onHotbarActionKeyPressed();
-                else FactoryAPIClient.setScreen(CreativeModeScreen.getActualCreativeScreenInstance(minecraft));
+                else minecraft.gui.setScreen(CreativeModeScreen.getActualCreativeScreenInstance(minecraft));
                 continue;
             }
             if (minecraft.hitResult instanceof BlockHitResult r && minecraft.level.getBlockState(r.getBlockPos()).getBlock() instanceof CraftingTableBlock) {
                 minecraft.gameMode.useItemOn(minecraft.player, InteractionHand.MAIN_HAND, r);
             } else if (LegacyOptions.hasClassicCrafting()) {
                 minecraft.getTutorial().onOpenInventory();
-                FactoryAPIClient.setScreen(new InventoryScreen(minecraft.player));
+                minecraft.gui.setScreen(new InventoryScreen(minecraft.player));
             } else if (LegacyOptions.hasMixedCrafting()) {
-                FactoryAPIClient.setScreen(MixedCraftingScreen.playerCraftingScreen(minecraft.player));
+                minecraft.gui.setScreen(MixedCraftingScreen.playerCraftingScreen(minecraft.player));
             } else if (hasModOnServer()) {
                 CommonNetwork.sendToServer(ServerOpenClientMenuPayload.playerCrafting());
             } else {
                 minecraft.getTutorial().onOpenInventory();
-                FactoryAPIClient.setScreen(new InventoryScreen(minecraft.player));
+                minecraft.gui.setScreen(new InventoryScreen(minecraft.player));
             }
         }
         while (keyHostOptions.consumeClick()) {
-            FactoryAPIClient.setScreen(new HostOptionsScreen());
+            minecraft.gui.setScreen(new HostOptionsScreen());
         }
         while (keyLegacy4JSettings.consumeClick()) {
-            FactoryAPIClient.setScreen(new Legacy4JSettingsScreen(FactoryAPIClient.getScreen()));
+            minecraft.gui.setScreen(new Legacy4JSettingsScreen(minecraft.gui.screen()));
         }
         boolean left;
         while ((left = keyCycleHeldLeft.consumeClick()) || keyCycleHeldRight.consumeClick()) {
@@ -431,7 +431,7 @@ public class Legacy4JClient {
     }
 
     public static void postTick(Minecraft minecraft) {
-        if (minecraft.level != null && FactoryAPIClient.getScreen() == null && LegacyOptions.hints.get() && LegacyTipManager.getActualTip() == null) {
+        if (minecraft.level != null && minecraft.gui.screen() == null && LegacyOptions.hints.get() && LegacyTipManager.getActualTip() == null) {
             HitResult hit = minecraft.hitResult;
             if (hit instanceof BlockHitResult blockHitResult) {
                 BlockState state = minecraft.level.getBlockState(blockHitResult.getBlockPos());
@@ -495,7 +495,7 @@ public class Legacy4JClient {
             return hasModOnServer() && gameRules != null && gameRules.get(key);
         });
         ControlType.UpdateEvent.EVENT.register((last, actual) -> {
-            UIAccessor uiAccessor = FactoryAPIClient.getScreen() == null ? FactoryScreenUtil.getGuiAccessor() : FactoryScreenUtil.getScreenAccessor();
+            UIAccessor uiAccessor = Minecraft.getInstance().gui.screen() == null ? FactoryScreenUtil.getGuiAccessor() : FactoryScreenUtil.getScreenAccessor();
             uiAccessor.reloadUI();
             LegacyTipManager.rebuildActual();
         });
@@ -778,10 +778,10 @@ public class Legacy4JClient {
 
     public static void onClientPlayerInfoChange() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (FactoryAPIClient.getScreen() instanceof PlayerHostOptionsScreen s) s.closeIfPlayerLeft();
-        else if (FactoryAPIClient.getScreen() instanceof ConfirmationScreen s && s.parent instanceof PlayerHostOptionsScreen playerOptions) playerOptions.closeIfPlayerLeft();
-        else if (FactoryAPIClient.getScreen() instanceof HostOptionsScreen s) s.reloadPlayerButtons();
-        else if (FactoryAPIClient.getScreen() instanceof LeaderboardsScreen s) {
+        if (minecraft.gui.screen() instanceof PlayerHostOptionsScreen s) s.closeIfPlayerLeft();
+        else if (minecraft.gui.screen() instanceof ConfirmationScreen s && s.parent instanceof PlayerHostOptionsScreen playerOptions) playerOptions.closeIfPlayerLeft();
+        else if (minecraft.gui.screen() instanceof HostOptionsScreen s) s.reloadPlayerButtons();
+        else if (minecraft.gui.screen() instanceof LeaderboardsScreen s) {
             s.rebuildRenderableVList(minecraft);
             UIAccessor.of(s).reloadUI();
         }

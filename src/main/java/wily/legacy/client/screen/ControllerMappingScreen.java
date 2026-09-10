@@ -9,7 +9,6 @@ import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.apache.commons.lang3.ArrayUtils;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.ArbitrarySupplier;
 import wily.legacy.Legacy4JClient;
 import wily.legacy.client.control.ControlType;
@@ -59,11 +58,11 @@ public class ControllerMappingScreen extends LegacyKeyMappingScreen {
         KeyMapping[] keyMappings = ArrayUtils.clone(Minecraft.getInstance().options.keyMappings);
         Arrays.sort(keyMappings);
         KeyMapping.Category lastCategory = null;
-        renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.reset_defaults"), button -> FactoryAPIClient.setScreen(new ConfirmationScreen(this, Component.translatable("legacy.menu.reset_controls"), Component.translatable("legacy.menu.reset_controls_message"), b -> {
+        renderableVList.addRenderable(Button.builder(Component.translatable("legacy.menu.reset_defaults"), button -> minecraft.gui.setScreen(new ConfirmationScreen(this, Component.translatable("legacy.menu.reset_controls"), Component.translatable("legacy.menu.reset_controls_message"), b -> {
             for (KeyMapping keyMapping : keyMappings)
                 LegacyKeyMapping.of(keyMapping).setBinding(LegacyKeyMapping.of(keyMapping).getDefaultBinding());
             LegacyOptions.CLIENT_STORAGE.save();
-            FactoryAPIClient.setScreen(this);
+            minecraft.gui.setScreen(this);
         }))).size(240, 20).build());
         renderableVList.addOptions(
                 LegacyOptions.unbindConflictingButtons,

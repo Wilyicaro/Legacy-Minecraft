@@ -19,7 +19,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import wily.factoryapi.FactoryAPIClient;
 import wily.legacy.client.CommonColor;
 import wily.legacy.client.control.tooltip.ControlTooltip;
 import wily.legacy.client.screen.ExitConfirmationScreen;
@@ -76,7 +75,7 @@ public abstract class DeathScreenMixin extends Screen implements ControlTooltip.
         if (this.hardcore) {
             ExitConfirmationScreen.exit(minecraft, true);
         } else {
-            FactoryAPIClient.setScreen(new ExitConfirmationScreen(this));
+            this.minecraft.gui.setScreen(new ExitConfirmationScreen(this));
         }
     }
 
