@@ -53,7 +53,7 @@ public class PublishScreen extends ConfirmationScreen {
     }
 
     public static Component getPublishComponent() {
-        return Component.translatable(LegacyOptions.useLegacyWorldOptions() || hasWorldHost() ? "legacy.menu.online" : /*? if >=26.2 {*/"legacy.menu.open_to_lan"/*?} else {*//*"menu.shareToLan"*//*?}*/);
+        return Component.translatable(LegacyOptions.useLegacyWorldOptions() || hasWorldHost() ? "legacy.menu.online" : "menu.multiplayerOptions.button");
     }
 
     public static Tooltip getPublishTooltip() {

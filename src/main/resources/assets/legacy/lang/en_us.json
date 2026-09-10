@@ -1962,7 +1962,6 @@
   "legacy.menu.no_pack_icon": "No pack icon selected",
   "legacy.menu.offline_user": "%s (Offline)",
   "legacy.menu.online": "Online Game",
-  "legacy.menu.open_to_lan": "Open to LAN",
   "legacy.menu.online.description": "When enabled, the game will be an online game.",
   "legacy.menu.online.allow_friends_of_friends": "Allow friends of friends",
   "legacy.menu.online.allow_friends_of_friends.description": "When enabled, friends of people on your Friends List can join the game.",
