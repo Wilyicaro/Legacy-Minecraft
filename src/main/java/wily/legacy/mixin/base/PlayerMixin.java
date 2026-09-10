@@ -106,11 +106,7 @@ public abstract class PlayerMixin extends LivingEntity implements LegacyShieldPl
     }
 
     @Inject(method = "blockUsingItem", at = @At("RETURN"))
-    protected void blockUsingItem(ServerLevel level, LivingEntity attacker,
-                                  //? if >=26.2 {
-                                  DamageSource source, float damage,
-                                  //?}
-                                  CallbackInfo ci) {
+    protected void blockUsingItem(ServerLevel level, LivingEntity attacker, DamageSource source, float damage, boolean fullyBlocked, CallbackInfo ci) {
         ItemStack blockingItem = getItemBlockingWith();
         if (blockingItem == null || !(blockingItem.getItem() instanceof ShieldItem) || !(attacker instanceof Mob)) return;
         attacker.knockback(0.5D, getX() - attacker.getX(), getZ() - attacker.getZ()
