@@ -154,7 +154,7 @@ private static final LegacySlotDisplay SLOTS_DISPLAY = new LegacySlotDisplay() {
         if (canUsePaperConversion(input, input2)) {
             return LegacyComponents.BASIC_MAP;
         }
-        if (input.is(Items.FILLED_MAP)) {
+        if (!input.is(Items.MAP)) {
             if (input2.is(Items.PAPER)) return LegacyComponents.ZOOM_MAP;
             else if (input2.is(Items.MAP)) return LegacyComponents.COPY_MAP;
             else if (input2.is(Items.GLASS_PANE)) return LegacyComponents.LOCK_MAP;
@@ -236,7 +236,7 @@ private static final LegacySlotDisplay SLOTS_DISPLAY = new LegacySlotDisplay() {
         int arrowY = topPos + (sd ? 55 : 87);
         FactoryGuiGraphics.of(GuiGraphicsExtractor).blitSprite(LegacySprites.ARROW, leftPos + (sd ? 24 : 36), arrowY, arrowWidth, arrowHeight);
         Identifier cartographySprite;
-        if (input.is(Items.FILLED_MAP)) {
+        if (!input.is(Items.MAP)) {
             MapItemSavedData mapItemSavedData = MapItem.getSavedData(/*? if <1.20.5 {*//*MapItem.getMapId(input)*//*?} else {*/input.get(DataComponents.MAP_ID)/*?}*/, this.minecraft.level);
             if (mapItemSavedData != null && (mapItemSavedData.locked && (zoom || lock) || zoom && mapItemSavedData.scale >= 4))
                 FactoryGuiGraphics.of(GuiGraphicsExtractor).blitSprite(LegacySprites.ERROR_CROSS, leftPos + (sd ? 26 : 40), arrowY, 15, 15);
