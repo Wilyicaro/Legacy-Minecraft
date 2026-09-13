@@ -271,7 +271,7 @@
     "client.chat.ChatComponentDrawingMixin",
     "client.LevelExtractorMixin",
     "client.FirstPersonHandsAndItemsRenderStateMixin",
-    "client.gui.JumpableVehicleBarRendererMixin"
+    "client.ClientLevelMixin"
   ],
   "mixins": [
     "ChunkTrackingViewMixin",
