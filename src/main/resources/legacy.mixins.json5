@@ -133,6 +133,7 @@
     "client.inventory.InventoryScreenMixin",
     "client.ItemInHandRendererMixin",
     "client.ItemInHandRendererSwayMixin",
+    "client.FirstPersonHandsAndItemsMixin",
     "client.KeyboardControllerInputMixin",
     "client.KeyboardHandlerMixin",
     "client.KeyMappingMixin",
