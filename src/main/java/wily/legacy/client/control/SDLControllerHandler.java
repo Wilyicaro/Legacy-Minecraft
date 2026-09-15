@@ -14,7 +14,7 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import java.util.stream.Collectors;
 
-public class SDLControllerHandler implements Controller.Handler {
+public class SDLControllerHandler implements ControllerHandler {
     public static final Component TITLE = Component.literal("SDL3 (isXander's libsdl4j)");
     private static final SDLControllerHandler INSTANCE = new SDLControllerHandler();
     private @Nullable IntBuffer actualIds = null;
@@ -36,7 +36,7 @@ public class SDLControllerHandler implements Controller.Handler {
             loaded = init = true;
         }
     }
-
+    
     @Override
     public boolean update() {
         if (!init) return false;
@@ -152,7 +152,7 @@ public class SDLControllerHandler implements Controller.Handler {
             }
 
             @Override
-            public Handler getHandler() {
+            public ControllerHandler getHandler() {
                 return SDLControllerHandler.this;
             }
         };
