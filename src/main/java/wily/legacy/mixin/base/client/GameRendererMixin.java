@@ -2,12 +2,15 @@ package wily.legacy.mixin.base.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.state.GameRenderState;
+import net.minecraft.client.TextureFilteringMethod;
+import net.minecraft.client.renderer.state.OptionsRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import wily.factoryapi.FactoryAPI;
 import wily.legacy.client.LegacyActivationAnim;
+import wily.factoryapi.base.client.FactoryOptions;
 import wily.legacy.client.LegacyGamma;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacySaveCache;
@@ -51,6 +55,11 @@ public abstract class GameRendererMixin {
     @Shadow
     @Final
     private GameRenderState gameRenderState;
+
+    @Inject(method = "extractOptions", at = @At("TAIL"))
+    private void extractTextureFiltering(CallbackInfo ci, @Local OptionsRenderState options) {
+        if (FactoryOptions.NEAREST_MIPMAP_SCALING.get()) options.textureFiltering = TextureFilteringMethod.NONE;
+    }
 
     @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V", shift = At.Shift.AFTER))
     private void render(CallbackInfo ci) {

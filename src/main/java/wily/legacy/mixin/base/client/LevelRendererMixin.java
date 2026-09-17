@@ -26,7 +26,7 @@ import wily.legacy.client.LevelRendererAccessor;
 public abstract class LevelRendererMixin implements LevelRendererAccessor {
     @ModifyArgs(method = "lambda$addMainPass$0", at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/device/GpuDevice;createSampler(Lcom/mojang/renderpearl/api/textures/AddressMode;Lcom/mojang/renderpearl/api/textures/AddressMode;Lcom/mojang/renderpearl/api/textures/FilterMode;Lcom/mojang/renderpearl/api/textures/FilterMode;ILjava/util/OptionalDouble;)Lcom/mojang/renderpearl/api/textures/GpuSampler;"))
     private void nearestMipmapSampling(Args args) {
-        if (!FactoryOptions.NEAREST_MIPMAP_SCALING.get() || !LegacyOptions.legacyLeafMipmaps.get()) return;
+        if (!FactoryOptions.NEAREST_MIPMAP_SCALING.get()) return;
         args.set(2, FilterMode.NEAREST);
         args.set(3, FilterMode.NEAREST);
     }
