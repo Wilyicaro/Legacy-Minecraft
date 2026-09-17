@@ -382,7 +382,7 @@ public class ControllerManager {
                         LegacySoundUtil.playSimpleUISound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f);
                     }
                     int mouseClick = ControllerListener.of(minecraft.gui.screen()).getBindingMouseClick(state);
-                    if (mouseClick != 0 &&
+                    if (mouseClick > 0 &&
                             (!state.is(ControllerBinding.LEFT_TRIGGER) || (minecraft.gui.screen() instanceof LegacyMenuAccess<?> a && a.isOutsideClick(mouseClick)))) {
                         isControllerSimulatingInput = true;
                         if (state.pressed && state.onceClick(true))
