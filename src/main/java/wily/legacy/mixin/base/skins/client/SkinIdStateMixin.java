@@ -16,13 +16,23 @@ public abstract class SkinIdStateMixin implements RenderStateSkinIdAccess {
     @Unique
     private UUID consoleskins$uuid;
     @Unique
-    private boolean consoleskins$moving, consoleskins$sitting, consoleskins$usingItem, consoleskins$blocking, consoleskins$skipCustomAnimation;
+    private boolean consoleskins$moving, consoleskins$sitting, consoleskins$usingItem, consoleskins$blocking, consoleskins$skipCustomAnimation, consoleskins$replaceBoxHead;
     @Unique
     private float consoleskins$moveSpeedSq;
     @Unique
     private Identifier consoleskins$cachedTexture, consoleskins$cachedBoxTexture, consoleskins$cachedModelId;
     @Unique
     private BuiltBoxModel consoleskins$cachedBoxModel;
+
+    @Override
+    public boolean consoleskins$replaceBoxHead() {
+        return consoleskins$replaceBoxHead;
+    }
+
+    @Override
+    public void consoleskins$setReplaceBoxHead(boolean replace) {
+        consoleskins$replaceBoxHead = replace;
+    }
 
     @Override
     public String consoleskins$getSkinId() {

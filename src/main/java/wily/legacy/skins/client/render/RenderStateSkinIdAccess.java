@@ -38,6 +38,10 @@ public interface RenderStateSkinIdAccess {
 
     void consoleskins$setSkipCustomAnimation(boolean skip);
 
+    boolean consoleskins$replaceBoxHead();
+
+    void consoleskins$setReplaceBoxHead(boolean replace);
+
     default Identifier consoleskins$getCachedTexture() {
         return null;
     }

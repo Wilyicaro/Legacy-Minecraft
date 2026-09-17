@@ -19,6 +19,7 @@ import wily.legacy.skins.skin.ClientSkinAssets;
 import wily.legacy.skins.skin.ClientSkinCache;
 import wily.legacy.skins.skin.SkinFairness;
 import wily.legacy.skins.skin.SkinIdUtil;
+import wily.legacy.util.LegacyItemUtil;
 
 @Mixin(AvatarRenderer.class)
 public abstract class AvatarSkinMixin {
@@ -30,6 +31,7 @@ public abstract class AvatarSkinMixin {
         String skinId = SkinFairness.effectiveSkinId(Minecraft.getInstance(), consoleskins$resolveSkinId(avatar));
         if (SkinIdUtil.isBlankOrAutoSelect(skinId)) return;
         access.consoleskins$setSkinId(skinId);
+        access.consoleskins$setReplaceBoxHead(LegacyItemUtil.isSkullItem(avatar.getItemBySlot(EquipmentSlot.HEAD)));
         var movement = avatar.getDeltaMovement();
         float speedSq = movement == null ? 0.0F : (float) (movement.x * movement.x + movement.z * movement.z);
         access.consoleskins$setMoving(speedSq > 1.0E-4F);
@@ -61,6 +63,7 @@ public abstract class AvatarSkinMixin {
         access.consoleskins$setUsingItem(false);
         access.consoleskins$setBlocking(false);
         access.consoleskins$setSkipCustomAnimation(false);
+        access.consoleskins$setReplaceBoxHead(false);
         access.consoleskins$setCachedTexture(null);
         access.consoleskins$setCachedBoxTexture(null);
         access.consoleskins$setCachedModelId(null);

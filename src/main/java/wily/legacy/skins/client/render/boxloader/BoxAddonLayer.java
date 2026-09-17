@@ -18,7 +18,6 @@ import wily.legacy.compat.cpm.CpmRenderCompat;
 import wily.legacy.skins.client.render.RenderStateSkinIdAccess;
 import wily.legacy.skins.skin.ClientSkinAssets;
 import wily.legacy.skins.skin.SkinIdUtil;
-import wily.legacy.util.LegacyItemUtil;
 
 import java.util.List;
 import java.util.Map;
@@ -89,9 +88,9 @@ public class BoxAddonLayer extends RenderLayer {
         return item != null && !item.isEmpty();
     }
 
-    private static int getArmorMask(AvatarRenderState state) {
+    private static int getArmorMask(AvatarRenderState state, boolean replaceHead) {
         int mask = 0;
-        if (hasItem(state.headEquipment)) mask |= ArmorSlot.HELMET.mask();
+        if (hasItem(state.headEquipment) || replaceHead) mask |= ArmorSlot.HELMET.mask();
         if (hasItem(state.chestEquipment)) mask |= ArmorSlot.CHESTPLATE.mask();
         if (hasItem(state.legsEquipment)) mask |= ArmorSlot.LEGGINGS.mask();
         if (hasItem(state.feetEquipment)) mask |= ArmorSlot.BOOTS.mask();
@@ -135,8 +134,8 @@ public class BoxAddonLayer extends RenderLayer {
         final boolean leftSleeveChildLike = isChildLike(leftArm, leftSleeve);
         final boolean rightPantsChildLike = isChildLike(rightLeg, rightPants);
         final boolean leftPantsChildLike = isChildLike(leftLeg, leftPants);
-        final int armorMask = getArmorMask(ars);
-        final boolean replaceHead = LegacyItemUtil.isSkullItem(ars.headEquipment);
+        final boolean replaceHead = a.consoleskins$replaceBoxHead();
+        final int armorMask = getArmorMask(ars, replaceHead);
         RenderType renderType = pm.renderType(texFinal);
         float partScale = baked.partScale();
         int overlay = LivingEntityRenderer.getOverlayCoords(ars, 0.0F);
