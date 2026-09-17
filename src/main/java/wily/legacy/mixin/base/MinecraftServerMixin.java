@@ -3,10 +3,11 @@ package wily.legacy.mixin.base;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.gamerules.GameRule;
-import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.storage.ServerLevelData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,9 +19,9 @@ import wily.legacy.world.SeedStart;
 
 @Mixin(MinecraftServer.class)
 public class MinecraftServerMixin {
-    @WrapOperation(method = "setInitialSpawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Climate$Sampler;findSpawnPosition()Lnet/minecraft/core/BlockPos;"))
-    private static BlockPos seedStart(Climate.Sampler sampler, Operation<BlockPos> original, @Local(argsOnly = true) ServerLevelData levelData) {
-        return levelData instanceof SeedStart start && start.getSeedStart() != null ? start.getSeedStart() : original.call(sampler);
+    @WrapOperation(method = "setInitialSpawn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/ChunkGenerator;getOrigin(Lnet/minecraft/world/level/levelgen/RandomState;)Lnet/minecraft/world/level/ChunkPos;"))
+    private static ChunkPos seedStart(ChunkGenerator instance, RandomState randomState, Operation<ChunkPos> original, @Local(argsOnly = true) ServerLevelData levelData) {
+        return levelData instanceof SeedStart start && start.getSeedStart() != null ? ChunkPos.containing(start.getSeedStart()) : original.call(instance, randomState);
     }
 
     @Inject(method = "onGameRuleChanged", at = @At("RETURN"))
