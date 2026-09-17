@@ -448,12 +448,12 @@ public class SeedPreviewScreen extends LegacyScreen {
 
     @Override
     public int getBindingMouseClick(BindingState state) {
-        return state.is(ControllerBinding.DOWN_BUTTON) ? 0 : -1;
+        return state.is(ControllerBinding.DOWN_BUTTON) ? InputConstants.MOUSE_BUTTON_LEFT : -1;
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() != 0 || texture == null || !mapBounds().containsPoint((int) event.x(), (int) event.y())) {
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT || texture == null || !mapBounds().containsPoint((int) event.x(), (int) event.y())) {
             return super.mouseClicked(event, doubleClick);
         }
         for (Arrow arrow : ARROWS) {
@@ -471,7 +471,7 @@ public class SeedPreviewScreen extends LegacyScreen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-        if (!isDragging() || getFocused() != null || event.button() != 0) return super.mouseDragged(event, dx, dy);
+        if (!isDragging() || getFocused() != null || event.button() != InputConstants.MOUSE_BUTTON_LEFT) return super.mouseDragged(event, dx, dy);
         double chunksPerPixel = viewSize / mapBounds().width();
         jumpTo(viewX - dx * chunksPerPixel, viewZ - dy * chunksPerPixel);
         return true;

@@ -21,7 +21,7 @@ public interface ControllerListener {
     }
 
     default int getBindingMouseClick(BindingState state) {
-        return state.is(ControllerBinding.DOWN_BUTTON) || state.is(ControllerBinding.UP_BUTTON) ? 0 : state.is(ControllerBinding.LEFT_BUTTON) ? 1 : -1;
+        return state.is(ControllerBinding.DOWN_BUTTON) || state.is(ControllerBinding.UP_BUTTON) ? InputConstants.MOUSE_BUTTON_LEFT : state.is(ControllerBinding.LEFT_BUTTON) ? InputConstants.MOUSE_BUTTON_RIGHT : -1;
     }
 
     default void simulateKeyAction(ControllerManager manager, BindingState state) {

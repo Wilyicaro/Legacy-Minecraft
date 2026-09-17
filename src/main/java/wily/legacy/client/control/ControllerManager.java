@@ -365,24 +365,24 @@ public class ControllerManager {
 
                     if (state.is(ControllerBinding.LEFT_TRIGGER) && state.justPressed && minecraft.gui.screen() instanceof LegacyMenuAccess<?> m && m.getMenu().getCarried().getCount() > 1) {
                         if (minecraft.gui.screen().isDragging()) {
-                            minecraft.gui.screen().mouseReleased(new MouseButtonEvent(getPointerX(), getPointerY(), new MouseButtonInfo(0, 0)));
+                            minecraft.gui.screen().mouseReleased(getMouseEvent(InputConstants.MOUSE_BUTTON_LEFT));
                             minecraft.gui.screen().setDragging(false);
                         } else {
-                            minecraft.gui.screen().mouseClicked(getMouseEvent(0), false);
-                            minecraft.gui.screen().mouseDragged(getMouseEvent(0), 0, 0);
+                            minecraft.gui.screen().mouseClicked(getMouseEvent(InputConstants.MOUSE_BUTTON_LEFT), false);
+                            minecraft.gui.screen().mouseDragged(getMouseEvent(InputConstants.MOUSE_BUTTON_LEFT), 0, 0);
                             minecraft.gui.screen().setDragging(true);
                         }
                     }
                     if (minecraft.gui.screen().isDragging() && (state.is(ControllerBinding.LEFT_STICK) || state.is(ControllerBinding.DPAD_DOWN) || state.is(ControllerBinding.DPAD_LEFT) || state.is(ControllerBinding.DPAD_RIGHT) || state.is(ControllerBinding.DPAD_UP)) && state.pressed)
-                        minecraft.gui.screen().mouseDragged(getMouseEvent(0), 0, 0);
+                        minecraft.gui.screen().mouseDragged(getMouseEvent(InputConstants.MOUSE_BUTTON_LEFT), 0, 0);
 
                     if (state.is(ControllerBinding.UP_BUTTON) && state.justPressed && minecraft.gui.screen() instanceof LegacyMenuAccess<?> a && a.isMouseDragging()) {
                         minecraft.gameMode.handleContainerInput(a.getMenu().containerId, a.getHoveredSlot().index, 0, ContainerInput.QUICK_MOVE, minecraft.player);
-                        minecraft.gui.screen().mouseDragged(getMouseEvent(0), 0, 0);
+                        minecraft.gui.screen().mouseDragged(getMouseEvent(InputConstants.MOUSE_BUTTON_LEFT), 0, 0);
                         LegacySoundUtil.playSimpleUISound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f);
                     }
                     int mouseClick = ControllerListener.of(minecraft.gui.screen()).getBindingMouseClick(state);
-                    if (mouseClick > 0 &&
+                    if (mouseClick >= 0 &&
                             (!state.is(ControllerBinding.LEFT_TRIGGER) || (minecraft.gui.screen() instanceof LegacyMenuAccess<?> a && a.isOutsideClick(mouseClick)))) {
                         isControllerSimulatingInput = true;
                         if (state.pressed && state.onceClick(true))

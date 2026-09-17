@@ -157,7 +157,7 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Leg
         if (!this.skipNextRelease) {
             boolean leftPressed = ControllerManager.getInstance().getButtonState(ControllerBinding.LEFT_BUTTON).justPressed;
             if (downPressed || upPressed || leftPressed) {
-                this.mouseReleased(new MouseButtonEvent(ControllerManager.getInstance().getPointerX(), ControllerManager.getInstance().getPointerY(), new MouseButtonInfo(leftPressed ? 3 : 1, event.modifiers())));
+                this.mouseReleased(new MouseButtonEvent(ControllerManager.getInstance().getPointerX(), ControllerManager.getInstance().getPointerY(), new MouseButtonInfo(leftPressed ? InputConstants.MOUSE_BUTTON_RIGHT : InputConstants.MOUSE_BUTTON_LEFT, event.modifiers())));
                 this.skipNextRelease = true;
             }
         }
