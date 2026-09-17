@@ -38,44 +38,56 @@ public class LegacyActivationAnim {
                     //$ gui_to_hud
                     Hud
                        .getMobEffectSprite(effect));
-            renderTex(sprite, pose, source);
+            renderTex(sprite, pose, source, false);
             pose.pushPose();
             pose.translate(0.5f, 0.5f, 0.5f);
-            pose.rotate(Axis.ZP.rotationDegrees(180));
+            pose.rotate(Axis.YP.rotationDegrees(180));
             pose.translate(-0.5f, -0.5f, -0.5f);
-            renderTex(sprite, pose, source);
+            renderTex(sprite, pose, source, true);
             pose.popPose();
             pose.popPose();
         }));
     }
 
     //? if <26.2 {
-    /*private static void renderTex(TextureAtlasSprite textureAtlasSprite, PoseStack poseStack, MultiBufferSource multiBufferSource) {
-        int i = ARGB.colorFromFloat(1.0F, 0.1F, 0.1F, 0.1F);
-        float m = textureAtlasSprite.getU0();
-        float n = textureAtlasSprite.getU1();
-        float o = textureAtlasSprite.getV0();
-        float p = textureAtlasSprite.getV1();
+    /*private static void renderTex(TextureAtlasSprite textureAtlasSprite, PoseStack poseStack, MultiBufferSource multiBufferSource, boolean invertHorizontally) {
+        int i = ARGB.gray(1.0f);
+        float u0 = textureAtlasSprite.getU0();
+        float u1 = textureAtlasSprite.getU1();
+        float v0 = textureAtlasSprite.getV0();
+        float v1 = textureAtlasSprite.getV1();
+
+        if (invertHorizontally) {
+            u0 = textureAtlasSprite.getU1();
+            u1 = textureAtlasSprite.getU0();
+        }
+
         Matrix4f matrix4f = poseStack.last().pose();
         VertexConsumer vertexConsumer = multiBufferSource.getBuffer(RenderTypes.blockScreenEffect(textureAtlasSprite.atlasLocation()));
-        vertexConsumer.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).setUv(n, p).setColor(i);
-        vertexConsumer.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).setUv(m, p).setColor(i);
-        vertexConsumer.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).setUv(m, o).setColor(i);
-        vertexConsumer.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).setUv(n, o).setColor(i);
+        vertexConsumer.addVertex(matrix4f, -1.0F, -1.0F, 0).setUv(u1, v1).setColor(i);
+        vertexConsumer.addVertex(matrix4f, 1.0F, -1.0F, 0).setUv(u0, v1).setColor(i);
+        vertexConsumer.addVertex(matrix4f, 1.0F, 1.0F, 0).setUv(u0, v0).setColor(i);
+        vertexConsumer.addVertex(matrix4f, -1.0F, 1.0F, 0).setUv(u1, v0).setColor(i);
     }
     *///?} else {
-    private static void renderTex(TextureAtlasSprite textureAtlasSprite, PoseStack poseStack, SubmitNodeCollector collector) {
-        int i = ARGB.colorFromFloat(1.0F, 0.1F, 0.1F, 0.1F);
+    private static void renderTex(TextureAtlasSprite textureAtlasSprite, PoseStack poseStack, SubmitNodeCollector collector, boolean invertHorizontally) {
+        int i = ARGB.gray(1.0f);
         collector.submitCustomGeometry(poseStack, RenderTypes.blockScreenEffect(textureAtlasSprite.atlasLocation()), (pose, vertexConsumer) -> {
-            float m = textureAtlasSprite.getU0();
-            float n = textureAtlasSprite.getU1();
-            float o = textureAtlasSprite.getV0();
-            float p = textureAtlasSprite.getV1();
+            float u0 = textureAtlasSprite.getU0();
+            float u1 = textureAtlasSprite.getU1();
+            float v0 = textureAtlasSprite.getV0();
+            float v1 = textureAtlasSprite.getV1();
+
+            if (invertHorizontally) {
+                u0 = textureAtlasSprite.getU1();
+                u1 = textureAtlasSprite.getU0();
+            }
+
             Matrix4f matrix4f = poseStack.last().pose();
-            vertexConsumer.addVertex(matrix4f, -1.0F, -1.0F, -0.5F).setUv(n, p).setColor(i);
-            vertexConsumer.addVertex(matrix4f, 1.0F, -1.0F, -0.5F).setUv(m, p).setColor(i);
-            vertexConsumer.addVertex(matrix4f, 1.0F, 1.0F, -0.5F).setUv(m, o).setColor(i);
-            vertexConsumer.addVertex(matrix4f, -1.0F, 1.0F, -0.5F).setUv(n, o).setColor(i);
+            vertexConsumer.addVertex(matrix4f, -1.0F, -1.0F, 0).setUv(u1, v1).setColor(i);
+            vertexConsumer.addVertex(matrix4f, 1.0F, -1.0F, 0).setUv(u0, v1).setColor(i);
+            vertexConsumer.addVertex(matrix4f, 1.0F, 1.0F, 0).setUv(u0, v0).setColor(i);
+            vertexConsumer.addVertex(matrix4f, -1.0F, 1.0F, 0).setUv(u1, v0).setColor(i);
 		});
     }
     //?}

@@ -144,7 +144,11 @@ public class Legacy4J {
         LegacyMobCaps.init();
         FactoryEvent.setItemComponent(Items.CAKE, DataComponents.MAX_STACK_SIZE, 64);
         FactoryEvent.setItemComponent(Items.GRASS_BLOCK, DataComponents.COMPOSTABLE, new Compostable(ContextIntProviders.COMPOSTABLE_LOW));
-        FactoryEvent.registerCommands(TipCommand::register);
+        FactoryEvent.registerCommands(((commandSourceStackCommandDispatcher, commandBuildContext, commandSelection) -> {
+            TipCommand.register(commandSourceStackCommandDispatcher, commandBuildContext, commandSelection);
+            ClientEffectActivationPayload.registerCommand(commandSourceStackCommandDispatcher, commandBuildContext, commandSelection);
+            TopMessage.registerCommand(commandSourceStackCommandDispatcher, commandBuildContext, commandSelection);
+        }));
         FactoryEvent.setup(Legacy4J::setup);
         FactoryEvent.serverStarted(Legacy4J::onServerStart);
         FactoryEvent.PlayerEvent.JOIN_EVENT.register(Legacy4J::onServerPlayerJoin);
