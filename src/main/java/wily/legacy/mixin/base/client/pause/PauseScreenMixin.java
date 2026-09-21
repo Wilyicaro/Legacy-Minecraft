@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import wily.factoryapi.base.client.UIAccessor;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacySaveCache;
+import wily.legacy.client.control.tooltip.CommonIcon;
 import wily.legacy.client.control.tooltip.ControlTooltip;
 import wily.legacy.client.control.tooltip.ControlTooltipList;
 import wily.legacy.client.screen.*;
@@ -58,7 +59,7 @@ public class PauseScreenMixin extends Screen implements ControlTooltip.Listener,
     @Override
     public void addControlTooltips(ControlTooltipList list) {
         ControlTooltip.setupDefaultScreen(list, this);
-        list.add(ControlTooltip.OPTION::get, () -> Component.translatable("gui.friends.open"));
+        list.add(CommonIcon.OPTION::get, () -> Component.translatable("gui.friends.open"));
     }
     //?}
 
