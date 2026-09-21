@@ -34,11 +34,11 @@ public record SeedMapMarker(BlockPos pos, Identifier texture, Component name, in
             case "minecraft:jungle_pyramid" -> "jungle_temple";
             case "minecraft:swamp_hut" -> "swamp_hut";
             case "minecraft:trial_chambers" -> "trial_chambers";
-            case "minecraft:ancient_city" -> "legacy:ancient_city";
+            case "minecraft:ancient_city" -> "ancient_city";
             case "minecraft:buried_treasure" -> "legacy:buried_treasure";
-            case "minecraft:desert_pyramid" -> "legacy:desert_pyramid";
+            case "minecraft:desert_pyramid" -> "desert_pyramid";
             case "minecraft:igloo" -> "legacy:igloo";
-            case "minecraft:mineshaft", "minecraft:mineshaft_mesa" -> "legacy:mineshaft";
+            case "minecraft:mineshaft", "minecraft:mineshaft_mesa" -> "mineshaft";
             case "minecraft:ocean_ruin_cold", "minecraft:ocean_ruin_warm" -> "legacy:ocean_ruins";
             case "minecraft:pillager_outpost" -> "legacy:pillager_outpost";
             case "minecraft:ruined_portal", "minecraft:ruined_portal_desert", "minecraft:ruined_portal_jungle",
