@@ -4,6 +4,7 @@ import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.sdl.SDLGamepad;
 import org.lwjgl.sdl.SDLJoystick;
+import org.lwjgl.sdl.SDLSensor;
 import org.lwjgl.sdl.SDLStdinc;
 import org.lwjgl.system.MemoryUtil;
 import wily.legacy.Legacy4J;
@@ -54,6 +55,23 @@ public class SDLControllerHandler implements ControllerHandler {
         long controller = SDLGamepad.SDL_OpenGamepad(actualIds.get(jid));
         return new Controller() {
             String name;
+            private final FloatBuffer gyroData = SDLGamepad.SDL_GamepadHasSensor(controller, SDLSensor.SDL_SENSOR_GYRO) ? MemoryUtil.memAllocFloat(3) : null;
+            private boolean gyroRequested;
+            private boolean gyroEnabled;
+
+            @Override
+            public void setGyroEnabled(boolean enabled) {
+                if (gyroData == null || gyroRequested == enabled) return;
+                gyroRequested = enabled;
+                gyroEnabled = SDLGamepad.SDL_SetGamepadSensorEnabled(controller, SDLSensor.SDL_SENSOR_GYRO, enabled) && enabled;
+            }
+
+            @Override
+            public boolean readGyro(float[] angularVelocity) {
+                if (!gyroEnabled || !SDLGamepad.SDL_GetGamepadSensorData(controller, SDLSensor.SDL_SENSOR_GYRO, gyroData)) return false;
+                gyroData.get(angularVelocity, 0, 3);
+                return true;
+            }
 
             @Override
             public String getName() {
@@ -149,6 +167,7 @@ public class SDLControllerHandler implements ControllerHandler {
             public void disconnect(ControllerManager manager) {
                 Controller.super.disconnect(manager);
                 SDLGamepad.SDL_CloseGamepad(controller);
+                if (gyroData != null) MemoryUtil.memFree(gyroData);
             }
 
             @Override
