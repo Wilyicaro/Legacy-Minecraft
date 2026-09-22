@@ -53,7 +53,7 @@ public abstract class LevelExtractorMixin {
     @Inject(method = "extractPlayerState", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/level/PlayerRenderState;avatarRenderState:Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;", opcode = Opcodes.PUTFIELD))
     private <T extends PlayerRenderState & LegacyPlayerRenderState> void extractPlayerState(Camera camera, DeltaTracker tracker, float deltaPartialTick, T state, CallbackInfo ci, @Local(name = "player") LocalPlayer player) {
         state.legacy$playerUUID(player.getUUID());
-        state.legacy$fireResistance(player.hasEffect(MobEffects.FIRE_RESISTANCE));
+        state.legacy$fireResistance(!LegacyOptions.hideFireWithResistance.get() || !player.hasEffect(MobEffects.FIRE_RESISTANCE));;
     }
 
     @WrapOperation(method = "extractPlayerState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/resources/model/sprite/Material$Baked;sprite()Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;"))
