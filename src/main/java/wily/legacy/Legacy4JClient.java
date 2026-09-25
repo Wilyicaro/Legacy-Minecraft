@@ -364,7 +364,7 @@ public class Legacy4JClient {
         while (keyCrafting.consumeClick()) {
             if (!consumeKeyboardToggleKeyPress(keyCrafting)) continue;
             if (minecraft.player != null && (minecraft.player.isCreative() || minecraft.player.isSpectator())) {
-                if (minecraft.player.isSpectator()) FactoryAPIClient.getGuiOrHud(minecraft).getSpectatorGui().onHotbarActionKeyPressed();
+                if (minecraft.player.isSpectator()) minecraft.gui.hud.getSpectatorGui().onHotbarActionKeyPressed();
                 else minecraft.gui.setScreen(CreativeModeScreen.getActualCreativeScreenInstance(minecraft));
                 continue;
             }
@@ -392,8 +392,8 @@ public class Legacy4JClient {
         while ((left = keyCycleHeldLeft.consumeClick()) || keyCycleHeldRight.consumeClick()) {
             if (minecraft.player != null) {
                 if (minecraft.player.isSpectator()) {
-                    if (FactoryAPIClient.getGuiOrHud(minecraft).getSpectatorGui().isMenuActive())
-                        FactoryAPIClient.getGuiOrHud(minecraft).getSpectatorGui().onMouseScrolled(left ? -1 : 1);
+                    if (minecraft.gui.hud.getSpectatorGui().isMenuActive())
+                        minecraft.gui.hud.getSpectatorGui().onMouseScrolled(left ? -1 : 1);
                 } else {
                     minecraft.player.getInventory().setSelectedSlot(Stocker.cyclic(0, minecraft.player.getInventory().getSelectedSlot() + (left ? -1 : 1), 9));
                 }

@@ -81,7 +81,7 @@ dependencies {
 	implementation("net.fabricmc.fabric-api:fabric-api:${prop("fabric_api_version")}")
 	compileOnly("com.terraformersmc:modmenu:${prop("modmenu_version")}")
 	if (projectVersion != "26.3") api(include(prop("sdl_dependency")) as Any)
-	api("wily.factory_api:factory_api-fabric:${projectVersion}-${prop("factory_api_version")}") {
+	api("wily.factory_api:factory_api-fabric:${projectVersion}-${if (projectVersion != "26.3") "2.2.9" else prop("factory_api_version")}") {
 		exclude("com.terraformersmc")
 	}
 

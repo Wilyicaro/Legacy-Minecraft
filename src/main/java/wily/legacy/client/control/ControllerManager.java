@@ -24,7 +24,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import org.lwjgl.sdl.SDLMouse;
-import wily.factoryapi.FactoryAPIClient;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -490,7 +489,7 @@ public class ControllerManager {
                     *///?} else {
                     .gameRenderer.mainRenderTarget()
                     //?}
-                    , component -> this.minecraft.execute(() -> FactoryAPIClient.getGuiOrHud(minecraft).getChat().addClientSystemMessage(component)));
+                    , component -> this.minecraft.execute(() -> minecraft.gui.hud.getChat().addClientSystemMessage(component)));
         }
 
         if (minecraft.gui.screen() != null) ControllerListener.of(minecraft.gui.screen()).controllerTick(controller);

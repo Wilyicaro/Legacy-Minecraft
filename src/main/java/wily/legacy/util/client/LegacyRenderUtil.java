@@ -279,7 +279,7 @@ public class LegacyRenderUtil {
     }
 
     public static float getHUDSize() {
-        return 6 + LegacyRenderUtil.getHUDScale() * (35 + (mc.gameMode.canHurtPlayer() ? Math.max(2, Mth.ceil((Math.max(mc.player.getAttributeValue(Attributes.MAX_HEALTH), Math.max(FactoryAPIClient.getGuiOrHud(mc).displayHealth, mc.player.getHealth())) + mc.player.getAbsorptionAmount()) / 20f) + (mc.player.getArmorValue() > 0 ? 1 : 0)) * 10 : 0));
+        return 6 + LegacyRenderUtil.getHUDScale() * (35 + (mc.gameMode.canHurtPlayer() ? Math.max(2, Mth.ceil((Math.max(mc.player.getAttributeValue(Attributes.MAX_HEALTH), Math.max(mc.gui.hud.displayHealth, mc.player.getHealth())) + mc.player.getAbsorptionAmount()) / 20f) + (mc.player.getArmorValue() > 0 ? 1 : 0)) * 10 : 0));
     }
 
     public static float getHUDDistance() {
@@ -829,7 +829,7 @@ public class LegacyRenderUtil {
             if (tip.visibility == Toast.Visibility.HIDE) LegacyTipManager.updateTip();
         }
 
-        if (mc.options.showAutosaveIndicator().get() && canRenderElement && (FactoryAPIClient.getGuiOrHud(mc).autosaveIndicatorValue > 0 || FactoryAPIClient.getGuiOrHud(mc).lastAutosaveIndicatorValue > 0) && Mth.clamp(Mth.lerp(FactoryAPIClient.getPartialTick(), FactoryAPIClient.getGuiOrHud(mc).lastAutosaveIndicatorValue, FactoryAPIClient.getGuiOrHud(mc).autosaveIndicatorValue), 0.0f, 1.0f) > 0.02) {
+        if (mc.options.showAutosaveIndicator().get() && canRenderElement && (mc.gui.hud.autosaveIndicatorValue > 0 || mc.gui.hud.lastAutosaveIndicatorValue > 0) && Mth.clamp(Mth.lerp(FactoryAPIClient.getPartialTick(), mc.gui.hud.lastAutosaveIndicatorValue, mc.gui.hud.autosaveIndicatorValue), 0.0f, 1.0f) > 0.02) {
             FactoryScreenUtil.disableDepthTest();
             LegacyRenderUtil.drawAutoSavingIcon(graphics, graphics.guiWidth() - 66, 44);
             FactoryScreenUtil.enableDepthTest();

@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.Level;
-import wily.factoryapi.FactoryAPIClient;
 import wily.factoryapi.base.client.UIAccessor;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.control.tooltip.ControlTooltip;
@@ -83,7 +82,7 @@ public class LegacyLoadingScreen extends Screen implements LegacyLoading, Contro
 
     public static void startFakeAutoSave() {
         if (!LegacyOptions.fakeAutosaveScreen.get()) return;
-        FactoryAPIClient.getGuiOrHud(Minecraft.getInstance()).autosaveIndicatorValue = 0.0f;
+        Minecraft.getInstance().gui.hud.autosaveIndicatorValue = 0.0f;
         TopMessage.setMedium(null);
         Minecraft.getInstance().gui.setScreen(getFakeAutoSaveScreen());
     }
@@ -93,7 +92,7 @@ public class LegacyLoadingScreen extends Screen implements LegacyLoading, Contro
             Minecraft.getInstance().gui.setScreen(nextScreen);
             return;
         }
-        FactoryAPIClient.getGuiOrHud(Minecraft.getInstance()).autosaveIndicatorValue = 0.0f;
+        Minecraft.getInstance().gui.hud.autosaveIndicatorValue = 0.0f;
         Minecraft.getInstance().gui.setScreen(getFakeManualSaveScreen(nextScreen));
     }
 
@@ -117,7 +116,7 @@ public class LegacyLoadingScreen extends Screen implements LegacyLoading, Contro
             @Override
             public void tick() {
                 if (controlsAutosaveIndicator) {
-                    FactoryAPIClient.getGuiOrHud(minecraft).autosaveIndicatorValue = 0.0f;
+                    minecraft.gui.hud.autosaveIndicatorValue = 0.0f;
                 }
                 super.tick();
 
@@ -135,7 +134,7 @@ public class LegacyLoadingScreen extends Screen implements LegacyLoading, Contro
                     onClose();
                     LegacySoundUtil.playBackSound();
                     if (controlsAutosaveIndicator) {
-                        FactoryAPIClient.getGuiOrHud(minecraft).autosaveIndicatorValue = 1.0f;
+                        minecraft.gui.hud.autosaveIndicatorValue = 1.0f;
                     }
                 }
             }
