@@ -29,9 +29,8 @@ stonecutter {
         fun match(version: String, vararg loaders: String) =
             loaders.forEach { version("$version-$it", version).buildscript = "build.${if (it == "fabric" && stonecutter.eval(version, ">=26.1")) "fabricmc" else it}.gradle.kts" }
 
-        match("26.1.2", "fabric")//, "forge", "neoforge")
         match("26.3", "fabric")
-        vcsVersion = "26.1.2-fabric"
+        vcsVersion = "26.3-fabric"
     }
 }
 
