@@ -1,8 +1,5 @@
 package wily.legacy.mixin.base.client;
 
-//? if <26.2 {
-/*import net.minecraft.client.renderer.MultiBufferSource;
-*///?}
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -17,23 +14,6 @@ import java.util.function.BiFunction;
 
 @Mixin(FeatureRenderDispatcher.class)
 public class FeatureRenderDispatcherMixin implements LegacyFeatureRenderDispatcher {
-    //? if <26.2 {
-    /*@Mutable
-    @Shadow
-    @Final
-    private MultiBufferSource.BufferSource bufferSource;
-
-    @Override
-    public MultiBufferSource.BufferSource getBufferSource() {
-        return bufferSource;
-    }
-
-    @Override
-    public void setBufferSource(MultiBufferSource.BufferSource bufferSource) {
-        this.bufferSource = bufferSource;
-    }
-    *///?} else {
-
     @Unique
     private BiFunction<SubmitNodeCollector, RenderType, RenderType> map = (_, b) -> b;
 
@@ -46,5 +26,4 @@ public class FeatureRenderDispatcherMixin implements LegacyFeatureRenderDispatch
     public void setMap(BiFunction<SubmitNodeCollector, RenderType, RenderType> biFunction) {
         this.map = biFunction;
     }
-    //?}
 }

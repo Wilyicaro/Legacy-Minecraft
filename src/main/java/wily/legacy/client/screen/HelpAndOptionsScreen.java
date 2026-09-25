@@ -46,9 +46,6 @@ public class HelpAndOptionsScreen extends RenderableVListScreen {
                                 LegacyOptions.of(Minecraft.getInstance().options.allowCursorChanges()),
                                 LegacyOptions.cursorAtFirstInventorySlot,
                                 LegacyOptions.of(Minecraft.getInstance().options.discreteMouseScroll())
-                                //? if <26.2 {
-                                /*, LegacyOptions.of(Minecraft.getInstance().options.touchscreen())
-                                 *///?}
                         )))));
     }
 

@@ -69,14 +69,6 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Leg
     protected Slot hoveredSlot;
     @Shadow
     protected int imageHeight;
-    //? if <26.2 {
-    /*@Shadow
-    private Slot clickedSlot;
-    @Shadow
-    private ItemStack draggingItem;
-    @Shadow
-    private boolean isSplittingStack;
-    *///?}
     @Shadow
     private int quickCraftingType;
     @Shadow
@@ -226,15 +218,9 @@ public abstract class AbstractContainerScreenMixin extends Screen implements Leg
         LegacySlotWidget widget = getSlotWidget(slot);
         ItemStack itemStack = slot.getItem();
         boolean bl = false;
-        //~ if >=26.2 'slot == this.clickedSlot && !this.draggingItem.isEmpty() && !this.isSplittingStack;' -> 'false;'
         boolean bl2 = false;
         ItemStack itemStack2 = this.menu.getCarried();
         String string = null;
-        //? if <26.2 {
-        /*if (slot == this.clickedSlot && !this.draggingItem.isEmpty() && this.isSplittingStack && !itemStack.isEmpty()) {
-            itemStack = itemStack.copyWithCount(itemStack.getCount() / 2);
-        } else
-        *///?}
         if (this.isQuickCrafting && this.quickCraftSlots.contains(slot) && !itemStack2.isEmpty()) {
             if (this.quickCraftSlots.size() == 1) {
                 bl2 = true;

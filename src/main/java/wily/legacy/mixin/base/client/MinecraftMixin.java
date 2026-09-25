@@ -11,9 +11,7 @@ import net.minecraft.util.Util;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-//? if >=26.2 {
 import net.minecraft.client.Camera;
-//?}
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.toasts.AdvancementToast;
@@ -34,9 +32,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-//? if >=26.2 {
 import net.minecraft.world.entity.EntityTypes;
-//?}
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -117,11 +113,6 @@ public abstract class MinecraftMixin {
     @Shadow
     @Final
     public Font font;
-    //? if <26.2 {
-    /*@Shadow
-    @Nullable
-    public Screen screen;
-    *///?}
     @Shadow
     @Nullable
     public HitResult hitResult;
@@ -136,10 +127,6 @@ public abstract class MinecraftMixin {
     @Unique
     public long lastMillis;
     Vec3 lastPlayerBlockUsePos = null;
-    //? if <26.2 {
-    /*@Unique
-    Screen oldScreen;
-    *///?}
     private boolean inventoryKeyLastPressed = false;
     private int inventoryKeyHold = 0;
     @Unique
@@ -297,7 +284,7 @@ public abstract class MinecraftMixin {
 
     @Unique
     private boolean legacy$triesInvalidPainting(ItemStack item, InteractionResult result) {
-        return item.getItem() instanceof HangingEntityItemAccessor hanging && hanging.getType() == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.PAINTING && (result instanceof InteractionResult.Fail || result instanceof InteractionResult.Success);
+        return item.getItem() instanceof HangingEntityItemAccessor hanging && hanging.getType() == EntityTypes.PAINTING && (result instanceof InteractionResult.Fail || result instanceof InteractionResult.Success);
     }
 
     @Unique
@@ -479,25 +466,14 @@ public abstract class MinecraftMixin {
         return toReturn;
     }
 
-    //? if <26.2 {
-    /*@ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSleeping()Z"))
-    private boolean tick(boolean original) {
-        return false;
-    }
-    *///?}
-
     @ModifyReturnValue(method = "isWindowActive", at = @At("RETURN"))
     private boolean isWindowActive(boolean original) {
         return original || LegacyControlsOptions.unfocusedInputs.get();
     }
 
     @WrapOperation(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;updateSource(Lnet/minecraft/client/Camera;)V"))
-            //? if <26.2 {
-    /*public void runSoundTick(boolean bl, CallbackInfo ci) {
-     *///?} else {
     public void runSoundTick(SoundManager instance, Camera camera, Operation<Void> original) {
         original.call(instance, camera);
-        //?}
         float deltaTicks = FactoryAPIClient.getPartialTick();
         realtimeDeltaTickResidual += deltaTicks;
         int i = (int) realtimeDeltaTickResidual;
@@ -519,7 +495,6 @@ public abstract class MinecraftMixin {
         return LegacyMusicFader.musicManagerShouldTick;
     }
 
-    //~ if >=26.2 'Gui;onDisconnected()' -> 'Hud;onDisconnected()'
     @Inject(method = /*? if <1.20.3 {*//*"clearLevel(Lnet/minecraft/client/gui/screens/Screen;)V"*//*?} else if <1.21 {*//*"clearClientLevel"*//*?} else {*/"disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V"/*?}*/, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;onDisconnected()V"))
     private void disconnectFadeMusic(Screen disconnectScreen, boolean retainDownloadedResourcePacks, boolean updateLevelInEngines, CallbackInfo ci) {
         legacy$shieldControls.reset();
@@ -527,7 +502,6 @@ public abstract class MinecraftMixin {
         SoundManagerAccessor.of(this.soundManager).fadeAllMusic();
     }
 
-    //~ if >=26.2 'keyAdvancements' -> 'keyQuickActions'
     @Redirect(method = "handleKeybinds", slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;keyInventory:Lnet/minecraft/client/KeyMapping;"), to = @At(value = "FIELD", target = "Lnet/minecraft/client/Options;keyQuickActions:Lnet/minecraft/client/KeyMapping;")), at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;consumeClick()Z"))
     private boolean handleKeybindsInventoryKey(KeyMapping instance) {
         boolean clicked = instance.consumeClick();
@@ -571,50 +545,16 @@ public abstract class MinecraftMixin {
         screen.focusRenderable(r -> r instanceof LegacyAdvancementsScreen.AdvancementButton b && b.id.equals(AdvancementToastAccessor.of(toast).getAdvancementId()), i -> screen.getTabList().tabButtons.get(i).onPress(new KeyEvent(InputConstants.KEY_RETURN, 0, 0)));
     }
 
-    //? if <26.2 {
-    /*@WrapWithCondition(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;setScreen(Lnet/minecraft/client/gui/screens/Screen;)V", ordinal = 1))
-     *///?} else {
     @WrapWithCondition(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;setScreen(Lnet/minecraft/client/gui/screens/Screen;)V"))
-            //?}
-            //~ if >=26.2 'Minecraft instance' -> 'Gui instance'
     private boolean handleKeybinds(Gui instance, Screen screen) {
         if (screen instanceof ReplaceableScreen s) s.setCanReplace(false);
         return true;
     }
 
-    //? if <26.2 {
-    /*@ModifyArg(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;setScreen(Lnet/minecraft/client/gui/screens/Screen;)V", ordinal = 2))
-    private Screen handleKeybinds(Screen arg) {
-        return LegacyOptions.legacyAdvancements.get() ? new LegacyAdvancementsScreen(null) : arg;
-    }
-
-    @WrapWithCondition(method = "setScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;removed()V"))
-    private boolean removedScreen(Screen instance, Screen newScreen) {
-        return !(newScreen instanceof OverlayPanelScreen s) || s.parent != instance;
-    }
-
-    @Inject(method = "setScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;added()V"))
-    private void addedScreen(Screen screen, CallbackInfo ci) {
-        ControlTooltip.Listener.of(screen).setupControlTooltips();
-        ControlTooltipRenderer.SCREEN_EVENT.invoker.accept(screen, ControlTooltip.Listener.of(screen).getControlTooltips());
-        LegacyTipManager.resetTipOffset(true);
-    }
-
-    @WrapWithCondition(method = "setScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;init(II)V"))
-    private boolean initScreen(Screen instance, int i, int j) {
-        if (oldScreen instanceof OverlayPanelScreen s && s.parent == instance) {
-            instance.resize(i, j);
-            return false;
-        }
-        return true;
-    }
-    *///?}
-
     @Inject(method = "resizeGui", at = @At("RETURN"))
     private void resizeDisplay(CallbackInfo ci) {
         LegacyTipManager.rebuildActual();
         LegacyTipManager.rebuildActualLoading();
-        //~ if >=26.2 'gui.getChat()' -> 'gui.hud.getChat()'
         gui.hud.getChat().rescaleChat();
     }
 
@@ -623,36 +563,10 @@ public abstract class MinecraftMixin {
         return disconnectScreen instanceof LegacyLoadingScreen ? disconnectScreen : arg;
     }
 
-    //~ if >=26.2 'Minecraft;setScreen' -> 'Gui;setScreen'
     @ModifyArg(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;setScreen(Lnet/minecraft/client/gui/screens/Screen;)V"))
     private Screen changeSavingScreen(Screen arg, @Local(argsOnly = true) Screen disconnectScreen) {
         return disconnectScreen instanceof LegacyLoadingScreen ? disconnectScreen : arg;
     }
-
-    // TODO 26.2
-    //? if <26.2 {
-    /*@Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
-    public void setScreen(Screen screen, CallbackInfo ci) {
-        oldScreen = this.screen;
-        if (screen instanceof PauseScreen && player != null && player.isUsingItem()) {
-            if (gameMode != null) gameMode.releaseUsingItem(player);
-            else player.stopUsingItem();
-        }
-        Screen replacement = Legacy4JClient.getReplacementScreen(screen);
-        if (replacement != screen) {
-            ci.cancel();
-            setScreen(replacement);
-            return;
-        }
-        if (Minecraft.getInstance().screen == null && Minecraft.getInstance().level != null && screen != null && !(screen instanceof LegacyLoading) && (screen instanceof PauseScreen || !screen.isPauseScreen()))
-            LegacySoundUtil.playSimpleUISound(SoundEvents.UI_BUTTON_CLICK.value(), 1.0f);
-        if (screen == null && level != null) {
-            LegacyGuiElements.lastGui = Util.getMillis();
-            ControlTooltip.Listener.of(gui).setupControlTooltips();
-            ControlTooltipRenderer.GUI_EVENT.invoker.accept(gui, ControlTooltip.Listener.of(gui).getControlTooltips());
-        }
-    }
-    *///?}
 
     @WrapWithCondition(method = "runTick(Z)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;pauseAllExcept([Lnet/minecraft/sounds/SoundSource;)V"))
     public boolean pauseGame(SoundManager instance, SoundSource[] soundSources) {
@@ -664,14 +578,4 @@ public abstract class MinecraftMixin {
         SoundManagerAccessor.of(instance).stopAllSound();
         return false;
     }
-
-    //? if <26.2 {
-    /*@ModifyVariable(method = "buildInitialScreens", at = @At(value = "STORE"))
-    private Runnable addInitialScreens(Runnable run) {
-        return () -> {
-            run.run();
-            if (screen != null) setScreen(LegacyRenderUtil.getInitialScreen());
-        };
-    }
-    *///?}
 }

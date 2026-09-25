@@ -10,13 +10,9 @@
             "condition": "minecraft:entity_properties",
             "entity": "this",
             "predicate": {
-              //~ if >=26.2 '"type_specific"' -> '"minecraft:type_specific/raider"'
               "minecraft:type_specific/raider": {
                 "has_raid": false,
                 "is_captain": true
-                //? if <26.2 {
-                /*, "type": "minecraft:raider",
-                *///?}
               }
             }
           }
@@ -60,13 +56,9 @@
           "condition": "minecraft:entity_properties",
           "entity": "this",
           "predicate": {
-            //~ if >=26.2 '"type_specific"' -> '"minecraft:type_specific/raider"'
             "minecraft:type_specific/raider": {
               "has_raid": false,
               "is_captain": true
-              //? if <26.2 {
-              /*, "type": "minecraft:raider",
-              *///?}
             }
           }
         }
@@ -107,13 +99,9 @@
               "condition": "minecraft:entity_properties",
               "entity": "this",
               "predicate": {
-                //~ if >=26.2 '"type_specific"' -> '"minecraft:type_specific/raider"'
                 "minecraft:type_specific/raider": {
                   "has_raid": true,
                   "is_captain": false
-                  //? if <26.2 {
-                  /*, "type": "minecraft:raider",
-                  *///?}
                 }
               }
             },
@@ -121,13 +109,9 @@
               "condition": "minecraft:entity_properties",
               "entity": "this",
               "predicate": {
-                //~ if >=26.2 '"type_specific"' -> '"minecraft:type_specific/raider"'
                 "minecraft:type_specific/raider": {
                   "has_raid": true,
                   "is_captain": true
-                  //? if <26.2 {
-                  /*, "type": "minecraft:raider",
-                  *///?}
                 }
               }
             }

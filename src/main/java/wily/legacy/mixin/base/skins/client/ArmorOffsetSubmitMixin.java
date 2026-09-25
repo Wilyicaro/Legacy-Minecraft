@@ -12,7 +12,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import wily.legacy.skins.client.render.ArmorOffsetRenderContext;
 
-//~ if >=26.2 'SubmitNodeStorage.ModelSubmit.class' -> 'ModelFeatureRenderer.Submit.class'
 @Mixin(ModelFeatureRenderer.Submit.class)
 public abstract class ArmorOffsetSubmitMixin implements ArmorOffsetRenderContext.SubmitAccess {
     @Unique

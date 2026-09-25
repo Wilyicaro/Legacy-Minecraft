@@ -6,9 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-//? if >=26.2 {
 import net.minecraft.world.entity.EntityTypes;
-//?}
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -43,13 +41,13 @@ public final class ConsoleMobCaps {
     }
 
     static TrackedMobCap bucketForType(EntityType<?> type) {
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.CHICKEN) {
+        if (type == EntityTypes.CHICKEN) {
             return TrackedMobCap.CHICKENS;
         }
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.WOLF) {
+        if (type == EntityTypes.WOLF) {
             return TrackedMobCap.WOLVES;
         }
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.MOOSHROOM) {
+        if (type == EntityTypes.MOOSHROOM) {
             return TrackedMobCap.MOOSHROOMS;
         }
         if (type == EntityTypes.SQUID || type == EntityTypes.GLOW_SQUID) {
@@ -64,25 +62,25 @@ public final class ConsoleMobCaps {
         if (type == EntityTypes.GUARDIAN || type == EntityTypes.ELDER_GUARDIAN) {
             return TrackedMobCap.GUARDIANS;
         }
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.BAT) {
+        if (type == EntityTypes.BAT) {
             return TrackedMobCap.AMBIENT;
         }
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.VILLAGER) {
+        if (type == EntityTypes.VILLAGER) {
             return TrackedMobCap.VILLAGERS;
         }
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.PHANTOM) {
+        if (type == EntityTypes.PHANTOM) {
             return TrackedMobCap.PHANTOMS;
         }
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.ARMOR_STAND) {
+        if (type == EntityTypes.ARMOR_STAND) {
             return TrackedMobCap.ARMOR_STANDS;
         }
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.PAINTING || type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.ITEM_FRAME || type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.GLOW_ITEM_FRAME) {
+        if (type == EntityTypes.PAINTING || type == EntityTypes.ITEM_FRAME || type == EntityTypes.GLOW_ITEM_FRAME) {
             return TrackedMobCap.HANGING;
         }
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SNOW_GOLEM) {
+        if (type == EntityTypes.SNOW_GOLEM) {
             return TrackedMobCap.SNOW_GOLEMS;
         }
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.IRON_GOLEM) {
+        if (type == EntityTypes.IRON_GOLEM) {
             return TrackedMobCap.IRON_GOLEMS;
         }
         if (type == EntityTypes.WITHER) {
@@ -183,13 +181,13 @@ public final class ConsoleMobCaps {
         if (!hasNaturalRoom(tracker, bucket)) {
             return false;
         }
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.GHAST) {
+        if (type == EntityTypes.GHAST) {
             return tracker.count(type) < 4;
         }
         if (type == EntityTypes.ZOMBIFIED_PIGLIN) {
             return tracker.count(type) < 40;
         }
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.ENDERMAN && Level.END.equals(level.dimension())) {
+        if (type == EntityTypes.ENDERMAN && Level.END.equals(level.dimension())) {
             int endermanCap = TrackedMobCap.MONSTERS.naturalLimit();
             if (level.getDifficulty() == Difficulty.NORMAL) {
                 endermanCap -= TrackedMobCap.MONSTERS.naturalLimit() / 4;
@@ -287,13 +285,13 @@ public final class ConsoleMobCaps {
         }
 
         WorldMobCapTracker tracker = LegacyMobCaps.tracker(level);
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SNOW_GOLEM) {
+        if (type == EntityTypes.SNOW_GOLEM) {
             return tracker.count(TrackedMobCap.SNOW_GOLEMS) < TrackedMobCap.SNOW_GOLEMS.manualLimit();
         }
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.IRON_GOLEM) {
+        if (type == EntityTypes.IRON_GOLEM) {
             return tracker.count(TrackedMobCap.IRON_GOLEMS) < TrackedMobCap.IRON_GOLEMS.manualLimit();
         }
-        if (type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.WITHER) {
+        if (type == EntityTypes.WITHER) {
             return tracker.count(TrackedMobCap.WITHERS) < TrackedMobCap.WITHERS.manualLimit();
         }
         return true;

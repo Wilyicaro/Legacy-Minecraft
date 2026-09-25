@@ -5,9 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
-//? if >=26.2 {
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-//?}
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
@@ -43,40 +41,23 @@ public class SkyRendererMixin {
     @Inject(method = {"renderDarkDisc", "renderSkyDisc"}, at = @At("HEAD"))
     private void addShareParams(CallbackInfo ci, @Share("autoStorageIndexBuffer") LocalRef<RenderSystem.AutoStorageIndexBuffer> autoStorageIndexBuffer, @Share("gpuBuffer") LocalRef<GpuBuffer> gpuBuffer) {
         if (legacySkyShape) {
-            //~ if >=26.2 'VertexFormat.Mode.QUADS' -> 'PrimitiveTopology.QUADS'
             autoStorageIndexBuffer.set(RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS));
             gpuBuffer.set(autoStorageIndexBuffer.get().getBuffer(864));
         }
     }
 
-    //~ if >=26.2 'draw(II)' -> 'draw(IIII)'
     @WrapOperation(method = {"renderDarkDisc", "renderSkyDisc"}, at = @At(value = "INVOKE", target = "Lcom/mojang/renderpearl/api/commands/RenderPass;draw(IIII)V", remap = false))
-    private void changeSkyRenderVertexCount(RenderPass instance, int i, int i2,
-                                            //? if >=26.2 {
-                                            int i3, int i4,
-                                            //?}
-                                            Operation<Void> original, @Local RenderPass renderPass, @Share("autoStorageIndexBuffer") LocalRef<RenderSystem.AutoStorageIndexBuffer> autoStorageIndexBuffer, @Share("gpuBuffer") LocalRef<GpuBuffer> gpuBuffer) {
+    private void changeSkyRenderVertexCount(RenderPass instance, int i, int i2, int i3, int i4, Operation<Void> original, @Local RenderPass renderPass, @Share("autoStorageIndexBuffer") LocalRef<RenderSystem.AutoStorageIndexBuffer> autoStorageIndexBuffer, @Share("gpuBuffer") LocalRef<GpuBuffer> gpuBuffer) {
         if (legacySkyShape) {
             instance.setIndexBuffer(gpuBuffer.get(), autoStorageIndexBuffer.get().type());
-            //? if <26.2 {
-            /*instance.drawIndexed(0, 0, 864, 1);
-            *///?} else {
             instance.drawIndexed(864, 1, 0, 0, 0);
-            //?}
-        } else original.call(instance, i, i2
-                                                   //? >=26.2 {
-                                                   , i3, i4
-                                                   //?}
-                                                           );
+        } else original.call(instance, i, i2, i3, i4);
     }
 
-    //~ !renaming_26_3
-    //~ if >=26.3 '"Lcom/mojang/blaze3d/systems/RenderPass;setPipeline(Lcom/mojang/blaze3d/pipeline/RenderPipeline;)V"' -> '"Lcom/mojang/blaze3d/systems/RenderSystem;getCompiledPipeline(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;"'
-    @ModifyArg(method = {"renderDarkDisc", "renderSkyDisc"}, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getCompiledPipeline(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;", remap = false))
+   @ModifyArg(method = {"renderDarkDisc", "renderSkyDisc"}, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;getCompiledPipeline(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;", remap = false))
     private RenderPipeline changeSkyRenderPipeline(RenderPipeline renderPipeline) {
         return legacySkyShape ? LegacyRenderPipelines.LEGACY_SKY : renderPipeline;
     }
-    //~ renaming_26_3
 
     @Inject(method = "extractRenderState", at = @At("RETURN"))
     private void useLegacySunriseColor(ClientLevel level, float partialTick, Camera camera, SkyRenderState state, CallbackInfo ci) {

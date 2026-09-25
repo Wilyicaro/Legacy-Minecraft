@@ -322,31 +322,19 @@ public class OptionsScreen extends PanelVListScreen {
 
         public static OptionInstance<?> createResolutionOptionInstance(OptionsScreen screen) {
             Monitor monitor = mc.getWindow().findBestMonitor();
-            int j = monitor == null ? -1 : mc.getWindow().getPreferredFullscreenVideoMode().map(monitor::
-                                                                                                //$ if <26.2 'getVideoModeIndex' else 'indexOfMode'
-                                                                                                indexOfMode
-            ).orElse(-1);
+            int j = monitor == null ? -1 : mc.getWindow().getPreferredFullscreenVideoMode().map(monitor::indexOfMode).orElse(-1);
             return new OptionInstance<>("options.fullscreen.resolution", OptionInstance.noTooltip(), (component, integer) -> {
                 if (monitor == null)
                     return Component.translatable("options.fullscreen.unavailable");
                 else if (integer == -1) {
                     return Options.genericValueLabel(component, Component.translatable("options.fullscreen.current"));
                 }
-                VideoMode videoMode = monitor
-                        //$ if <26.2 '.getMode' else '.mode'
-                        .mode
-                                (integer);
+                VideoMode videoMode = monitor.mode(integer);
                 return Options.genericValueLabel(component, Component.translatable("options.fullscreen.entry", videoMode.getWidth(), videoMode.getHeight(), videoMode.getRefreshRate(), videoMode.getRedBits() + videoMode.getGreenBits() + videoMode.getBlueBits()));
-            }, new OptionInstance.IntRange(-1, monitor != null ? monitor.
-                                                                         //$ if <26.2 'getModeCount()' else 'modeCount()'
-                                                                         modeCount()
-                                                                                        - 1 : -1), j, integer -> {
+            }, new OptionInstance.IntRange(-1, monitor != null ? monitor.modeCount() - 1 : -1), j, integer -> {
                 if (monitor == null)
                     return;
-                mc.getWindow().setPreferredFullscreenVideoMode(integer == -1 ? Optional.empty() : Optional.of(monitor
-                                                                                                              //$ if <26.2 '.getMode' else '.mode'
-                                                                                                              .mode
-                                                                                                                      (integer)));
+                mc.getWindow().setPreferredFullscreenVideoMode(integer == -1 ? Optional.empty() : Optional.of(monitor.mode(integer)));
                 FactoryAPIClient.SECURE_EXECUTOR.executeNowIfPossible(mc.getWindow()::changeFullscreenVideoMode, () -> screen != mc.gui.screen());
             });
         }
@@ -599,9 +587,7 @@ public class OptionsScreen extends PanelVListScreen {
                                 Component.translatable("options.videoTitle"),
                                 LegacyOptions.of(createResolutionOptionInstance(o)),
                                 LegacyOptions.of(mc.options.fullscreen()),
-                                //? if >=26.2 {
                                 LegacyOptions.of(mc.options.preferredGraphicsBackend()),
-                                //?}
                                 LegacyOptions.of(mc.options.cutoutLeaves()),
                                 LegacyOptions.of(mc.options.improvedTransparency()),
                                 LegacyOptions.of(mc.options.weatherRadius()),

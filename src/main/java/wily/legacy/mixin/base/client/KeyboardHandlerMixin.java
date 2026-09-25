@@ -53,7 +53,6 @@ public class KeyboardHandlerMixin {
     @WrapOperation(method = "keyPress", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;keyPressed(Lnet/minecraft/client/input/KeyEvent;)Z"))
     public boolean screenKeyPress(Screen instance, KeyEvent keyEvent, Operation<Boolean> original) {
         ControllerManager.getInstance().blockNextCharType = false;
-        //~ if >=26.2 'minecraft.getOverlay()' -> 'minecraft.gui.overlay()'
         if (minecraft.gui.overlay() == null && original.call(instance, keyEvent)) {
             if (minecraft.gui.screen() != instance)
                 ControllerManager.getInstance().blockNextCharType = true;
@@ -64,7 +63,6 @@ public class KeyboardHandlerMixin {
 
     @WrapOperation(method = "keyPress", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;keyReleased(Lnet/minecraft/client/input/KeyEvent;)Z"))
     public boolean screenKeyRelease(Screen instance, KeyEvent keyEvent, Operation<Boolean> original) {
-        //~ if >=26.2 'minecraft.getOverlay()' -> 'minecraft.gui.overlay()'
         return minecraft.gui.overlay() == null && original.call(instance, keyEvent);
     }
 

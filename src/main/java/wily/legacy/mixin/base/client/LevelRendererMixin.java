@@ -31,75 +31,18 @@ public abstract class LevelRendererMixin implements LevelRendererAccessor {
         args.set(3, FilterMode.NEAREST);
     }
 
-    // TODO 26.2 a lot of stuff moved to LevelExtractor
-    //? if <26.2 {
-    /*@Inject(method = "getLightCoords(Lnet/minecraft/client/renderer/LevelRenderer$BrightnessGetter;Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I", at = @At("RETURN"), cancellable = true)
-    private static void getLightCoords(LevelRenderer.BrightnessGetter brightnessGetter, BlockAndLightGetter level, BlockState state, BlockPos pos, CallbackInfoReturnable<Integer> cir) {
-        if (LegacyChunkLoading.hasPendingFeatures(pos)) {
-            cir.setReturnValue(LightCoordsUtil.max(cir.getReturnValue(), LightCoordsUtil.FULL_SKY));
-        }
-    }
-    *///?}
-
-    //? if <1.21.2 {
-    /*@Shadow protected abstract void createLightSky();
-
-    @Shadow protected abstract void createDarkSky();
-
-    @Override
-    public void updateSkyBuffers() {
-        createLightSky();
-        createDarkSky();
-    }
-
-    //? if <1.20.5 {
-    /^@Inject(method = "buildSkyDisc", at = @At("HEAD"), cancellable = true)
-    private static void buildSkyDisc(BufferBuilder bufferBuilder, float f, CallbackInfoReturnable<BufferBuilder.RenderedBuffer> cir) {
-        if (LegacyOptions.legacySkyShape.get()) {
-            RenderSystem.setShader(GameRenderer::getPositionShader);
-            bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-            Legacy4JClient.buildLegacySkyDisc(bufferBuilder, f);
-            cir.setReturnValue(bufferBuilder.end());
-        }
-    }
-    ^///?} else {
-    @Inject(method = "buildSkyDisc", at = @At("HEAD"), cancellable = true)
-    private static void buildSkyDisc(Tesselator tesselator, float f, CallbackInfoReturnable<MeshData> cir) {
-        if (LegacyOptions.legacySkyShape.get()) {
-            RenderSystem.setShader(GameRenderer::getPositionShader);
-            BufferBuilder bufferBuilder = tesselator.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
-            Legacy4JClient.buildLegacySkyDisc(bufferBuilder, f);
-            cir.setReturnValue(bufferBuilder.buildOrThrow());
-        }
-    }
-    //?}
-
-    *///?} else {
-
+    // TODO 26.2 a lot of stuff moved to LevelExtractor, such as getLightCoords
     @Shadow
     @Final
     @Mutable
     private SkyRenderer skyRenderer;
-    //? if <26.2 {
-    /*@Shadow
-    @Final
-    private Minecraft minecraft;
-
-    @Shadow
-    public abstract void onResourceManagerReload(ResourceManager resourceManager);
-    *///?}
 
     @Override
     public void updateSkyBuffers() {
         if (skyRenderer == null) return;
-        //? if <26.2 {
-        /*onResourceManagerReload(minecraft.getResourceManager());
-         *///?} else {
         skyRenderer.close();
         skyRenderer = null;
-        //?}
     }
-    //?}
 
     //? if <1.20.5 {
     /*@Redirect(method = "playStreamingMusic", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/sounds/SoundManager;play(Lnet/minecraft/client/resources/sounds/SoundInstance;)V"))

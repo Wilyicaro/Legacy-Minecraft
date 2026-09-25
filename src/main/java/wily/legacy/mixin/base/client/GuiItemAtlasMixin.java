@@ -1,4 +1,3 @@
-//? if >=26.2 {
 package wily.legacy.mixin.base.client;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
@@ -40,4 +39,3 @@ public abstract class GuiItemAtlasMixin {
         return new GuiItemAtlas.SlotView(slot.textureView(), slot.u0() + gutter, slot.v0() - gutter, slot.u1() - gutter, slot.v1() + gutter);
     }
 }
-//?}

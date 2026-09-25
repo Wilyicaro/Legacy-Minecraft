@@ -31,9 +31,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.core.*;
 import net.minecraft.world.InteractionHand;
-//? if >=26.2 {
 import net.minecraft.world.entity.EntityTypes;
-//?}
 import net.minecraft.world.entity.raid.Raid;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.*;
@@ -632,10 +630,7 @@ public class Legacy4JClient {
         FactoryRenderStateExtension.types.add(new FactoryRenderStateExtension.Type<>(VillagerRenderState.class, LegacyVillagerRenderState::new));
 
         FactoryAPIClient.registerRenderLayer(r -> {
-            if (r.getEntityRenderer(
-                    //$ if >=26.2 'EntityTypes' else 'EntityType'
-                    EntityTypes
-                            .GHAST) instanceof GhastRenderer renderer) {
+            if (r.getEntityRenderer(EntityTypes.GHAST) instanceof GhastRenderer renderer) {
                 r.register(renderer, new EyesLayer<>(renderer) {
                     @Override
                     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int i, GhastRenderState entityRenderState, float f, float g) {
@@ -649,10 +644,7 @@ public class Legacy4JClient {
                     }
                 });
             }
-            if (r.getEntityRenderer(
-                    //$ if >=26.2 'EntityTypes' else 'EntityType'
-                    EntityTypes
-                            .DROWNED) instanceof DrownedRenderer renderer) {
+            if (r.getEntityRenderer(EntityTypes.DROWNED) instanceof DrownedRenderer renderer) {
                 r.register(renderer, new EyesLayer<>(renderer) {
                     @Override
                     public RenderType renderType() {
@@ -720,10 +712,7 @@ public class Legacy4JClient {
     }
 
     public static void updateChunks() {
-        FactoryAPIClient.SECURE_EXECUTOR.execute(() -> Minecraft.getInstance().
-                //$ if >=26.2 'levelExtractor' else 'levelRenderer'
-                levelExtractor
-                .allChanged());
+        FactoryAPIClient.SECURE_EXECUTOR.execute(() -> Minecraft.getInstance().levelExtractor.allChanged());
     }
 
     public static void updateSkyShape() {

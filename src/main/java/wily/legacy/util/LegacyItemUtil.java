@@ -208,28 +208,9 @@ public class LegacyItemUtil {
         if (item == Items.INK_SAC) return DyeColor.BLACK;
         if (item == Items.LAPIS_LAZULI) return DyeColor.BLUE;
         if (item == Items.COCOA_BEANS) return DyeColor.BROWN;
-        //? if <26.2 {
-        /*if (item == Items.WHITE_DYE) return DyeColor.WHITE;
-        if (item == Items.ORANGE_DYE) return DyeColor.ORANGE;
-        if (item == Items.MAGENTA_DYE) return DyeColor.MAGENTA;
-        if (item == Items.LIGHT_BLUE_DYE) return DyeColor.LIGHT_BLUE;
-        if (item == Items.YELLOW_DYE) return DyeColor.YELLOW;
-        if (item == Items.LIME_DYE) return DyeColor.LIME;
-        if (item == Items.PINK_DYE) return DyeColor.PINK;
-        if (item == Items.GRAY_DYE) return DyeColor.GRAY;
-        if (item == Items.LIGHT_GRAY_DYE) return DyeColor.LIGHT_GRAY;
-        if (item == Items.CYAN_DYE) return DyeColor.CYAN;
-        if (item == Items.PURPLE_DYE) return DyeColor.PURPLE;
-        if (item == Items.BLUE_DYE) return DyeColor.BLUE;
-        if (item == Items.BROWN_DYE) return DyeColor.BROWN;
-        if (item == Items.GREEN_DYE) return DyeColor.GREEN;
-        if (item == Items.RED_DYE) return DyeColor.RED;
-        if (item == Items.BLACK_DYE) return DyeColor.BLACK;
-        *///?} else {
         for (DyeColor value : DyeColor.values()) {
             if (Items.DYE.pick(value) == item) return value;
         }
-        //?}
         return null;
     }
 
@@ -244,53 +225,11 @@ public class LegacyItemUtil {
     }
 
     public static Item getDyeItem(DyeColor color) {
-        //? if <26.2 {
-        /*return switch (color) {
-            case WHITE -> Items.WHITE_DYE;
-            case ORANGE -> Items.ORANGE_DYE;
-            case MAGENTA -> Items.MAGENTA_DYE;
-            case LIGHT_BLUE -> Items.LIGHT_BLUE_DYE;
-            case YELLOW -> Items.YELLOW_DYE;
-            case LIME -> Items.LIME_DYE;
-            case PINK -> Items.PINK_DYE;
-            case GRAY -> Items.GRAY_DYE;
-            case LIGHT_GRAY -> Items.LIGHT_GRAY_DYE;
-            case CYAN -> Items.CYAN_DYE;
-            case PURPLE -> Items.PURPLE_DYE;
-            case BLUE -> Items.BLUE_DYE;
-            case BROWN -> Items.BROWN_DYE;
-            case GREEN -> Items.GREEN_DYE;
-            case RED -> Items.RED_DYE;
-            case BLACK -> Items.BLACK_DYE;
-        };
-        *///?} else {
         return Items.DYE.pick(color);
-        //?}
     }
 
     public static Item getBannerItem(DyeColor color) {
-        //? if <26.2 {
-        /*return switch (color) {
-            case WHITE -> Items.WHITE_BANNER;
-            case ORANGE -> Items.ORANGE_BANNER;
-            case MAGENTA -> Items.MAGENTA_BANNER;
-            case LIGHT_BLUE -> Items.LIGHT_BLUE_BANNER;
-            case YELLOW -> Items.YELLOW_BANNER;
-            case LIME -> Items.LIME_BANNER;
-            case PINK -> Items.PINK_BANNER;
-            case GRAY -> Items.GRAY_BANNER;
-            case LIGHT_GRAY -> Items.LIGHT_GRAY_BANNER;
-            case CYAN -> Items.CYAN_BANNER;
-            case PURPLE -> Items.PURPLE_BANNER;
-            case BLUE -> Items.BLUE_BANNER;
-            case BROWN -> Items.BROWN_BANNER;
-            case GREEN -> Items.GREEN_BANNER;
-            case RED -> Items.RED_BANNER;
-            case BLACK -> Items.BLACK_BANNER;
-        };
-        *///?} else {
         return Items.BANNER.pick(color);
-        //?}
     }
 
     public static int getPotionLevel(ItemStack stack) {
@@ -315,19 +254,11 @@ public class LegacyItemUtil {
     }
 
     public static boolean isShovel(ItemStack stack) {
-        //? if >=26.3 {
         return stack.is(ItemTags.SHOVELS);
-        //?} else {
-        /*return stack.getItem() instanceof ShovelItem;
-        *///?}
     }
 
     public static boolean isAxe(ItemStack stack) {
-        //? if >=26.3 {
         return stack.is(ItemTags.AXES);
-        //?} else {
-        /*stack.getItem() instanceof net.minecraft.world.item.AxeItem
-        *///?}
     }
 
     // TODO

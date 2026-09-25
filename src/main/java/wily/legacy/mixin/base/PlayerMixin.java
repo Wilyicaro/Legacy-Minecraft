@@ -3,9 +3,7 @@ package wily.legacy.mixin.base;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-//? if >=26.2 {
 import net.minecraft.world.entity.EntityTypes;
-//?}
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -100,16 +98,12 @@ public abstract class PlayerMixin extends LivingEntity {
     protected void blockUsingItem(ServerLevel level, LivingEntity attacker, DamageSource source, float damage, boolean fullyBlocked, CallbackInfo ci) {
         ItemStack blockingItem = getItemBlockingWith();
         if (blockingItem == null || !(blockingItem.getItem() instanceof ShieldItem) || !(attacker instanceof Mob)) return;
-        attacker.knockback(0.5D, getX() - attacker.getX(), getZ() - attacker.getZ()
-                //? if >=26.2 {
-                , source, damage
-                //?}
-        );
+        attacker.knockback(0.5D, getX() - attacker.getX(), getZ() - attacker.getZ(), source, damage);
     }
 
     @Inject(method = "killedEntity", at = @At("HEAD"))
     protected void killedEntity(ServerLevel level, LivingEntity entity, DamageSource source, CallbackInfoReturnable<Boolean> cir) {
-        legacy$skeletonJockeyKill = entity.getType() == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SKELETON && entity.getVehicle() != null && entity.getVehicle().getType() == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SPIDER;
+        legacy$skeletonJockeyKill = entity.getType() == EntityTypes.SKELETON && entity.getVehicle() != null && entity.getVehicle().getType() == EntityTypes.SPIDER;
     }
 
     @Inject(method = "killedEntity", at = @At("RETURN"))

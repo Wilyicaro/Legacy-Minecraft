@@ -4,10 +4,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-//? if >=26.2 {
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
-//?}
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -20,31 +18,31 @@ import java.util.Set;
 public final class LegacyRenderDistance {
     private static final int BLOCK_ENTITY_CAP = 62;
     private static final Map<EntityType<?>, Integer> ENTITY_CAPS = Util.make(new IdentityHashMap<EntityType<?>, Integer>(), caps -> {
-        put(caps, 23, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SILVERFISH, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.ENDERMITE);
-        put(caps, 25, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.TROPICAL_FISH);
-        put(caps, 27, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.RABBIT);
-        put(caps, 30, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.COD, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SALMON);
-        put(caps, 32, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.CHICKEN);
-        put(caps, 33, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.CAT);
-        put(caps, 40, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.CAVE_SPIDER, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.BAT);
-        put(caps, 41, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.PARROT, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.WOLF);
-        put(caps, 42, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.OCELOT);
-        put(caps, 49, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.PHANTOM);
-        put(caps, 51, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SQUID, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.PUFFERFISH, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.DOLPHIN);
-        put(caps, 55, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.GUARDIAN, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.MINECART, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.CHEST_MINECART, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.FURNACE_MINECART, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.HOPPER_MINECART, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.TNT_MINECART, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SPAWNER_MINECART, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.COMMAND_BLOCK_MINECART);
-        put(caps, 57, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.PIG);
-        put(caps, 59, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.TURTLE);
-        put(caps, 61, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.CREEPER);
-        put(caps, 64, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.BLAZE, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SHULKER, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.VILLAGER, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.WANDERING_TRADER);
-        put(caps, 66, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.ZOMBIE, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SHEEP);
-        put(caps, 67, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.ZOMBIE_VILLAGER, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.HUSK, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.DROWNED, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.WITCH, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.ZOMBIFIED_PIGLIN, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.EVOKER, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.VINDICATOR, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.PILLAGER);
-        put(caps, 68, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SKELETON, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.STRAY, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.COW);
-        put(caps, 69, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SNOW_GOLEM);
-        put(caps, 79, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.WITHER_SKELETON, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SPIDER, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.IRON_GOLEM);
-        put(caps, 80, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.GHAST, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.ENDERMAN, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.RAVAGER, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.ELDER_GUARDIAN, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.POLAR_BEAR, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.PANDA, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.HORSE, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.DONKEY, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.MULE, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SKELETON_HORSE, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.ZOMBIE_HORSE, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.LLAMA, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.TRADER_LLAMA, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.WITHER);
-        put(caps, 159, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.ITEM_FRAME, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.GLOW_ITEM_FRAME, /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.PAINTING);
+        put(caps, 23, EntityTypes.SILVERFISH, EntityTypes.ENDERMITE);
+        put(caps, 25, EntityTypes.TROPICAL_FISH);
+        put(caps, 27, EntityTypes.RABBIT);
+        put(caps, 30, EntityTypes.COD, EntityTypes.SALMON);
+        put(caps, 32, EntityTypes.CHICKEN);
+        put(caps, 33, EntityTypes.CAT);
+        put(caps, 40, EntityTypes.CAVE_SPIDER, EntityTypes.BAT);
+        put(caps, 41, EntityTypes.PARROT, EntityTypes.WOLF);
+        put(caps, 42, EntityTypes.OCELOT);
+        put(caps, 49, EntityTypes.PHANTOM);
+        put(caps, 51, EntityTypes.SQUID, EntityTypes.PUFFERFISH, EntityTypes.DOLPHIN);
+        put(caps, 55, EntityTypes.GUARDIAN, EntityTypes.MINECART, EntityTypes.CHEST_MINECART, EntityTypes.FURNACE_MINECART, EntityTypes.HOPPER_MINECART, EntityTypes.TNT_MINECART, EntityTypes.SPAWNER_MINECART, EntityTypes.COMMAND_BLOCK_MINECART);
+        put(caps, 57, EntityTypes.PIG);
+        put(caps, 59, EntityTypes.TURTLE);
+        put(caps, 61, EntityTypes.CREEPER);
+        put(caps, 64, EntityTypes.BLAZE, EntityTypes.SHULKER, EntityTypes.VILLAGER, EntityTypes.WANDERING_TRADER);
+        put(caps, 66, EntityTypes.ZOMBIE, EntityTypes.SHEEP);
+        put(caps, 67, EntityTypes.ZOMBIE_VILLAGER, EntityTypes.HUSK, EntityTypes.DROWNED, EntityTypes.WITCH, EntityTypes.ZOMBIFIED_PIGLIN, EntityTypes.EVOKER, EntityTypes.VINDICATOR, EntityTypes.PILLAGER);
+        put(caps, 68, EntityTypes.SKELETON, EntityTypes.STRAY, EntityTypes.COW);
+        put(caps, 69, EntityTypes.SNOW_GOLEM);
+        put(caps, 79, EntityTypes.WITHER_SKELETON, EntityTypes.SPIDER, EntityTypes.IRON_GOLEM);
+        put(caps, 80, EntityTypes.GHAST, EntityTypes.ENDERMAN, EntityTypes.RAVAGER, EntityTypes.ELDER_GUARDIAN, EntityTypes.POLAR_BEAR, EntityTypes.PANDA, EntityTypes.HORSE, EntityTypes.DONKEY, EntityTypes.MULE, EntityTypes.SKELETON_HORSE, EntityTypes.ZOMBIE_HORSE, EntityTypes.LLAMA, EntityTypes.TRADER_LLAMA, EntityTypes.WITHER);
+        put(caps, 159, EntityTypes.ITEM_FRAME, EntityTypes.GLOW_ITEM_FRAME, EntityTypes.PAINTING);
     });
-    private static final Set<BlockEntityType<?>> BLOCK_ENTITIES = Set.of(/*? if <26.2 {*//*BlockEntityType*//*?} else {*/BlockEntityTypes/*?}*/.CHEST, /*? if <26.2 {*//*BlockEntityType*//*?} else {*/BlockEntityTypes/*?}*/.TRAPPED_CHEST, /*? if <26.2 {*//*BlockEntityType*//*?} else {*/BlockEntityTypes/*?}*/.ENDER_CHEST, /*? if <26.2 {*//*BlockEntityType*//*?} else {*/BlockEntityTypes/*?}*/.BANNER, /*? if <26.2 {*//*BlockEntityType*//*?} else {*/BlockEntityTypes/*?}*/.SIGN, /*? if <26.2 {*//*BlockEntityType*//*?} else {*/BlockEntityTypes/*?}*/.HANGING_SIGN);
+    private static final Set<BlockEntityType<?>> BLOCK_ENTITIES = Set.of(BlockEntityTypes.CHEST, BlockEntityTypes.TRAPPED_CHEST, BlockEntityTypes.ENDER_CHEST, BlockEntityTypes.BANNER, BlockEntityTypes.SIGN, BlockEntityTypes.HANGING_SIGN);
 
     private LegacyRenderDistance() {
     }
@@ -87,6 +85,6 @@ public final class LegacyRenderDistance {
     }
 
     private static boolean isFish(EntityType<?> type) {
-        return type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.COD || type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.SALMON || type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.PUFFERFISH || type == /*? if <26.2 {*//*EntityType*//*?} else {*/EntityTypes/*?}*/.TROPICAL_FISH;
+        return type == EntityTypes.COD || type == EntityTypes.SALMON || type == EntityTypes.PUFFERFISH || type == EntityTypes.TROPICAL_FISH;
     }
 }

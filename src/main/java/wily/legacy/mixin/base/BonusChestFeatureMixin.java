@@ -9,10 +9,7 @@ import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-//? if >=26.2 {
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
-//?}
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.BonusChestFeature;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -26,7 +23,7 @@ public class BonusChestFeatureMixin {
     @WrapOperation(method = "place", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/WorldGenLevel;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z", ordinal = 0))
     public boolean place(WorldGenLevel instance, BlockPos blockPos, BlockState blockState, int i, Operation<Boolean> original) {
         boolean b = original.call(instance, blockPos, blockState, i);
-        instance.getBlockEntity(blockPos, /*? if <26.2 {*//*BlockEntityType*//*?} else {*/BlockEntityTypes/*?}*/.CHEST).ifPresent(e -> BaseContainerBlockEntityAccessor.of(e).setTempName(Component.translatable("selectWorld.bonusItems")));
+        instance.getBlockEntity(blockPos, BlockEntityTypes.CHEST).ifPresent(e -> BaseContainerBlockEntityAccessor.of(e).setTempName(Component.translatable("selectWorld.bonusItems")));
         return b;
     }
 }

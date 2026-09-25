@@ -28,9 +28,7 @@ public abstract class OptionInstanceMixin implements OptionInstanceAccessor {
     @Shadow
     public abstract void set(Object object);
 
-    //~ if >=26.2 'Ljava/util/function/Consumer;' -> 'Lnet/minecraft/client/OptionInstance$ValueUpdateListener;)V'
     @Inject(method = "<init>(Ljava/lang/String;Lnet/minecraft/client/OptionInstance$TooltipSupplier;Lnet/minecraft/client/OptionInstance$CaptionBasedToString;Lnet/minecraft/client/OptionInstance$ValueSet;Lcom/mojang/serialization/Codec;Ljava/lang/Object;Lnet/minecraft/client/OptionInstance$ValueUpdateListener;)V", at = @At("RETURN"))
-    //~ if >=26.2 'Consumer consumer' -> 'OptionInstance.ValueUpdateListener consumer'
     public void init(String string, OptionInstance.TooltipSupplier tooltipSupplier, OptionInstance.CaptionBasedToString captionBasedToString, OptionInstance.ValueSet valueSet, Codec codec, Object object, OptionInstance.ValueUpdateListener consumer, CallbackInfo ci) {
         Legacy4JClient.whenResetOptions.add(() -> set(object));
         OptionsPreset.VANILLA_OPTIONS_MAP.put(string, (OptionInstance<?>) (Object) this);

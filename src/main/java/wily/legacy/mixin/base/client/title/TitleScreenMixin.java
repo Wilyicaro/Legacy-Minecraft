@@ -46,10 +46,8 @@ public abstract class TitleScreenMixin extends Screen implements ControlTooltip.
     @Shadow
     @Nullable
     private SplashRenderer splash;
-    //? if >=26.2 {
     @Shadow
     private boolean fading;
-    //?}
     //? if forge || neoforge && <=1.20.4 {
     /*@Shadow(remap = false) private TitleScreenModUpdateIndicator modUpdateNotification;
      *///?}
@@ -120,9 +118,7 @@ public abstract class TitleScreenMixin extends Screen implements ControlTooltip.
 
     @Inject(method = "<init>(ZLnet/minecraft/client/gui/components/LogoRenderer;)V", at = @At("RETURN"))
     public void init(boolean bl, LogoRenderer logoRenderer, CallbackInfo ci) {
-        //? if >=26.2 {
         fading = LegacyOptions.titleScreenFade.get();
-        //?}
         rebuildMenuButtons();
     }
 
@@ -162,7 +158,6 @@ public abstract class TitleScreenMixin extends Screen implements ControlTooltip.
     @Inject(method = "added", at = @At("RETURN"))
     public void added(CallbackInfo ci) {
         PlayGameScreen.preloadCreateWorld(minecraft);
-        //~ if >=26.2 '.getSplashManager()' -> '.gui.splashManager()'
         if (splash == null) this.splash = Minecraft.getInstance().gui.splashManager().getSplash();
     }
 

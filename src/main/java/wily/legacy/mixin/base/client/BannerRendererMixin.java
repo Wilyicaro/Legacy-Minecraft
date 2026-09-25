@@ -8,19 +8,12 @@ import wily.legacy.util.client.LegacyHeadRenderState;
 
 @Mixin(BannerRenderer.class)
 public class BannerRendererMixin {
-    //~ if >=26.3 ';ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V' -> ';I)V'
     @ModifyArg(method = "submitBanner", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;IIILnet/minecraft/client/resources/model/sprite/SpriteId;Lnet/minecraft/client/resources/model/sprite/SpriteGetter;I)V"), index = 5)
     private static int legacy$hurtTintBannerBase(int color) {
         return LegacyHeadRenderState.getBannerTint(color);
     }
 
-    //~ if >=26.2 'Lnet/minecraft/client/renderer/SubmitNodeCollector;' -> 'Lnet/minecraft/client/renderer/OrderedSubmitNodeCollector;' {
-    //~ if >=26.3 'TextureAtlasSprite' -> 'UvMapping' {
-    //~ if >=26.3 ';ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V' -> ';I)V' {
     @ModifyArg(method = "submitPatternLayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/OrderedSubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/UvMapping;I)V"), index = 6)
-    //~}
-    //~}
-    //~}
     private static int legacy$hurtTintBannerPatterns(int color) {
         return LegacyHeadRenderState.getBannerTint(color);
     }

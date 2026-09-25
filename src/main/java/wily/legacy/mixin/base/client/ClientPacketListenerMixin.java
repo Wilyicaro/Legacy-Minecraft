@@ -4,9 +4,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
-//? if >=26.2 {
 import net.minecraft.client.gui.Hud;
-//?}
 import net.minecraft.client.multiplayer.*;
 import net.minecraft.client.sounds.MusicManager;
 import net.minecraft.network.Connection;
@@ -115,9 +113,7 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
         return !(minecraft.gui.screen() instanceof CreativeModeScreen);
     }
 
-    //~ if >=26.2 'net/minecraft/client/gui/Gui' -> 'net/minecraft/client/gui/Hud'
     @Redirect(method = "handleSetEntityPassengersPacket", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;setOverlayMessage(Lnet/minecraft/network/chat/Component;Z)V"))
-    //~ if >=26.2 'Gui' -> 'Hud'
     public void handleSetEntityPassengersPacket(Hud instance, Component component, boolean bl) {
 
     }
@@ -157,11 +153,9 @@ public abstract class ClientPacketListenerMixin extends ClientCommonPacketListen
             content = Component.empty().withStyle(s -> s.withColor(CommonColor.DEATH_MESSAGE_TEXT.get() & 0x00FFFFFF)).append(content);
         }
         if (!LegacyOptions.systemMessagesAsOverlay.get()) {
-            //~ if >=26.2 'minecraft.getChatListener()' -> 'minecraft.gui.chatListener()'
             minecraft.gui.chatListener().handleSystemMessage(content, false);
             ci.cancel();
         } else if (content != clientboundSystemChatPacket.content()) {
-            //~ if >=26.2 'minecraft.getChatListener()' -> 'minecraft.gui.chatListener()'
             minecraft.gui.chatListener().handleSystemMessage(content, clientboundSystemChatPacket.overlay());
             ci.cancel();
         }

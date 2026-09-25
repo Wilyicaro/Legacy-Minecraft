@@ -1,4 +1,3 @@
-//? if >=26.2 {
 package wily.legacy.mixin.base.client;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -106,4 +105,3 @@ public abstract class ActualGuiMixin implements ControlTooltip.Listener {
         return true;
     }
 }
-//?}

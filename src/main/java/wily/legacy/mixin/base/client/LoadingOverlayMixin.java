@@ -93,7 +93,6 @@ public abstract class LoadingOverlayMixin extends Overlay {
                     LegacyRenderUtil.drawGenericLoading(GuiGraphicsExtractor, (GuiGraphicsExtractor.guiWidth() - 75) / 2, (GuiGraphicsExtractor.guiHeight() - 75) / 2);
 
                 if (g >= 2.0f)
-                    //~ if >=26.2 'minecraft.setOverlay' -> 'minecraft.gui.setOverlay'
                     minecraft.gui.setOverlay(null);
             }
 

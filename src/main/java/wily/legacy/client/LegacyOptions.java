@@ -119,7 +119,6 @@ public class LegacyOptions {
             Legacy4JClient.updateChunks();
             Legacy4JClient.updateSkyShape();
             if (minecraft.levelRenderer != null) {
-                //~ if >=26.2 '.getCloudRenderer()' -> '.cloudRenderer()'
                 minecraft.levelRenderer.cloudRenderer().markForRebuild();
             }
         });

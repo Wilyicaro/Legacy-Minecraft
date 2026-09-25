@@ -9,9 +9,7 @@ import net.minecraft.server.Services;
 import net.minecraft.server.WorldStem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.progress.LevelLoadListener;
-//? if >=26.2 {
 import net.minecraft.server.notifications.NotificationManager;
-//?}
 import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.LevelStorageSource;
@@ -50,7 +48,6 @@ public abstract class ClientMinecraftServerMixin {
     private int ticksUntilAutosave;
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    //~ if >=26.2 'boolean bl, CallbackInfo ci' -> 'boolean bl, NotificationManager notificationManager, CallbackInfo ci'
     private void init(Thread thread, LevelStorageSource.LevelStorageAccess levelStorageAccess, PackRepository packRepository, WorldStem worldStem, Optional<GameRules> gameRules, Proxy proxy, DataFixer dataFixer, Services services, LevelLoadListener levelLoadListener, boolean bl, NotificationManager notificationManager, CallbackInfo ci) {
         ticksUntilAutosave *= Math.max(1, LegacyOptions.autoSaveInterval.get());
     }

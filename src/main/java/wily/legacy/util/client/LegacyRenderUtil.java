@@ -3,9 +3,7 @@ package wily.legacy.util.client;
 import com.google.common.collect.Ordering;
 import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
-//? if >=26.2 {
 import net.minecraft.client.gui.Hud;
-//?}
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
@@ -199,13 +197,7 @@ public class LegacyRenderUtil {
     }
 
     public static void renderPanorama(GuiGraphicsExtractor GuiGraphicsExtractor) {
-        mc.gameRenderer
-                //$ if >=26.2 '.panorama()' else '.getPanorama()'
-                .panorama()
-                .extractRenderState(GuiGraphicsExtractor, GuiGraphicsExtractor.guiWidth(), GuiGraphicsExtractor.guiHeight()
-                        //? if <26.2
-                        //, true
-                );
+        mc.gameRenderer.panorama().extractRenderState(GuiGraphicsExtractor, GuiGraphicsExtractor.guiWidth(), GuiGraphicsExtractor.guiHeight());
     }
 
     public static void renderLegacyPanorama(GuiGraphicsExtractor GuiGraphicsExtractor) {
@@ -815,12 +807,7 @@ public class LegacyRenderUtil {
     public static void renderGameOverlay(GuiGraphicsExtractor graphics) {
         if (!MinecraftAccessor.getInstance().hasGameLoaded()) return;
         float partialTick = FactoryAPIClient.getPartialTick();
-        boolean canRenderElement = mc.gui.screen() != null || LegacyOptions.displayHUD.get() &&
-                                                                           //? if <26.2 {
-                                                                           /*!mc.options.hideGui;
-                                                                           *///?} else {
-                                                                           !mc.gui.hud.isHidden();
-                                                                           //?}
+        boolean canRenderElement = mc.gui.screen() != null || LegacyOptions.displayHUD.get() && !mc.gui.hud.isHidden();
         LegacyTip tip = LegacyTipManager.getActualTip();
         if ((!LegacyTipManager.tips.isEmpty() || tip != null) && canRenderElement) {
             if (tip == null) tip = LegacyTipManager.updateTip();

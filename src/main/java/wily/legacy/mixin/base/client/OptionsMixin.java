@@ -53,7 +53,6 @@ public abstract class OptionsMixin {
         return InputConstants.KEY_I;
     }
 
-    //~ if >=26.2 'Ljava/util/function/Consumer;' -> 'Lnet/minecraft/client/OptionInstance$ValueUpdateListener;' {
     @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;<init>(Ljava/lang/String;Lnet/minecraft/client/OptionInstance$TooltipSupplier;Lnet/minecraft/client/OptionInstance$CaptionBasedToString;Lnet/minecraft/client/OptionInstance$ValueSet;Ljava/lang/Object;Lnet/minecraft/client/OptionInstance$ValueUpdateListener;)V", ordinal = 8), index = 4)
     protected Object initChatSpacingOption(Object object) {
         return 1.0d;
@@ -65,7 +64,6 @@ public abstract class OptionsMixin {
     }
 
     @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;<init>(Ljava/lang/String;Lnet/minecraft/client/OptionInstance$TooltipSupplier;Lnet/minecraft/client/OptionInstance$CaptionBasedToString;Lnet/minecraft/client/OptionInstance$ValueSet;Lcom/mojang/serialization/Codec;Ljava/lang/Object;Lnet/minecraft/client/OptionInstance$ValueUpdateListener;)V", ordinal = 0), slice = @Slice(from = @At(value = "CONSTANT", args = "stringValue=options.chunkFade")), index = 5)
-            //~}
     protected Object initChunkSectionFadeInTime(Object object) {
         return 0.0d;
     }

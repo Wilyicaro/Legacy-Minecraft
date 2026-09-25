@@ -19,10 +19,8 @@
     "client.GhostSlotsMixin",
     "client.MapDecorationRenderStateMixin",
     "client.AbstractRecipeBookScreenMixin",
-    //? if >=26.2 {
     "client.ActualGuiMixin",
     "client.GuiItemAtlasMixin",
-    //?}
     "client.crafter.CrafterScreenMixin",
     //? fabric || neoforge {
     "compat.sodium.BlendedColorProviderMixin",
@@ -63,9 +61,7 @@
     "client.beacon.BeamMixin",
     "client.BiomeAmbientSoundsHandlerMixin",
     "client.BitmapProviderMixin",
-    //? if >=26.2 {
     "client.BlockModelLighterMixin",
-    //?}
     "client.book.BookEditScreenMixin",
     "client.book.BookViewScreenMixin",
     "client.bosshealth.BossHealthOverlayMixin",
@@ -188,9 +184,6 @@
     "client.TutorialToastMixin",
     "client.witch.WitchModelMixin",
     "client.DisconnectedScreenMixin",
-    //? if <26.2 {
-    /*"client.BufferSourceAccessor",
-    *///?}
     "client.BackupConfirmScreenMixin",
     "client.PaintingRendererMixin",
     "client.PlayerRenderStateMixin",

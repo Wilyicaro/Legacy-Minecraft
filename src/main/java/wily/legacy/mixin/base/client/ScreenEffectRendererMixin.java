@@ -5,9 +5,6 @@ import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-//? if <26.2 {
-/*import net.minecraft.client.renderer.MultiBufferSource;
-*///?}
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.PlayerRenderState;
@@ -41,19 +38,9 @@ public abstract class ScreenEffectRendererMixin {
     @Unique
     private static int texRenderColor = 0xFFFFFFFF;
 
-    //? if <26.2 {
-    /*@Shadow
-    @Final
-    private MultiBufferSource bufferSource;
-    *///?}
-
-    //? if <26.2 {
-    /*@ModifyArg(method = "renderTex", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexConsumer;setColor(I)Lcom/mojang/blaze3d/vertex/VertexConsumer;"))
-    *///?} else {
     @Inject(method = "submitBlockSprite", at = @At("HEAD"))
-    //?}
-    private static /*? if <26.2 {*//*int*//*?} else {*/void/*?}*/ renderTex(/*? if <26.2 {*//*int*//*?} else {*/CallbackInfo ci, @Local(argsOnly = true, name = "color") LocalIntRef/*?}*/ i) {
-        /*? if <26.2 {*//*return*//*?} else {*/i.set/*?}*/(ColorUtil.mergeColors(texRenderColor, i/*? if >=26.2 {*/.get()/*?}*/));
+    private static void renderTex(CallbackInfo ci, @Local(argsOnly = true, name = "color") LocalIntRef i) {
+        i.set(ColorUtil.mergeColors(texRenderColor, i.get()));
     }
 
     // TODO 26.3 NEOFORGE it used a Pair<BlockState, BlockPos> before does it still do that now?

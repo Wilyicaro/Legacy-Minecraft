@@ -483,13 +483,7 @@ public class ControllerManager {
 
         ControllerBinding<?> binding = LegacyKeyMapping.of(minecraft.options.keyScreenshot).getBinding();
         if (binding != null && binding.state().justPressed) {
-            Screenshot.grab(this.minecraft.gameDirectory, this.minecraft
-                    //? if <26.2 {
-                    /*.getMainRenderTarget()
-                    *///?} else {
-                    .gameRenderer.mainRenderTarget()
-                    //?}
-                    , component -> this.minecraft.execute(() -> minecraft.gui.hud.getChat().addClientSystemMessage(component)));
+            Screenshot.grab(this.minecraft.gameDirectory, this.minecraft.gameRenderer.mainRenderTarget(), component -> this.minecraft.execute(() -> minecraft.gui.hud.getChat().addClientSystemMessage(component)));
         }
 
         if (minecraft.gui.screen() != null) ControllerListener.of(minecraft.gui.screen()).controllerTick(controller);

@@ -167,11 +167,7 @@ public abstract class PackSelectionScreenMixin extends Screen implements Control
                     FactoryScreenUtil.enableBlend();
                     FactoryGuiGraphics.of(GuiGraphicsExtractor).blit(e.getIconTexture(), getX() + 5, getY() + 5, 0.0f, 0.0f, 20, 20, 20, 20);
                     FactoryScreenUtil.disableBlend();
-                    if ((
-                            //? if <26.2 {
-                            /*minecraft.options.touchscreen().get().booleanValue() ||
-                            *///?}
-                         isHovered) && showHoverOverlay()) {
+                    if (isHovered && showHoverOverlay()) {
                         GuiGraphicsExtractor.fill(getX() + 5, getY() + 5, getX() + 25, getY() + 25, -1601138544);
                         int p = mouseX - getX();
                         int q = mouseY - getY();

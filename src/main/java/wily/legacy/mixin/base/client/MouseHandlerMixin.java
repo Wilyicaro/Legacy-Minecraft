@@ -24,7 +24,6 @@ public class MouseHandlerMixin {
         if (ControllerManager.getInstance().isCursorDisabled) cir.setReturnValue(-1d);
     }
 
-    //~ if >=26.2 'xpos' -> 'ypos'
     @Inject(method = "ypos", at = @At("HEAD"), cancellable = true)
     private void ypos(CallbackInfoReturnable<Double> cir) {
         if (ControllerManager.getInstance().isCursorDisabled) cir.setReturnValue(-1d);

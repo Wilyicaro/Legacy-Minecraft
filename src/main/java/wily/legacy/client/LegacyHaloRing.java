@@ -1,22 +1,14 @@
 package wily.legacy.client;
 
-//? if >=26.2 {
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-//?} else {
-/*import com.mojang.blaze3d.vertex.Tesselator;
-*///?}
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
-//? if >=26.1 {
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.CompareOp;
-//?} else {
-/*import com.mojang.blaze3d.platform.DepthTestFunction;
- *///?}
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.renderpearl.api.commands.RenderPass;
@@ -26,7 +18,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.pipeline.UniformType;
-import  com.mojang.renderpearl.api.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -64,30 +55,15 @@ public final class LegacyHaloRing {
                     .withLocation(Legacy4J.createModLocation("pipeline/halo_ring"))
                     .withVertexShader("core/position_tex_color")
                     .withFragmentShader("core/position_tex_color")
-                    //? if <26.2 {
-                    /*.withSampler("Sampler0")
-                    *///?} else {
                     .withBindGroupLayout(BindGroupLayout.builder().withUniform("Sampler0", UniformType.COMBINED_IMAGE_SAMPLER).build())
-                    //?}
                     //? if >=26.1 {
                     .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                     //?} else {
                     /*.withBlend(BlendFunction.TRANSLUCENT)
                      *///?}
-                    //? if >=26.2 {
                     .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
                     .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_STRIP)
-                    //?} else {
-                    /*.withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, VertexFormat.Mode.TRIANGLE_STRIP)
-                    *///?}
-                    //? if >=26.2 {
                     .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
-                    //?} else if >=26.1 {
-                    /*.withDepthStencilState(new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false))
-                    *///?} else {
-                    /*.withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
-                    .withDepthWrite(false)
-                     *///?}
                     .withCull(false)
                     .build()
     );
@@ -103,7 +79,6 @@ public final class LegacyHaloRing {
             return;
         }
 
-        //~ if >=26.2 'getMainCamera' -> 'mainCamera'
         Camera camera = minecraft.gameRenderer.mainCamera();
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         Vector3fc skyColor = camera.attributeProbe().getValue(EnvironmentAttributes.SKY_COLOR, partialTick);
@@ -118,21 +93,13 @@ public final class LegacyHaloRing {
     }
 
     private static void draw(Matrix4f pose, float brightness) {
-        //~ if >=26.2 'getModelViewMatrix' -> 'getModelViewStack'
         Matrix4f modelView = new Matrix4f(RenderSystem.getModelViewStack()).mul(pose);
         GpuBufferSlice transforms = RenderSystem.getDynamicUniforms().writeTransform(modelView, new Vector4f(brightness, brightness, brightness, 1.0f), new Vector3f(), new Matrix4f()/*? if <1.21.11 {*//*, 0.0f*//*?}*/);
-        //~ if >=26.2 'getMainRenderTarget' -> 'gameRenderer.mainRenderTarget'
         RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
         AbstractTexture haloTexture = Minecraft.getInstance().getTextureManager().getTexture(TEXTURE);
 
-        //~ if >=26.2 'OptionalInt.empty()' -> 'Optional.empty()'
         try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Legacy halo ring", target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
-            renderPass.setPipeline(
-                    //? if >=26.3 {
-                    RenderSystem.getCompiledPipeline
-                    //?}
-                    (PIPELINE)
-            );
+            renderPass.setPipeline(RenderSystem.getCompiledPipeline(PIPELINE));
             RenderSystem.bindDefaultUniforms(renderPass);
             renderPass.setUniform("DynamicTransforms", transforms);
             //? if >=1.21.11 {
@@ -140,8 +107,7 @@ public final class LegacyHaloRing {
             //?} else {
             /*renderPass.bindSampler("Sampler0", haloTexture.getTextureView());
              *///?}
-            renderPass.setVertexBuffer(0, getRingBuffer()/*? if >=26.2 {*/.slice()/*?}*/);
-            //~ if >=26.2 '0, VERTEX_COUNT' -> 'VERTEX_COUNT, 1, 0, 0'
+            renderPass.setVertexBuffer(0, getRingBuffer().slice());
             renderPass.draw(VERTEX_COUNT, 1, 0, 0);
         }
     }
@@ -154,14 +120,8 @@ public final class LegacyHaloRing {
     }
 
     private static GpuBuffer buildRingBuffer() {
-        //? if >=26.2 {
         try (ByteBufferBuilder byteBufferBuilder = ByteBufferBuilder.exactlySized(DefaultVertexFormat.POSITION_TEX_COLOR.getVertexSize() * (SEGMENTS + 1) * 2)) {
-        //?}
-        //? if <26.2 {
-        /*BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_TEX_COLOR);
-        *///?} else {
         BufferBuilder builder = new BufferBuilder(byteBufferBuilder, PrimitiveTopology.TRIANGLE_STRIP, DefaultVertexFormat.POSITION_TEX_COLOR);
-        //?}
         float u = 0.0f;
         float verticalOffset = RADIUS * 999.0f / 1000.0f;
         float arcRadians = Mth.TWO_PI / SEGMENTS;
@@ -185,9 +145,7 @@ public final class LegacyHaloRing {
         try (MeshData meshData = builder.buildOrThrow()) {
             return RenderSystem.getDevice().createBuffer(() -> "Legacy halo ring", GpuBuffer.USAGE_VERTEX, meshData.vertexBuffer());
         }
-        //? if >=26.2 {
         }
-        //?}
     }
 
     private static int getFogAlpha(int segment) {

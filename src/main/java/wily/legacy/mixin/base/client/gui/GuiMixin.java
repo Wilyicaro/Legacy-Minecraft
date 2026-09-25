@@ -13,11 +13,8 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-//? if >=26.2 {
 import net.minecraft.client.gui.Hud;
-//?}
 import net.minecraft.client.gui.components.DebugScreenOverlay;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -60,13 +57,7 @@ import wily.legacy.util.client.LegacyRenderUtil;
 import java.util.*;
 
 
-@Mixin(
-        //? if <26.2 {
-        /*Gui.class
-        *///?} else {
-        Hud.class
-        //?}
-)
+@Mixin(Hud.class)
 public abstract class GuiMixin implements ControlTooltip.Listener {
     @Final
     @Shadow
@@ -130,13 +121,6 @@ public abstract class GuiMixin implements ControlTooltip.Listener {
         return true;
     }
 
-
-    //? if <26.2 {
-    /*@WrapMethod(method = "extractSlot")
-    void renderSlotWithTransparency(GuiGraphicsExtractor graphics, int i, int j, DeltaTracker deltaTracker, Player player, ItemStack itemStack, int k, Operation<Void> original) {
-        LegacyGuiItemRenderer.secureTranslucentRender(true, LegacyRenderUtil.getHUDOpacity(), b -> original.call(graphics, i, j, deltaTracker, player, itemStack, k));
-    }
-    *///?} else {
     @Inject(method = "extractSlot", at = @At("HEAD"))
     private void pushHotbarSlotOpacity(GuiGraphicsExtractor graphics, int i, int j, DeltaTracker deltaTracker, Player player, ItemStack itemStack, int k, CallbackInfo ci) {
         LegacyGuiItemRenderer.pushOpacity(LegacyRenderUtil.getHUDOpacity());
@@ -146,7 +130,6 @@ public abstract class GuiMixin implements ControlTooltip.Listener {
     private void popHotbarSlotOpacity(GuiGraphicsExtractor graphics, int i, int j, DeltaTracker deltaTracker, Player player, ItemStack itemStack, int k, CallbackInfo ci) {
         LegacyGuiItemRenderer.popOpacity();
     }
-    //?}
 
     @WrapOperation(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;III)V"))
     private void renderHotbarItem(GuiGraphicsExtractor graphics, LivingEntity entity, ItemStack itemStack, int i, int j, int k, Operation<Void> original) {
@@ -224,17 +207,17 @@ public abstract class GuiMixin implements ControlTooltip.Listener {
         LegacyRenderUtil.renderHUDTooltip(GuiGraphicsExtractor, /*? if forge || neoforge {*/ /*shift *//*?} else {*/0/*?}*/);
     }
 
-    @Redirect(method = /*? if neoforge {*//*"extractHealthLevel"*//*?} else {*/"extractPlayerHealth"/*?}*/, at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/" + /*? if <26.2 {*//*"Gui"*//*?} else {*/"Hud"/*?}*/ + ";healthBlinkTime:J", opcode = Opcodes.PUTFIELD))
-    private void renderPlayerHealth(/*? if <26.2 {*//*Gui*//*?} else {*/Hud/*?}*/ instance, long value) {
+    @Redirect(method = /*? if neoforge {*//*"extractHealthLevel"*//*?} else {*/"extractPlayerHealth"/*?}*/, at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/Hud;healthBlinkTime:J", opcode = Opcodes.PUTFIELD))
+    private void renderPlayerHealth(Hud instance, long value) {
         healthBlinkTime = value - (LegacyOptions.legacyHearts.get() ? 6 : 0);
     }
 
-    @WrapWithCondition(method = "extractHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/" + /*? if <26.2 {*//*"Gui"*//*?} else {*/"Hud"/*?}*/ + ";extractHeart(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/" + /*? if <26.2 {*//*"Gui"*//*?} else {*/"Hud"/*?}*/ + "$HeartType;IIZZZ)V", ordinal = 2))
-    private boolean noFlashingHeart(/*? if <26.2 {*//*Gui*//*?} else {*/Hud/*?}*/ instance, GuiGraphicsExtractor arg, /*? if <26.2 {*//*Gui*//*?} else {*/Hud/*?}*/.HeartType arg2, int i, int j, boolean bl, boolean bl2, boolean bl3) {
+    @WrapWithCondition(method = "extractHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractHeart(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Hud$HeartType;IIZZZ)V", ordinal = 2))
+    private boolean noFlashingHeart(Hud instance, GuiGraphicsExtractor arg, Hud.HeartType arg2, int i, int j, boolean bl, boolean bl2, boolean bl3) {
         return !LegacyOptions.legacyHearts.get();
     }
 
-    @ModifyArg(method = "extractHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/" + /*? if <26.2 {*//*"Gui"*//*?} else {*/"Hud"/*?}*/ + ";extractHeart(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/" + /*? if <26.2 {*//*"Gui"*//*?} else {*/"Hud"/*?}*/ + "$HeartType;IIZZZ)V", ordinal = 3), index = 5)
+    @ModifyArg(method = "extractHearts", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractHeart(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Hud$HeartType;IIZZZ)V", ordinal = 3), index = 5)
     private boolean renderRemainingAsFlashing(boolean original, @Local(ordinal = 0, argsOnly = true) boolean flash) {
         return LegacyOptions.legacyHearts.get() ? flash : original;
     }

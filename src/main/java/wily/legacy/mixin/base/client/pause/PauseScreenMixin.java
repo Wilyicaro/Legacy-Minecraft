@@ -7,10 +7,8 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
-//? if >=26.2 {
 import net.minecraft.client.gui.screens.friends.FriendsOverlayScreen;
 import net.minecraft.client.gui.screens.options.OnlineOptionsScreen;
-//?}
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
@@ -46,22 +44,18 @@ public class PauseScreenMixin extends Screen implements ControlTooltip.Listener,
     @Override
     public boolean keyPressed(KeyEvent keyEvent) {
         if (renderableVList.keyPressed(keyEvent.key())) return true;
-        //? if >=26.2 {
         if (keyEvent.key() == InputConstants.KEY_O) {
             OnlineOptionsScreen.confirmFriendsListEnabled(minecraft, () -> minecraft.gui.setScreen(new FriendsOverlayScreen(this)), this);
             return true;
         }
-        //?}
         return super.keyPressed(keyEvent);
     }
 
-    //? if >=26.2 {
     @Override
     public void addControlTooltips(ControlTooltipList list) {
         ControlTooltip.setupDefaultScreen(list, this);
         list.add(CommonIcon.OPTION::get, () -> Component.translatable("gui.friends.open"));
     }
-    //?}
 
     @Unique
     private void setAutoSave(int autoSave, Button button) {
