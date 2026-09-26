@@ -3,16 +3,11 @@ plugins {
 	id("net.fabricmc.fabric-loom")
 }
 
-val projectVersion = stonecutter.current.version
-val semver = if (stonecutter.current.version == "26.3") "26.3" else stonecutter.current.version
-val realver = if (stonecutter.current.version == "26.3") "26.3" else stonecutter.current.version
-val jeiMcVersion = "26.3"
-
 platform {
 	loader = "fabric"
 	dependencies {
 		required("minecraft") {
-			versionRange = semver
+			versionRange = stonecutter.current.version
 		}
 		required("fabric-api") {
 			slug("fabric-api")
@@ -36,9 +31,7 @@ configurations.configureEach {
 }
 
 loom {
-	// Input in the shared `src/` directory; output in `versions/.../build/`
-	val awFile = rootProject.file(platform.awFile)
-	accessWidenerPath = sc.process(awFile, "build/processed.aw")
+	accessWidenerPath = rootProject.file(platform.awFile)
 	runs.named("client") {
 		client()
 		ideConfigGenerated(true)
@@ -58,7 +51,7 @@ loom {
 
 fabricApi {
 	configureDataGeneration {
-		outputDirectory = file("${rootDir}/versions/datagen/${projectVersion.split("-")[0]}/src/main/generated")
+		outputDirectory = file("${rootDir}/versions/datagen/${stonecutter.current.version.split("-")[0]}/src/main/generated")
 		client = true
 	}
 }
@@ -67,7 +60,6 @@ repositories {
 	mavenCentral()
 	strictMaven("https://maven.terraformersmc.com/", "com.terraformersmc") { name = "TerraformersMC" }
 	strictMaven("https://api.modrinth.com/maven", "maven.modrinth") { name = "Modrinth" }
-	mavenLocal()
 	maven("https://raw.githubusercontent.com/Kyubion-Studios/Mod-Resources/main/maven/") { name = "Kyubion Mod Resources" }
 	maven("https://maven.isxander.dev/releases")
 	maven("https://maven.caffeinemc.net/releases") { name = "CaffeineMC" }
@@ -76,14 +68,12 @@ repositories {
 }
 
 dependencies {
-	minecraft("com.mojang:minecraft:${realver}")
+	minecraft("com.mojang:minecraft:${stonecutter.current.version}")
 	implementation(libs.fabric.loader)
 	implementation("net.fabricmc.fabric-api:fabric-api:${prop("fabric_api_version")}")
-	compileOnly("com.terraformersmc:modmenu:${prop("modmenu_version")}")
-	if (projectVersion != "26.3") api(include(prop("sdl_dependency")) as Any)
-	api("wily.factory_api:factory_api-fabric:${projectVersion}-${if (projectVersion != "26.3") "2.2.9" else prop("factory_api_version")}") {
-		exclude("com.terraformersmc")
-	}
+	implementation("com.terraformersmc:modmenu:${prop("modmenu_version")}")
+	api(include(prop("sdl_dependency")) as Any)
+	api("wily.factory_api:factory_api-fabric:${stonecutter.current.version}-${prop("factory_api_version")}")
 
 //	compileOnly("maven.modrinth:world-host:${prop("world_host_version")}")
 	compileOnly("maven.modrinth:vivecraft:${prop("vivecraft_version")}")
@@ -92,14 +82,8 @@ dependencies {
 	compileOnly("maven.modrinth:nostalgic-tweaks:${prop("nt_version")}")
 	compileOnly("maven.modrinth:flashback:${prop("flashback_version")}")
 	compileOnly("maven.modrinth:bisect-mod:z62iwoR1")
-	compileOnly("mezz.jei:jei-${jeiMcVersion}-fabric-api:${prop("jei_version")}") {
-		exclude("net.fabricmc")
-		exclude("net.fabricmc.fabric-api")
-	}
-	compileOnly("mezz.jei:jei-${jeiMcVersion}-fabric:${prop("jei_version")}") {
-		exclude("net.fabricmc")
-		exclude("net.fabricmc.fabric-api")
-	}
+	compileOnly("mezz.jei:jei-${stonecutter.current.version}-fabric-api:${prop("jei_version")}")
+	compileOnly("mezz.jei:jei-${stonecutter.current.version}-fabric:${prop("jei_version")}")
 
 	implementation(libs.moulberry.mixinconstraints)
 	include(libs.moulberry.mixinconstraints)
