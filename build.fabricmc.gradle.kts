@@ -6,7 +6,7 @@ plugins {
 val projectVersion = stonecutter.current.version
 val semver = if (stonecutter.current.version == "26.3") "26.3" else stonecutter.current.version
 val realver = if (stonecutter.current.version == "26.3") "26.3" else stonecutter.current.version
-val jeiMcVersion = "26.2"
+val jeiMcVersion = "26.3"
 
 platform {
 	loader = "fabric"
