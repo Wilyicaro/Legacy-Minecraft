@@ -16,8 +16,10 @@ import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.core.Direction;
 import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.HitResult;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,6 +31,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 import wily.factoryapi.base.client.FactoryOptions;
 import wily.factoryapi.util.ColorUtil;
+import wily.legacy.client.BedrockBridging;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyPlayerRenderState;
 
@@ -71,5 +74,10 @@ public abstract class LevelExtractorMixin {
         } else texRenderColor = 0xFFFFFFFF;
         playerRenderState.legacy$legacyBlockOverlay(new LegacyPlayerRenderState.LegacyBlockOverlay(texRenderColor));
         return f;
+    }
+
+    @WrapOperation(method = "extractBlockOutline", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;hitResult:Lnet/minecraft/world/phys/HitResult;", opcode = Opcodes.GETFIELD))
+    private HitResult extractBlockOutline(Minecraft instance, Operation<HitResult> original) {
+        return BedrockBridging.findHit(instance, InteractionHand.MAIN_HAND) instanceof HitResult r ? r : original.call(instance);
     }
 }
