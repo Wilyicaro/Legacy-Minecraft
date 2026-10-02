@@ -2115,6 +2115,7 @@
   "legacy.options.autoSaveWhenPaused": "Autosave When Paused",
   "legacy.options.auto_value": "Auto (%s)",
   "legacy.options.backSound": "Back Sound",
+  "legacy.options.bedrockBedModels": "Bedrock Bed Models",
   "legacy.options.bedrockBridging": "Bedrock Bridging",
   "legacy.options.bubblesOutsideWater": "Bubbles Outside Water",
   "legacy.options.caveSounds": "Cave Sounds",

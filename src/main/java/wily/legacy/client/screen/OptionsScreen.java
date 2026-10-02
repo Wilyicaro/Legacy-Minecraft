@@ -628,6 +628,7 @@ public class OptionsScreen extends PanelVListScreen {
                                 LegacyOptions.itemLightingInHand,
                                 LegacyOptions.enhancedItemTranslucency,
                                 LegacyOptions.loyaltyLines,
+                                LegacyOptions.bedrockBedModels,
                                 LegacyOptions.merchantTradingIndicator,
                                 LegacyOptions.legacyFireworks,
                                 LegacyOptions.legacyEvokerFangs,
