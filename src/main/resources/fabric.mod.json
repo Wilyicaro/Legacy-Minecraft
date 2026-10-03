@@ -1,0 +1,26 @@
+{
+    "schemaVersion": 1,
+    "id": "legacy",
+    "version": "${version}",
+    "name": "Legacy4J",
+    "description": "This is an example description! Tell everyone what your mod is about!",
+    "authors": [
+        "creepereater201"
+    ],
+    "license": "MIT",
+    "environment": "*",
+    "entrypoints": {
+        "init": [
+            "creepereater.legacy.Legacy4J"
+        ]
+    },
+    "mixins": [
+        "legacy.mixins.json"
+    ],
+    "depends": {
+        "fabricloader": ">=0.19.5",
+        "minecraft": "1.12.2",
+        "java": ">=8",
+        "osl-entrypoints": ">=0.4.0"
+    }
+}
