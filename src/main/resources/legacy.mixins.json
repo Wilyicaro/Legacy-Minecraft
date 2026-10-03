@@ -4,7 +4,11 @@
     "package": "creepereater.legacy.mixin",
     "compatibilityLevel": "JAVA_8",
     "mixins": [],
-    "client": [],
+    "client": [
+        "client.ButtonWidgetMixin",
+        "client.TitleScreenMixin",
+        "client.WindowMixin"
+    ],
     "server": [],
     "injectors": {
         "defaultRequire": 1
