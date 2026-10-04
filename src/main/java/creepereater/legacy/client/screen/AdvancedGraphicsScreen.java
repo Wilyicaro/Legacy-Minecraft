@@ -1,10 +1,12 @@
 package creepereater.legacy.client.screen;
 
+import creepereater.legacy.client.LegacyOptions;
 import creepereater.legacy.client.gui.LegacySlider;
 import creepereater.legacy.client.gui.TickBox;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.options.GameOptions.Option;
+import net.minecraft.client.resource.language.I18n;
 
 public class AdvancedGraphicsScreen extends LegacyOptionsScreen {
     public AdvancedGraphicsScreen(Screen parent) {
@@ -31,5 +33,9 @@ public class AdvancedGraphicsScreen extends LegacyOptionsScreen {
         options.add(TickBox.of(settings, Option.ENTITY_SHADOWS));
         options.add(TickBox.of(settings, Option.USE_VBO));
         options.add(TickBox.of(settings, Option.ANAGLYPH));
+        options.add(new TickBox(I18n.translate("legacy.options.overrideTerrainFogStart"), () -> LegacyOptions.overrideTerrainFogStart, () -> LegacyOptions.overrideTerrainFogStart = !LegacyOptions.overrideTerrainFogStart));
+        options.add(LegacySlider.ofInt(2, () -> settings.viewDistance, LegacyOptions::getTerrainFogStart, value -> LegacyOptions.terrainFogStart = value, () -> I18n.translate("legacy.options.terrainFogStart") + ": " + I18n.translate("options.chunks", LegacyOptions.getTerrainFogStart())).enabledWhen(() -> LegacyOptions.overrideTerrainFogStart));
+        options.add(new TickBox(I18n.translate("legacy.options.overrideTerrainFogEnd"), () -> LegacyOptions.overrideTerrainFogEnd, () -> LegacyOptions.overrideTerrainFogEnd = !LegacyOptions.overrideTerrainFogEnd));
+        options.add(LegacySlider.ofInt(2, () -> 32, () -> LegacyOptions.terrainFogEnd, value -> LegacyOptions.terrainFogEnd = value, () -> I18n.translate("legacy.options.terrainFogEnd") + ": " + I18n.translate("options.chunks", LegacyOptions.terrainFogEnd)).enabledWhen(() -> LegacyOptions.overrideTerrainFogEnd));
     }
 }

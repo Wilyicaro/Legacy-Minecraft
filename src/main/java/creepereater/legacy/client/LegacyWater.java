@@ -1,6 +1,5 @@
 package creepereater.legacy.client;
 
-import net.minecraft.client.Minecraft;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
 
@@ -34,7 +33,7 @@ public final class LegacyWater {
     public static void begin() {
         if (!isAvailable()) return;
         GL20.glUseProgram(program);
-        GL20.glUniform1f(fadeDistanceUniform, Minecraft.getInstance().options.viewDistance * 16 * 0.75f);
+        GL20.glUniform1f(fadeDistanceUniform, LegacyOptions.getTerrainFogStartDistance());
         GL20.glUniform1i(fogModeUniform, GL11.glGetInteger(GL11.GL_FOG_MODE));
     }
 

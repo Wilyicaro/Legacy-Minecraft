@@ -11,3 +11,7 @@ legacy.menu.reset_defaults=Reset to Defaults
 legacy.options.renderClouds=Render Clouds
 legacy.options.gamma=Gamma
 legacy.action.show_advanced_options=Show Advanced Options
+legacy.options.overrideTerrainFogStart=Override Terrain Fog Start
+legacy.options.terrainFogStart=Terrain Fog Start
+legacy.options.overrideTerrainFogEnd=Override Terrain Fog End
+legacy.options.terrainFogEnd=Terrain Fog End

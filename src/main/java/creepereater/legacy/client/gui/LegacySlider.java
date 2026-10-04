@@ -2,6 +2,7 @@ package creepereater.legacy.client.gui;
 
 import creepereater.legacy.client.LegacyRenderUtil;
 import java.util.function.DoubleUnaryOperator;
+import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
@@ -41,6 +42,13 @@ public class LegacySlider extends LegacyWidget {
         }, () -> options.getAsString(option));
     }
 
+    public static LegacySlider ofInt(int min, IntSupplier max, IntSupplier getter, IntConsumer setter, Supplier<String> label) {
+        return new LegacySlider((getter.getAsInt() - min) / (double) Math.max(1, max.getAsInt() - min), value -> {
+            setter.accept(min + (int) Math.round(value * (max.getAsInt() - min)));
+            return (getter.getAsInt() - min) / (double) Math.max(1, max.getAsInt() - min);
+        }, label);
+    }
+
     private void setFromMouse(int mouseX) {
         double position = MathHelper.clamp((mouseX - (x + 4)) / (double) (width - 8), 0.0, 1.0);
         if (position == value) return;
@@ -56,7 +64,7 @@ public class LegacySlider extends LegacyWidget {
         LegacyRenderUtil.blitNineSlice(SLIDER, x, y, width, height, 200, 20, 1, 1, 1, 1, 1);
         if (hovered) LegacyRenderUtil.blitNineSlice(SLIDER_HIGHLIGHTED, x - 1, y - 1, width + 2, height + 2, 202, 22, 2, 2, 2, 2, 1);
         LegacyRenderUtil.blitNineSlice(hovered ? HANDLE_HIGHLIGHTED : HANDLE, x + (int) (value * (width - 8)), y, 8, height, 8, 20, 2, 2, 2, 3, 1);
-        drawCenteredString(minecraft.textRenderer, message, x + width / 2, y + (height - 8) / 2, hovered ? 0xFFFF00 : 0xFFFFFF);
+        drawCenteredString(minecraft.textRenderer, message, x + width / 2, y + (height - 8) / 2, hovered ? 0xFFFF00 : active ? 0xFFFFFF : 0xA0A0A0);
     }
 
     @Override
