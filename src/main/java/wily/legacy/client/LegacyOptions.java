@@ -18,6 +18,10 @@ public final class LegacyOptions {
     public static boolean overrideTerrainFogEnd = true;
     public static int terrainFogEnd = 16;
     public static boolean unlinkMusicFromMasterVolume = true;
+    public static boolean displayHUD = true;
+    public static boolean displayHand = true;
+    public static boolean displayGameMessages = true;
+    public static boolean titleScreenVersionText = false;
 
     static {
         load();
@@ -45,6 +49,10 @@ public final class LegacyOptions {
             overrideTerrainFogEnd = Boolean.parseBoolean(properties.getProperty("overrideTerrainFogEnd", "true"));
             terrainFogEnd = Math.max(2, Math.min(32, Integer.parseInt(properties.getProperty("terrainFogEnd", "16"))));
             unlinkMusicFromMasterVolume = Boolean.parseBoolean(properties.getProperty("unlinkMusicFromMasterVolume", "true"));
+            displayHUD = Boolean.parseBoolean(properties.getProperty("displayHUD", "true"));
+            displayHand = Boolean.parseBoolean(properties.getProperty("displayHand", "true"));
+            displayGameMessages = Boolean.parseBoolean(properties.getProperty("displayGameMessages", "true"));
+            titleScreenVersionText = Boolean.parseBoolean(properties.getProperty("titleScreenVersionText", "false"));
         } catch (IOException | NumberFormatException exception) {
             Legacy4J.LOGGER.warn("Failed to load {}", FILE, exception);
         }
@@ -58,6 +66,10 @@ public final class LegacyOptions {
         properties.setProperty("overrideTerrainFogEnd", Boolean.toString(overrideTerrainFogEnd));
         properties.setProperty("terrainFogEnd", Integer.toString(terrainFogEnd));
         properties.setProperty("unlinkMusicFromMasterVolume", Boolean.toString(unlinkMusicFromMasterVolume));
+        properties.setProperty("displayHUD", Boolean.toString(displayHUD));
+        properties.setProperty("displayHand", Boolean.toString(displayHand));
+        properties.setProperty("displayGameMessages", Boolean.toString(displayGameMessages));
+        properties.setProperty("titleScreenVersionText", Boolean.toString(titleScreenVersionText));
         try {
             Files.createDirectories(FILE.getParent());
             try (Writer writer = Files.newBufferedWriter(FILE)) {

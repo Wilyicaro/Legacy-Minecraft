@@ -1,5 +1,6 @@
 package wily.legacy.mixin.client;
 
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.screen.HelpAndOptionsScreen;
 import java.util.Collections;
@@ -99,7 +100,7 @@ public abstract class GuiMainMenuMixin extends GuiScreen {
 
     @Redirect(method = "drawScreen", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fml/common/FMLCommonHandler;getBrandings(Z)Ljava/util/List;", remap = false))
     private List<String> legacy$skipVersionText(FMLCommonHandler handler, boolean includeMinecraft) {
-        return Collections.emptyList();
+        return LegacyOptions.titleScreenVersionText ? handler.getBrandings(includeMinecraft) : Collections.emptyList();
     }
 
     @Inject(method = "areRealmsNotificationsEnabled", at = @At("HEAD"), cancellable = true)

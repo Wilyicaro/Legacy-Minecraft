@@ -1,0 +1,29 @@
+package wily.legacy.client.screen;
+
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.resources.I18n;
+import wily.legacy.client.LegacyOptions;
+import wily.legacy.client.gui.TickBox;
+
+public class UserInterfaceScreen extends LegacyOptionsScreen {
+    public UserInterfaceScreen(GuiScreen parent) {
+        super(parent);
+    }
+
+    @Override
+    protected void addOptions() {
+        options.add(new TickBox(I18n.format("legacy.options.displayHUD"), () -> LegacyOptions.displayHUD, () -> LegacyOptions.displayHUD = !LegacyOptions.displayHUD));
+        options.add(new TickBox(I18n.format("legacy.options.displayHand"), () -> LegacyOptions.displayHand, () -> LegacyOptions.displayHand = !LegacyOptions.displayHand));
+        options.add(new TickBox(I18n.format("legacy.options.displayGameMessages"), () -> LegacyOptions.displayGameMessages, () -> LegacyOptions.displayGameMessages = !LegacyOptions.displayGameMessages));
+    }
+
+    @Override
+    protected boolean fitsContent() {
+        return true;
+    }
+
+    @Override
+    protected GuiScreen createAdvancedOptions() {
+        return new AdvancedUserInterfaceScreen(this);
+    }
+}

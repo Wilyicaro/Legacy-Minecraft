@@ -1,0 +1,22 @@
+package wily.legacy.client.screen;
+
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.ScreenChatOptions;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.client.settings.GameSettings.Options;
+import wily.legacy.client.LegacyOptions;
+import wily.legacy.client.gui.LegacyPanelButton;
+import wily.legacy.client.gui.TickBox;
+
+public class AdvancedUserInterfaceScreen extends LegacyOptionsScreen {
+    public AdvancedUserInterfaceScreen(GuiScreen parent) {
+        super(parent);
+    }
+
+    @Override
+    protected void addOptions() {
+        options.add(new TickBox(I18n.format("legacy.options.titleScreenVersionText"), () -> LegacyOptions.titleScreenVersionText, () -> LegacyOptions.titleScreenVersionText = !LegacyOptions.titleScreenVersionText));
+        options.add(TickBox.of(mc.gameSettings, Options.FORCE_UNICODE_FONT));
+        options.add(new LegacyPanelButton(I18n.format("options.chat.title"), () -> mc.displayGuiScreen(new ScreenChatOptions(this, mc.gameSettings))));
+    }
+}
