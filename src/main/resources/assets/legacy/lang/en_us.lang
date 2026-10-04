@@ -21,3 +21,4 @@ legacy.options.displayHUD=Display HUD
 legacy.options.displayHand=Display Hand
 legacy.options.displayGameMessages=Display Game Messages
 legacy.options.titleScreenVersionText=Title Screen Version Text
+legacy.options.hudScale=HUD Size

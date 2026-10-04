@@ -3,6 +3,7 @@ package wily.legacy.client.screen;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import wily.legacy.client.LegacyOptions;
+import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.TickBox;
 
 public class UserInterfaceScreen extends LegacyOptionsScreen {
@@ -14,6 +15,7 @@ public class UserInterfaceScreen extends LegacyOptionsScreen {
     protected void addOptions() {
         options.add(new TickBox(I18n.format("legacy.options.displayHUD"), () -> LegacyOptions.displayHUD, () -> LegacyOptions.displayHUD = !LegacyOptions.displayHUD));
         options.add(new TickBox(I18n.format("legacy.options.displayHand"), () -> LegacyOptions.displayHand, () -> LegacyOptions.displayHand = !LegacyOptions.displayHand));
+        options.add(LegacySlider.ofInt(1, () -> 3, () -> LegacyOptions.hudScale, value -> LegacyOptions.hudScale = value, () -> I18n.format("legacy.options.hudScale") + ": " + LegacyOptions.hudScale));
         options.add(new TickBox(I18n.format("legacy.options.displayGameMessages"), () -> LegacyOptions.displayGameMessages, () -> LegacyOptions.displayGameMessages = !LegacyOptions.displayGameMessages));
     }
 

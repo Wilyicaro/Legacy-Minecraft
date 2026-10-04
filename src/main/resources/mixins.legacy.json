@@ -6,8 +6,10 @@
     "mixins": [],
     "client": [
         "client.BlockFluidRendererMixin",
+        "client.ChatGuiMixin",
         "client.EntityRendererMixin",
         "client.GuiButtonMixin",
+        "client.GuiIngameForgeMixin",
         "client.GuiMainMenuMixin",
         "client.RenderGlobalMixin",
         "client.ScaledResolutionMixin",

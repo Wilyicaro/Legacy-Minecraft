@@ -22,12 +22,36 @@ public final class LegacyOptions {
     public static boolean displayHand = true;
     public static boolean displayGameMessages = true;
     public static boolean titleScreenVersionText = false;
+    public static float hudDistance = 1.0f;
+    public static int hudScale = 2;
 
     static {
         load();
     }
 
     private LegacyOptions() {
+    }
+
+    public static float getHUDDistance() {
+        return -hudDistance * 40.0f;
+    }
+
+    public static float getHUDScale() {
+        boolean sd = LegacyRenderUtil.isSD();
+        switch (hudScale) {
+            case 2:
+                return sd ? 1.0f : 1.5f;
+            case 3:
+                return sd ? 1.324f : 2.0f;
+            default:
+                return sd ? 0.8f : 1.0f;
+        }
+    }
+
+    public static float getHUDOffset() {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        int contentHeight = minecraft.playerController != null && minecraft.playerController.shouldDrawHUD() ? 49 : 22;
+        return getHUDDistance() - contentHeight * (getHUDScale() - 1.0f);
     }
 
     public static int getTerrainFogStart() {
@@ -53,6 +77,8 @@ public final class LegacyOptions {
             displayHand = Boolean.parseBoolean(properties.getProperty("displayHand", "true"));
             displayGameMessages = Boolean.parseBoolean(properties.getProperty("displayGameMessages", "true"));
             titleScreenVersionText = Boolean.parseBoolean(properties.getProperty("titleScreenVersionText", "false"));
+            hudScale = Math.max(1, Math.min(3, Integer.parseInt(properties.getProperty("hudScale", "2"))));
+            hudDistance = Math.max(0.0f, Math.min(1.0f, Float.parseFloat(properties.getProperty("hudDistance", "1.0"))));
         } catch (IOException | NumberFormatException exception) {
             Legacy4J.LOGGER.warn("Failed to load {}", FILE, exception);
         }
@@ -70,6 +96,8 @@ public final class LegacyOptions {
         properties.setProperty("displayHand", Boolean.toString(displayHand));
         properties.setProperty("displayGameMessages", Boolean.toString(displayGameMessages));
         properties.setProperty("titleScreenVersionText", Boolean.toString(titleScreenVersionText));
+        properties.setProperty("hudScale", Integer.toString(hudScale));
+        properties.setProperty("hudDistance", Float.toString(hudDistance));
         try {
             Files.createDirectories(FILE.getParent());
             try (Writer writer = Files.newBufferedWriter(FILE)) {
