@@ -17,6 +17,7 @@ public final class LegacyOptions {
     public static int terrainFogStart = 4;
     public static boolean overrideTerrainFogEnd = true;
     public static int terrainFogEnd = 16;
+    public static boolean unlinkMusicFromMasterVolume = true;
 
     static {
         load();
@@ -43,6 +44,7 @@ public final class LegacyOptions {
             terrainFogStart = Math.max(2, Math.min(32, Integer.parseInt(properties.getProperty("terrainFogStart", "4"))));
             overrideTerrainFogEnd = Boolean.parseBoolean(properties.getProperty("overrideTerrainFogEnd", "true"));
             terrainFogEnd = Math.max(2, Math.min(32, Integer.parseInt(properties.getProperty("terrainFogEnd", "16"))));
+            unlinkMusicFromMasterVolume = Boolean.parseBoolean(properties.getProperty("unlinkMusicFromMasterVolume", "true"));
         } catch (IOException | NumberFormatException exception) {
             Legacy4J.LOGGER.warn("Failed to load {}", FILE, exception);
         }
@@ -55,6 +57,7 @@ public final class LegacyOptions {
         properties.setProperty("terrainFogStart", Integer.toString(terrainFogStart));
         properties.setProperty("overrideTerrainFogEnd", Boolean.toString(overrideTerrainFogEnd));
         properties.setProperty("terrainFogEnd", Integer.toString(terrainFogEnd));
+        properties.setProperty("unlinkMusicFromMasterVolume", Boolean.toString(unlinkMusicFromMasterVolume));
         try {
             Files.createDirectories(FILE.getParent());
             try (Writer writer = Files.newBufferedWriter(FILE)) {

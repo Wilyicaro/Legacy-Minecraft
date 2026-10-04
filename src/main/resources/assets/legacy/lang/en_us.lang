@@ -16,3 +16,4 @@ legacy.options.terrainFogStart=Terrain Fog Start
 legacy.options.overrideTerrainFogEnd=Override Terrain Fog End
 legacy.options.terrainFogEnd=Terrain Fog End
 legacy.menu.sound=Sound
+legacy.options.unlinkMusicFromMasterVolume=Unlink Music From Master Volume

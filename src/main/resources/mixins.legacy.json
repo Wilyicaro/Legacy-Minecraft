@@ -10,7 +10,9 @@
         "client.GuiButtonMixin",
         "client.GuiMainMenuMixin",
         "client.RenderGlobalMixin",
-        "client.ScaledResolutionMixin"
+        "client.ScaledResolutionMixin",
+        "client.SoundHandlerMixin",
+        "client.SoundManagerMixin"
     ],
     "server": [],
     "injectors": {
