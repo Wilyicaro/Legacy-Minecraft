@@ -1,0 +1,45 @@
+package wily.legacy.client.screen;
+
+import net.minecraft.client.gui.GuiLanguage;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.client.settings.GameSettings;
+import net.minecraft.client.settings.GameSettings.Options;
+import net.minecraft.world.EnumDifficulty;
+import wily.legacy.client.gui.LegacyPanelButton;
+import wily.legacy.client.gui.LegacySlider;
+import wily.legacy.client.gui.TickBox;
+
+public class GameOptionsScreen extends LegacyOptionsScreen {
+    public GameOptionsScreen(GuiScreen parent) {
+        super(parent);
+    }
+
+    @Override
+    protected void addOptions() {
+        GameSettings settings = mc.gameSettings;
+        options.add(TickBox.of(settings, Options.AUTO_JUMP));
+        options.add(TickBox.of(settings, Options.VIEW_BOBBING));
+        options.add(new LegacyPanelButton(I18n.format("options.language"), () -> mc.displayGuiScreen(new GuiLanguage(this, settings, mc.getLanguageManager()))));
+        options.add(LegacySlider.of(settings, Options.SENSITIVITY));
+        options.add(LegacySlider.ofInt(0, () -> 3, () -> getDifficulty().getId(), value -> {
+            settings.difficulty = EnumDifficulty.byId(value);
+            if (mc.world != null) mc.world.getWorldInfo().setDifficulty(settings.difficulty);
+        }, () -> I18n.format("options.difficulty") + ": " + I18n.format(getDifficulty().getTranslationKey()))
+            .enabledWhen(() -> mc.world == null || mc.isSingleplayer() && !mc.world.getWorldInfo().isHardcoreModeEnabled() && !mc.world.getWorldInfo().isDifficultyLocked()));
+    }
+
+    private EnumDifficulty getDifficulty() {
+        return mc.world != null ? mc.world.getDifficulty() : mc.gameSettings.difficulty;
+    }
+
+    @Override
+    protected boolean fitsContent() {
+        return true;
+    }
+
+    @Override
+    protected GuiScreen createAdvancedOptions() {
+        return new AdvancedGameOptionsScreen(this);
+    }
+}

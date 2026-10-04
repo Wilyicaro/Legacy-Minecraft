@@ -1,0 +1,25 @@
+package wily.legacy.client.screen;
+
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.settings.GameSettings;
+import net.minecraft.client.settings.GameSettings.Options;
+import net.minecraft.util.EnumHandSide;
+import wily.legacy.client.gui.LegacySlider;
+import wily.legacy.client.gui.TickBox;
+
+public class AdvancedGameOptionsScreen extends LegacyOptionsScreen {
+    public AdvancedGameOptionsScreen(GuiScreen parent) {
+        super(parent);
+    }
+
+    @Override
+    protected void addOptions() {
+        GameSettings settings = mc.gameSettings;
+        options.add(TickBox.of(settings, Options.INVERT_MOUSE));
+        options.add(TickBox.of(settings, Options.TOUCHSCREEN));
+        options.add(LegacySlider.ofCycle(settings, Options.MAIN_HAND, 2, () -> settings.mainHand == EnumHandSide.RIGHT ? 1 : 0));
+        options.add(LegacySlider.ofCycle(settings, Options.NARRATOR, 4, () -> settings.narrator));
+        options.add(TickBox.of(settings, Options.REALMS_NOTIFICATIONS));
+        options.add(TickBox.of(settings, Options.SNOOPER_ENABLED));
+    }
+}
