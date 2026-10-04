@@ -8,3 +8,6 @@ legacy.menu.audio=Audio
 legacy.menu.graphics=Graphics
 legacy.menu.user_interface=User Interface
 legacy.menu.reset_defaults=Reset to Defaults
+legacy.options.renderClouds=Render Clouds
+legacy.options.gamma=Gamma
+legacy.action.show_advanced_options=Show Advanced Options

@@ -2,6 +2,7 @@ package creepereater.legacy.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.resource.Identifier;
@@ -10,7 +11,8 @@ public final class LegacyRenderUtil {
     public static final Identifier PANORAMA_DAY = new Identifier("legacy", "textures/gui/title/panorama_day.png");
     public static final Identifier LOGO = new Identifier("textures/gui/title/minecraft.png");
     public static final Identifier EDITION = new Identifier("textures/gui/title/edition.png");
-    public static final Identifier BUTTON =new Identifier("legacy", "textures/gui/widget/button.png");
+    public static final Identifier PANEL = new Identifier("legacy", "textures/gui/tiles/panel.png");
+    public static final Identifier BUTTON = new Identifier("legacy", "textures/gui/widget/button.png");
     public static final Identifier BUTTON_HIGHLIGHTED = new Identifier("legacy", "textures/gui/widget/button_highlighted.png");
 
     private LegacyRenderUtil() {
@@ -75,18 +77,29 @@ public final class LegacyRenderUtil {
         GuiElement.drawTexture(0, 0, offset, 1.0f, width, height + 2, textureWidth, height + 2);
     }
 
+    public static void renderDefaultBackground(Screen screen) {
+        if (Minecraft.getInstance().world == null) renderLegacyPanorama(screen.width, screen.height);
+        else screen.renderBackground();
+        renderLogo(screen.width);
+    }
+
     public static void renderButton(int x, int y, int width, int height, boolean highlighted, float alpha) {
-        Minecraft.getInstance().getTextureManager().bind(highlighted ? BUTTON_HIGHLIGHTED : BUTTON);
         GlStateManager.color4f(1.0f, 1.0f, 1.0f, alpha);
-        blitNineSlice(x, y, width, height, 200, 20, 3);
+        blitNineSlice(highlighted ? BUTTON_HIGHLIGHTED : BUTTON, x, y, width, height, 200, 20, 3, 3, 3, 3, 1);
         GlStateManager.color4f(1.0f, 1.0f, 1.0f, 1.0f);
     }
 
-    public static void blitNineSlice(int x, int y, int width, int height, int textureWidth, int textureHeight, int border) {
-        int[] sourceX = {0, border, textureWidth - border, textureWidth};
-        int[] sourceY = {0, border, textureHeight - border, textureHeight};
-        int[] targetX = {0, border, width - border, width};
-        int[] targetY = {0, border, height - border, height};
+    public static void blit(Identifier texture, int x, int y, int width, int height) {
+        Minecraft.getInstance().getTextureManager().bind(texture);
+        GuiElement.drawTexture(x, y, 0.0f, 0.0f, width, height, width, height);
+    }
+
+    public static void blitNineSlice(Identifier texture, int x, int y, int width, int height, int textureWidth, int textureHeight, int left, int top, int right, int bottom, int textureScale) {
+        Minecraft.getInstance().getTextureManager().bind(texture);
+        int[] sourceX = {0, left * textureScale, textureWidth - right * textureScale, textureWidth};
+        int[] sourceY = {0, top * textureScale, textureHeight - bottom * textureScale, textureHeight};
+        int[] targetX = {0, left, width - right, width};
+        int[] targetY = {0, top, height - bottom, height};
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 3; column++) {
                 GuiElement.drawTexture(x + targetX[column], y + targetY[row], sourceX[column], sourceY[row],

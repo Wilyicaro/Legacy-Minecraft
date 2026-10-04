@@ -45,9 +45,7 @@ public abstract class LegacyMenuScreen extends Screen {
 
     @Override
     public void render(int mouseX, int mouseY, float delta) {
-        if (minecraft.world == null) LegacyRenderUtil.renderLegacyPanorama(width, height);
-        else renderBackground();
-        LegacyRenderUtil.renderLogo(width);
+        LegacyRenderUtil.renderDefaultBackground(this);
         super.render(mouseX, mouseY, delta);
     }
 }
