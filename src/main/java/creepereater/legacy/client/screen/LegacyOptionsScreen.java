@@ -1,5 +1,6 @@
 package creepereater.legacy.client.screen;
 
+import creepereater.legacy.client.LegacyOptions;
 import creepereater.legacy.client.LegacyRenderUtil;
 import creepereater.legacy.client.gui.LegacyWidget;
 import java.util.ArrayList;
@@ -105,6 +106,7 @@ public abstract class LegacyOptionsScreen extends Screen {
     @Override
     public void removed() {
         minecraft.options.save();
+        LegacyOptions.save();
     }
 
     @Override

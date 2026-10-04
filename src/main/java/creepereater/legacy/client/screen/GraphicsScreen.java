@@ -1,5 +1,6 @@
 package creepereater.legacy.client.screen;
 
+import creepereater.legacy.client.LegacyOptions;
 import creepereater.legacy.client.gui.LegacySlider;
 import creepereater.legacy.client.gui.TickBox;
 import net.minecraft.client.gui.screen.Screen;
@@ -15,7 +16,7 @@ public class GraphicsScreen extends LegacyOptionsScreen {
     protected void addOptions() {
         GameOptions settings = minecraft.options;
         options.add(new TickBox(I18n.translate("legacy.options.renderClouds"), () -> settings.cloudRenderMode != 0, () -> settings.cloudRenderMode = settings.cloudRenderMode != 0 ? 0 : 2));
-        options.add(new LegacySlider(settings.gamma, value -> settings.gamma = (float) value, () -> I18n.translate("legacy.options.gamma") + ": " + Math.round(settings.gamma * 100.0f) + "%"));
+        options.add(new LegacySlider(LegacyOptions.gamma, value -> LegacyOptions.gamma = (float) value, () -> I18n.translate("legacy.options.gamma") + ": " + Math.round(LegacyOptions.gamma * 100.0f) + "%"));
     }
 
     @Override

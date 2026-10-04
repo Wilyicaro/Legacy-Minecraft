@@ -6,8 +6,11 @@
     "mixins": [],
     "client": [
         "client.ButtonWidgetMixin",
+        "client.GameRendererMixin",
+        "client.LiquidRendererMixin",
         "client.TitleScreenMixin",
-        "client.WindowMixin"
+        "client.WindowMixin",
+        "client.WorldRendererMixin"
     ],
     "server": [],
     "injectors": {
