@@ -1,1 +1,10 @@
 legacy.menu.play_game=Play Game
+legacy.menu.change_skin=Change Skin
+legacy.menu.how_to_play=How To Play
+legacy.menu.settings=Settings
+legacy.menu.credits=Credits
+legacy.menu.game_options=Game Options
+legacy.menu.audio=Audio
+legacy.menu.graphics=Graphics
+legacy.menu.user_interface=User Interface
+legacy.menu.reset_defaults=Reset to Defaults

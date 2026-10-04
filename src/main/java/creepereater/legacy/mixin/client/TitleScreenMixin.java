@@ -1,6 +1,7 @@
 package creepereater.legacy.mixin.client;
 
 import creepereater.legacy.client.LegacyRenderUtil;
+import creepereater.legacy.client.screen.HelpAndOptionsScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.menu.TitleScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -23,7 +24,7 @@ public abstract class TitleScreenMixin extends Screen {
     @Inject(method = "init", at = @At("TAIL"))
     private void legacy$initButtons(CallbackInfo ci) {
         buttons.clear();
-        legacy$nextButtonY = LegacyRenderUtil.isSD() ? 55 : height / 3 + 5;
+        legacy$nextButtonY = LegacyRenderUtil.getMenuTop(height);
         boolean demo = minecraft.isDemo();
         legacy$addButton(demo ? 11 : 1, "legacy.menu.play_game");
         if (!demo) legacy$addButton(2, "menu.multiplayer");
@@ -34,11 +35,16 @@ public abstract class TitleScreenMixin extends Screen {
 
     @Unique
     private void legacy$addButton(int id, String key) {
-        boolean sd = LegacyRenderUtil.isSD();
-        int buttonWidth = sd ? 135 : 225;
-        int buttonHeight = sd ? 18 : 20;
-        buttons.add(new ButtonWidget(id, sd ? (width - buttonWidth) / 2 : width / 2 - 112, legacy$nextButtonY, buttonWidth, buttonHeight, I18n.translate(key)));
-        legacy$nextButtonY += buttonHeight + (sd ? 4 : 5);
+        buttons.add(LegacyRenderUtil.createMenuButton(id, width, legacy$nextButtonY, I18n.translate(key)));
+        legacy$nextButtonY += LegacyRenderUtil.getMenuButtonPitch();
+    }
+
+    @Inject(method = "buttonClicked", at = @At("HEAD"), cancellable = true)
+    private void legacy$openHelpAndOptions(ButtonWidget button, CallbackInfo ci) {
+        if (button.id == 0) {
+            minecraft.openScreen(new HelpAndOptionsScreen(this));
+            ci.cancel();
+        }
     }
 
     @Inject(method = "drawBackground", at = @At("HEAD"), cancellable = true)

@@ -2,12 +2,15 @@ package creepereater.legacy.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.resource.Identifier;
 
 public final class LegacyRenderUtil {
     public static final Identifier PANORAMA_DAY = new Identifier("legacy", "textures/gui/title/panorama_day.png");
-    public static final Identifier BUTTON = new Identifier("legacy", "textures/gui/widget/button.png");
+    public static final Identifier LOGO = new Identifier("textures/gui/title/minecraft.png");
+    public static final Identifier EDITION = new Identifier("textures/gui/title/edition.png");
+    public static final Identifier BUTTON =new Identifier("legacy", "textures/gui/widget/button.png");
     public static final Identifier BUTTON_HIGHLIGHTED = new Identifier("legacy", "textures/gui/widget/button_highlighted.png");
 
     private LegacyRenderUtil() {
@@ -27,6 +30,41 @@ public final class LegacyRenderUtil {
 
     public static float getLogoScale() {
         return isSD() ? 321 / 571f : 1.0f;
+    }
+
+    public static int getMenuTop(int screenHeight) {
+        return isSD() ? 55 : screenHeight / 3 + 5;
+    }
+
+    public static int getMenuButtonPitch() {
+        return isSD() ? 22 : 25;
+    }
+
+    public static ButtonWidget createMenuButton(int id, int screenWidth, int y, String label) {
+        boolean sd = isSD();
+        int width = sd ? 135 : 225;
+        return new ButtonWidget(id, sd ? (screenWidth - width) / 2 : screenWidth / 2 - 112, y, width, sd ? 18 : 20, label);
+    }
+
+    public static void renderLogo(int screenWidth) {
+        float scale = getLogoScale();
+        int x = screenWidth / 2 - 137;
+        GlStateManager.pushMatrix();
+        if (scale != 1.0f) {
+            GlStateManager.translatef(screenWidth / 2.0f, 5.0f, 0.0f);
+            GlStateManager.scalef(scale, scale, 1.0f);
+            GlStateManager.translatef(-screenWidth / 2.0f, -30.0f, 0.0f);
+        }
+        GlStateManager.enableAlphaTest();
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(770, 771);
+        GlStateManager.color4f(1.0f, 1.0f, 1.0f, 1.0f);
+        Minecraft.getInstance().getTextureManager().bind(LOGO);
+        GuiElement.drawTexture(x, 30, 0.0f, 0.0f, 155, 44, 256.0f, 256.0f);
+        GuiElement.drawTexture(x + 155, 30, 0.0f, 45.0f, 155, 44, 256.0f, 256.0f);
+        Minecraft.getInstance().getTextureManager().bind(EDITION);
+        GuiElement.drawTexture(x + 88, 67, 0.0f, 0.0f, 98, 14, 128.0f, 16.0f);
+        GlStateManager.popMatrix();
     }
 
     public static void renderLegacyPanorama(int width, int height) {
