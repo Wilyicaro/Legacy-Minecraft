@@ -1,0 +1,19 @@
+{
+    "required": true,
+    "minVersion": "0.8",
+    "package": "wily.legacy.mixin",
+    "compatibilityLevel": "JAVA_8",
+    "mixins": [],
+    "client": [
+        "client.BlockFluidRendererMixin",
+        "client.EntityRendererMixin",
+        "client.GuiButtonMixin",
+        "client.GuiMainMenuMixin",
+        "client.RenderGlobalMixin",
+        "client.ScaledResolutionMixin"
+    ],
+    "server": [],
+    "injectors": {
+        "defaultRequire": 1
+    }
+}

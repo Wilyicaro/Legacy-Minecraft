@@ -1,56 +1,77 @@
 plugins {
-    id 'maven-publish'
-    id 'fabric-loom' version '1.18-SNAPSHOT'
-    id 'ploceus' version '1.18-SNAPSHOT'
+    id 'java'
+    id 'idea'
+    id 'eclipse'
+    id 'net.minecraftforge.gradle' version '[7.0.29,8.0)'
+    id 'net.minecraftforge.renamer' version '1.0.14'
 }
 
-base {
-    archivesName = project.archives_base_name
+version = "${mod_version}+mc${minecraft_version}"
+group = maven_group
+base.archivesName = archives_base_name
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(8)
+
+renamer.enableMixinRefmaps {
+    config "mixins.${mod_id}.json"
+}
+renamer.classes(tasks.named('jar', Jar)) {
+    archiveClassifier = 'srg'
+    mappings renamer.mixin.generatedMappings
 }
 
-version = "${project.version}+mc${project.minecraft_version}"
-group = project.maven_group
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    runs {
+        configureEach {
+            workingDir.convention layout.projectDirectory.dir('run')
+            systemProperty 'fml.coreMods.load', coremod_plugin_class
+        }
+        register('client')
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    maven {
+        name = 'CleanroomMC'
+        url = 'https://maven.cleanroommc.com'
+    }
+    mavenCentral()
+}
 
 dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-    exceptions ploceus.raven(project.raven_build)
-    signatures ploceus.sparrow(project.sparrow_build)
-    mappings ploceus.featherMappings(project.feather_build)
-
-    ploceus.dependOsl(project.osl_version)
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    implementation("zone.rong:mixinbooter:${mixin_booter_version}") {
+        transitive = false
+    }
+    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 }
+renamer.mappings(minecraft.dependency.toSrg)
 
 processResources {
     inputs.property 'version', version
 
-    filesMatching('fabric.mod.json') {
+    filesMatching('mcmod.info') {
         expand 'version': version
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 8
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
-    withSourcesJar()
 }
 
 jar {
+    manifest {
+        attributes([
+            'FMLCorePlugin': coremod_plugin_class,
+            'FMLCorePluginContainsFMLMod': 'true',
+            'ForceLoadAsMod': 'true'
+        ])
+    }
     from('LICENSE') {
         rename { "LICENSE_${base.archivesName.get()}" }
-    }
-}
-
-publishing {
-    publications {
-        mavenJava(MavenPublication) {
-            from components.java
-        }
     }
 }

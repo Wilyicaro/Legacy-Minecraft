@@ -1,0 +1,35 @@
+package wily.legacy.mixin.client;
+
+import wily.legacy.client.LegacyGamma;
+import wily.legacy.client.LegacyOptions;
+import wily.legacy.client.LegacyWater;
+import net.minecraft.client.renderer.EntityRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(EntityRenderer.class)
+public abstract class EntityRendererMixin {
+    @Inject(method = "updateCameraAndRender", at = @At("TAIL"))
+    private void legacy$renderGamma(float partialTicks, long nanoTime, CallbackInfo ci) {
+        LegacyWater.init();
+        LegacyGamma.render();
+    }
+
+    @ModifyArg(method = "setupFog", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;setFogStart(F)V", ordinal = 3))
+    private float legacy$terrainFogStart(float start) {
+        return LegacyOptions.overrideTerrainFogStart ? LegacyOptions.getTerrainFogStart() * 16.0f : start;
+    }
+
+    @ModifyArg(method = "setupFog", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;setFogEnd(F)V", ordinal = 3))
+    private float legacy$terrainFogEnd(float end) {
+        return LegacyOptions.overrideTerrainFogEnd ? LegacyOptions.terrainFogEnd * 16.0f : end;
+    }
+
+    @ModifyArg(method = "setupFog", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;setFogEnd(F)V", ordinal = 2))
+    private float legacy$skyFogEnd(float end) {
+        return LegacyOptions.overrideTerrainFogEnd ? Math.min(LegacyOptions.terrainFogEnd * 16.0f, end) : end;
+    }
+}
