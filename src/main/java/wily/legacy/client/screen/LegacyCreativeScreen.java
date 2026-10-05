@@ -296,7 +296,7 @@ public class LegacyCreativeScreen extends GuiScreen {
         Gui.drawRect(0, 0, 1, 17, 0xFF373737);
         Gui.drawRect(1, 17, 18, 18, 0xFFFFFFFF);
         Gui.drawRect(17, 1, 18, 18, 0xFFFFFFFF);
-        if (!stack.isEmpty()) renderStack(stack, 1, 1);
+        if (!stack.isEmpty()) renderStack(stack, 1, 1, true);
         if (hovered) {
             GlStateManager.disableLighting();
             GlStateManager.disableDepth();
@@ -305,13 +305,14 @@ public class LegacyCreativeScreen extends GuiScreen {
         GlStateManager.popMatrix();
     }
 
-    private void renderStack(ItemStack stack, int x, int y) {
+    private void renderStack(ItemStack stack, int x, int y, boolean padded) {
         RenderHelper.enableGUIStandardItemLighting();
         GlStateManager.enableRescaleNormal();
         GlStateManager.enableDepth();
         OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240.0f, 240.0f);
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-        itemRender.renderItemAndEffectIntoGUI(mc.player, stack, x, y);
+        if (padded) LegacyRenderUtil.renderSlotItem(itemRender, mc.player, stack, x, y);
+        else itemRender.renderItemAndEffectIntoGUI(mc.player, stack, x, y);
         itemRender.renderItemOverlayIntoGUI(fontRenderer, stack, x, y, null);
         RenderHelper.disableStandardItemLighting();
         GlStateManager.disableRescaleNormal();
@@ -345,7 +346,7 @@ public class LegacyCreativeScreen extends GuiScreen {
             GlStateManager.translate(mouseX - 8 * scale, mouseY - 8 * scale, 0.0f);
             GlStateManager.scale(scale, scale, 1.0f);
             itemRender.zLevel = 200.0f;
-            renderStack(cursor, 0, 0);
+            renderStack(cursor, 0, 0, false);
             itemRender.zLevel = 0.0f;
             GlStateManager.popMatrix();
         } else if (hovered >= 0 && !getStack(hovered).isEmpty()) {
