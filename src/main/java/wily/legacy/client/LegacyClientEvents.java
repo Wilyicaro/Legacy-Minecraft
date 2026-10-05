@@ -5,6 +5,7 @@ import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.gui.inventory.GuiContainerCreative;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.text.ChatType;
@@ -26,6 +27,7 @@ public class LegacyClientEvents {
     @SubscribeEvent
     public void onRenderOverlay(RenderGameOverlayEvent.Pre event) {
         if (event.getType() == RenderGameOverlayEvent.ElementType.ALL && (!LegacyOptions.displayHUD || !canDisplayHUD())) event.setCanceled(true);
+        else if (event.getType() == RenderGameOverlayEvent.ElementType.HOTBAR) AnimatedCharacterRenderer.render(event.getPartialTicks());
     }
 
     private boolean canDisplayHUD() {
@@ -95,7 +97,10 @@ public class LegacyClientEvents {
     public void onGuiOpen(GuiOpenEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (event.getGui() instanceof GuiContainerCreative) event.setGui(new LegacyCreativeScreen());
-        else if (event.getGui() == null && minecraft.world != null && minecraft.currentScreen != null && !(minecraft.currentScreen instanceof GuiChat)) lastScreenClose = Minecraft.getSystemTime();
+        else if (event.getGui() == null && minecraft.world != null && minecraft.currentScreen != null && !(minecraft.currentScreen instanceof GuiChat)) {
+            lastScreenClose = Minecraft.getSystemTime();
+            if ((minecraft.currentScreen instanceof GuiContainer || minecraft.currentScreen instanceof LegacyCreativeScreen) && minecraft.player != null && AnimatedCharacterRenderer.hasArmor(minecraft.player)) AnimatedCharacterRenderer.updateTime(1500);
+        }
     }
 
     @SubscribeEvent

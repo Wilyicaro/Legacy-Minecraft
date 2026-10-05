@@ -7,6 +7,7 @@
     "client": [
         "client.BlockFluidRendererMixin",
         "client.ChatGuiMixin",
+        "client.EntityPlayerMixin",
         "client.EntityRendererMixin",
         "client.GlStateManagerMixin",
         "client.GuiButtonMixin",

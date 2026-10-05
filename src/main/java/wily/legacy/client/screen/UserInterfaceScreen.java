@@ -18,6 +18,7 @@ public class UserInterfaceScreen extends LegacyOptionsScreen {
         options.add(new LegacySlider(LegacyOptions.hudOpacity, value -> LegacyOptions.hudOpacity = (float) value, () -> I18n.format("legacy.options.hudOpacity") + ": " + Math.round(LegacyOptions.hudOpacity * 100.0f) + "%"));
         options.add(LegacySlider.ofInt(1, () -> 3, () -> LegacyOptions.hudScale, value -> LegacyOptions.hudScale = value, () -> I18n.format("legacy.options.hudScale") + ": " + LegacyOptions.hudScale));
         options.add(new TickBox(I18n.format("legacy.options.displayGameMessages"), () -> LegacyOptions.displayGameMessages, () -> LegacyOptions.displayGameMessages = !LegacyOptions.displayGameMessages));
+        options.add(new TickBox(I18n.format("legacy.options.animatedCharacter"), () -> LegacyOptions.animatedCharacter, () -> LegacyOptions.animatedCharacter = !LegacyOptions.animatedCharacter));
     }
 
     @Override
