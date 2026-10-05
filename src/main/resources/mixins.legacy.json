@@ -8,10 +8,12 @@
         "client.BlockFluidRendererMixin",
         "client.ChatGuiMixin",
         "client.EntityRendererMixin",
+        "client.GlStateManagerMixin",
         "client.GuiButtonMixin",
         "client.GuiIngameForgeMixin",
         "client.GuiMainMenuMixin",
         "client.RenderGlobalMixin",
+        "client.RenderItemMixin",
         "client.ScaledResolutionMixin",
         "client.SoundHandlerMixin",
         "client.SoundManagerMixin"

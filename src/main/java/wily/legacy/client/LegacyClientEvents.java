@@ -2,20 +2,35 @@ package wily.legacy.client;
 
 import java.util.EnumSet;
 import java.util.Set;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiChat;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.inventory.GuiContainerCreative;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.text.ChatType;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
+import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import wily.legacy.client.screen.LegacyCreativeScreen;
 
 public class LegacyClientEvents {
+    public static float hudAlpha = 1.0f;
+    private int lastSelectedSlot = -1;
+    private long lastSelectionChange;
+    private long lastScreenClose;
     private static final Set<RenderGameOverlayEvent.ElementType> RAISED = EnumSet.of(RenderGameOverlayEvent.ElementType.HOTBAR, RenderGameOverlayEvent.ElementType.HEALTH, RenderGameOverlayEvent.ElementType.ARMOR, RenderGameOverlayEvent.ElementType.FOOD, RenderGameOverlayEvent.ElementType.AIR, RenderGameOverlayEvent.ElementType.HEALTHMOUNT, RenderGameOverlayEvent.ElementType.EXPERIENCE, RenderGameOverlayEvent.ElementType.JUMPBAR);
 
     @SubscribeEvent
     public void onRenderOverlay(RenderGameOverlayEvent.Pre event) {
-        if (event.getType() == RenderGameOverlayEvent.ElementType.ALL && !LegacyOptions.displayHUD) event.setCanceled(true);
+        if (event.getType() == RenderGameOverlayEvent.ElementType.ALL && (!LegacyOptions.displayHUD || !canDisplayHUD())) event.setCanceled(true);
+    }
+
+    private boolean canDisplayHUD() {
+        GuiScreen screen = Minecraft.getMinecraft().currentScreen;
+        return (screen == null || screen instanceof GuiChat) && Minecraft.getSystemTime() - lastScreenClose > 100;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -30,14 +45,57 @@ public class LegacyClientEvents {
         GlStateManager.translate(-width / 2.0f, -height, 0.0f);
     }
 
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onRenderFadedPre(RenderGameOverlayEvent.Pre event) {
+        if (!isFaded(event.getType())) return;
+        float opacity = getHUDOpacity();
+        if (opacity >= 1.0f) return;
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        hudAlpha = opacity;
+        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public void onRenderFadedPost(RenderGameOverlayEvent.Post event) {
+        if (!isFaded(event.getType()) || hudAlpha >= 1.0f) return;
+        hudAlpha = 1.0f;
+        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+        if (event.getType() != RenderGameOverlayEvent.ElementType.EXPERIENCE && event.getType() != RenderGameOverlayEvent.ElementType.JUMPBAR) GlStateManager.disableBlend();
+    }
+
     @SubscribeEvent
     public void onRenderElementPost(RenderGameOverlayEvent.Post event) {
         if (RAISED.contains(event.getType())) GlStateManager.popMatrix();
     }
 
+    private static boolean isFaded(RenderGameOverlayEvent.ElementType type) {
+        return RAISED.contains(type) || type == RenderGameOverlayEvent.ElementType.BOSSHEALTH;
+    }
+
+    private float getHUDOpacity() {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        float opacity = LegacyOptions.hudOpacity;
+        if (minecraft.player == null || opacity > 0.8f) return opacity;
+        int slot = minecraft.player.inventory.currentItem;
+        if (slot != lastSelectedSlot) {
+            lastSelectedSlot = slot;
+            lastSelectionChange = Minecraft.getSystemTime();
+        }
+        float time = (Minecraft.getSystemTime() - lastSelectionChange) / 1200.0f;
+        return Math.min(0.8f, opacity + (1.0f - opacity) * (time >= 3.0f ? Math.max(4.0f - time, 0.0f) : 1.0f));
+    }
+
     @SubscribeEvent
     public void onRenderChat(RenderGameOverlayEvent.Chat event) {
         event.setPosY(event.getPosY() + Math.round(LegacyOptions.getHUDOffset()));
+    }
+
+    @SubscribeEvent
+    public void onGuiOpen(GuiOpenEvent event) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        if (event.getGui() instanceof GuiContainerCreative) event.setGui(new LegacyCreativeScreen());
+        else if (event.getGui() == null && minecraft.world != null && minecraft.currentScreen != null && !(minecraft.currentScreen instanceof GuiChat)) lastScreenClose = Minecraft.getSystemTime();
     }
 
     @SubscribeEvent

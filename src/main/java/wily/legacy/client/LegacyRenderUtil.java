@@ -94,10 +94,10 @@ public final class LegacyRenderUtil {
         Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0f, 0.0f, width, height, width, height);
     }
 
-    public static void blitNineSlice(ResourceLocation texture, int x, int y, int width, int height, int textureWidth, int textureHeight, int left, int top, int right, int bottom, int textureScale) {
+    public static void blitNineSlice(ResourceLocation texture, int x, int y, int width, int height, int textureWidth, int textureHeight, int left, int top, int right, int bottom, float textureScale) {
         Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
-        int[] sourceX = {0, left * textureScale, textureWidth - right * textureScale, textureWidth};
-        int[] sourceY = {0, top * textureScale, textureHeight - bottom * textureScale, textureHeight};
+        int[] sourceX = {0, Math.round(left * textureScale), textureWidth - Math.round(right * textureScale), textureWidth};
+        int[] sourceY = {0, Math.round(top * textureScale), textureHeight - Math.round(bottom * textureScale), textureHeight};
         int[] targetX = {0, left, width - right, width};
         int[] targetY = {0, top, height - bottom, height};
         for (int row = 0; row < 3; row++) {

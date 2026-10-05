@@ -24,6 +24,7 @@ public final class LegacyOptions {
     public static boolean titleScreenVersionText = false;
     public static float hudDistance = 1.0f;
     public static int hudScale = 2;
+    public static float hudOpacity = 0.8f;
 
     static {
         load();
@@ -78,6 +79,7 @@ public final class LegacyOptions {
             displayGameMessages = Boolean.parseBoolean(properties.getProperty("displayGameMessages", "true"));
             titleScreenVersionText = Boolean.parseBoolean(properties.getProperty("titleScreenVersionText", "false"));
             hudScale = Math.max(1, Math.min(3, Integer.parseInt(properties.getProperty("hudScale", "2"))));
+            hudOpacity = Math.max(0.0f, Math.min(1.0f, Float.parseFloat(properties.getProperty("hudOpacity", "0.8"))));
             hudDistance = Math.max(0.0f, Math.min(1.0f, Float.parseFloat(properties.getProperty("hudDistance", "1.0"))));
         } catch (IOException | NumberFormatException exception) {
             Legacy4J.LOGGER.warn("Failed to load {}", FILE, exception);
@@ -97,6 +99,7 @@ public final class LegacyOptions {
         properties.setProperty("displayGameMessages", Boolean.toString(displayGameMessages));
         properties.setProperty("titleScreenVersionText", Boolean.toString(titleScreenVersionText));
         properties.setProperty("hudScale", Integer.toString(hudScale));
+        properties.setProperty("hudOpacity", Float.toString(hudOpacity));
         properties.setProperty("hudDistance", Float.toString(hudDistance));
         try {
             Files.createDirectories(FILE.getParent());
