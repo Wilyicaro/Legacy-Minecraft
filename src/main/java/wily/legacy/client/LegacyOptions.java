@@ -27,6 +27,7 @@ public final class LegacyOptions {
     public static float hudOpacity = 0.8f;
     public static boolean animatedCharacter = true;
     public static boolean smoothAnimatedCharacter = false;
+    public static String globalLeaderboardsEndpoint = "https://l4j-global-leaderboards-api.creepereater201.workers.dev";
 
     static {
         load();
@@ -85,6 +86,7 @@ public final class LegacyOptions {
             hudDistance = Math.max(0.0f, Math.min(1.0f, Float.parseFloat(properties.getProperty("hudDistance", "1.0"))));
             animatedCharacter = Boolean.parseBoolean(properties.getProperty("animatedCharacter", "true"));
             smoothAnimatedCharacter = Boolean.parseBoolean(properties.getProperty("smoothAnimatedCharacter", "false"));
+            globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         } catch (IOException | NumberFormatException exception) {
             Legacy4J.LOGGER.warn("Failed to load {}", FILE, exception);
         }
@@ -107,6 +109,7 @@ public final class LegacyOptions {
         properties.setProperty("hudDistance", Float.toString(hudDistance));
         properties.setProperty("animatedCharacter", Boolean.toString(animatedCharacter));
         properties.setProperty("smoothAnimatedCharacter", Boolean.toString(smoothAnimatedCharacter));
+        properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         try {
             Files.createDirectories(FILE.getParent());
             try (Writer writer = Files.newBufferedWriter(FILE)) {

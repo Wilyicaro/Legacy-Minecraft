@@ -2,6 +2,7 @@ package wily.legacy.mixin.client;
 
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.screen.GlobalLeaderboardsScreen;
 import wily.legacy.client.screen.HelpAndOptionsScreen;
 import java.util.Collections;
 import java.util.List;
@@ -36,6 +37,7 @@ public abstract class GuiMainMenuMixin extends GuiScreen {
         legacy$nextButtonY = LegacyRenderUtil.getMenuTop(height);
         boolean demo = mc.isDemo();
         legacy$addButton(demo ? 11 : 1, "legacy.menu.play_game");
+        legacy$addButton(100, "legacy.menu.leaderboards");
         if (!demo) legacy$addButton(2, "menu.multiplayer");
         modButton = legacy$addButton(6, "fml.menu.mods");
         legacy$addButton(5, "options.language");
@@ -56,6 +58,9 @@ public abstract class GuiMainMenuMixin extends GuiScreen {
     private void legacy$openHelpAndOptions(GuiButton button, CallbackInfo ci) {
         if (button.id == 0) {
             mc.displayGuiScreen(new HelpAndOptionsScreen(this));
+            ci.cancel();
+        } else if (button.id == 100) {
+            mc.displayGuiScreen(new GlobalLeaderboardsScreen(this));
             ci.cancel();
         }
     }
