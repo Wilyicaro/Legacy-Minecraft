@@ -114,7 +114,7 @@ public abstract class LegacyOptionsScreen extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float delta) {
         LegacyRenderUtil.renderDefaultBackground(this);
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-        LegacyRenderUtil.blitNineSlice(LegacyRenderUtil.PANEL, panelX, panelY, panelWidth, panelHeight, 48, 48, 8, 8, 8, 8, 2);
+        LegacyRenderUtil.renderPanel(panelX, panelY, panelWidth, panelHeight, LegacyRenderUtil.isSD() || LegacyRenderUtil.isFHD());
         super.drawScreen(mouseX, mouseY, delta);
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
         int arrowY = panelY + panelHeight - 18;

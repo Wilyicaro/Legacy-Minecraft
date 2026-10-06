@@ -15,6 +15,10 @@ public abstract class LegacyWidget extends GuiButton {
         return height;
     }
 
+    public void setHeight(int height) {
+        this.height = height;
+    }
+
     public LegacyWidget enabledWhen(BooleanSupplier condition) {
         this.enabledCondition = condition;
         return this;

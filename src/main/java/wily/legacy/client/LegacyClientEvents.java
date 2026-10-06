@@ -4,7 +4,9 @@ import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiChat;
+import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiWorldSelection;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.gui.inventory.GuiContainerCreative;
 import net.minecraft.client.renderer.GlStateManager;
@@ -16,6 +18,7 @@ import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import wily.legacy.client.screen.LegacyCreativeScreen;
+import wily.legacy.client.screen.PlayGameScreen;
 
 public class LegacyClientEvents {
     public static float hudAlpha = 1.0f;
@@ -97,6 +100,7 @@ public class LegacyClientEvents {
     public void onGuiOpen(GuiOpenEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (event.getGui() instanceof GuiContainerCreative) event.setGui(new LegacyCreativeScreen());
+        else if (event.getGui() instanceof GuiWorldSelection) event.setGui(new PlayGameScreen(minecraft.currentScreen instanceof GuiMainMenu ? minecraft.currentScreen : new GuiMainMenu()));
         else if (event.getGui() == null && minecraft.world != null && minecraft.currentScreen != null && !(minecraft.currentScreen instanceof GuiChat)) {
             lastScreenClose = Minecraft.getSystemTime();
             if ((minecraft.currentScreen instanceof GuiContainer || minecraft.currentScreen instanceof LegacyCreativeScreen) && minecraft.player != null && AnimatedCharacterRenderer.hasArmor(minecraft.player)) AnimatedCharacterRenderer.updateTime(1500);

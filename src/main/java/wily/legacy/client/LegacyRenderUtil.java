@@ -3,9 +3,11 @@ package wily.legacy.client;
 import net.minecraft.block.BlockFenceGate;
 import net.minecraft.block.BlockTrapDoor;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderItem;
 import net.minecraft.entity.EntityLivingBase;
@@ -21,6 +23,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraft.item.ItemTool;
 import net.minecraft.util.ResourceLocation;
+import org.lwjgl.opengl.GL11;
 
 public final class LegacyRenderUtil {
     public static final ResourceLocation PANORAMA_DAY = new ResourceLocation("legacy", "textures/gui/title/panorama_day.png");
@@ -29,6 +32,9 @@ public final class LegacyRenderUtil {
     public static final ResourceLocation PANEL = new ResourceLocation("legacy", "textures/gui/tiles/panel.png");
     public static final ResourceLocation BUTTON = new ResourceLocation("legacy", "textures/gui/widget/button.png");
     public static final ResourceLocation BUTTON_HIGHLIGHTED = new ResourceLocation("legacy", "textures/gui/widget/button_highlighted.png");
+    public static final ResourceLocation SMALL_PANEL = new ResourceLocation("legacy", "textures/gui/tiles/small_panel.png");
+    public static final ResourceLocation LOADING_BLOCK = new ResourceLocation("legacy", "textures/gui/widget/loading_block.png");
+    public static final int GRAY_TEXT = 0x323232;
 
     private LegacyRenderUtil() {
     }
@@ -39,6 +45,15 @@ public final class LegacyRenderUtil {
 
     public static boolean isSD() {
         return getStandardHeight() <= 540;
+    }
+
+    public static boolean isFHD() {
+        return getStandardHeight() == 1080;
+    }
+
+    public static void renderPanel(int x, int y, int width, int height, boolean thin) {
+        if (thin) blitNineSlice(PANEL, x, y, width, height, 48, 48, 8, 8, 8, 8, 2.0f);
+        else blitNineSlice(SMALL_PANEL, x, y, width, height, 159, 159, 16, 16, 16, 16, 159.0f / 48.0f);
     }
 
     public static int getAutoGuiScale() {
@@ -93,9 +108,60 @@ public final class LegacyRenderUtil {
     }
 
     public static void renderDefaultBackground(GuiScreen screen) {
+        renderDefaultBackground(screen, true);
+    }
+
+    public static void renderDefaultBackground(GuiScreen screen, boolean logo) {
         if (Minecraft.getMinecraft().world == null) renderLegacyPanorama(screen.width, screen.height);
         else screen.drawDefaultBackground();
-        renderLogo(screen.width);
+        if (logo) renderLogo(screen.width);
+    }
+
+    public static void renderScrollingString(FontRenderer font, String text, int minX, int minY, int maxX, int maxY, int color, boolean shadow) {
+        int textWidth = font.getStringWidth(text);
+        int y = (minY + maxY - font.FONT_HEIGHT) / 2 + 1;
+        int available = maxX - minX;
+        if (textWidth <= available) {
+            font.drawString(text, minX, y, color, shadow);
+            return;
+        }
+        int overflow = textWidth - available;
+        double seconds = Minecraft.getSystemTime() / 1000.0;
+        double period = Math.max(overflow * 0.5, 3.0);
+        double progress = Math.sin(Math.PI / 2.0 * Math.cos(Math.PI * 2.0 * seconds / period)) / 2.0 + 0.5;
+        enableScissor(minX, minY, maxX, maxY);
+        font.drawString(text, minX - (int) (progress * overflow), y, color, shadow);
+        disableScissor();
+    }
+
+    public static void enableScissor(int minX, int minY, int maxX, int maxY) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        int scale = new ScaledResolution(minecraft).getScaleFactor();
+        GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        GL11.glScissor(minX * scale, minecraft.displayHeight - maxY * scale, Math.max(0, (maxX - minX) * scale), Math.max(0, (maxY - minY) * scale));
+    }
+
+    public static void disableScissor() {
+        GL11.glDisable(GL11.GL_SCISSOR_TEST);
+    }
+
+    public static void drawGenericLoading(int x, int y, int blockSize, int blockDistance) {
+        int step = blockSize + blockDistance;
+        float time = (Minecraft.getSystemTime() / 4.0f) % 1000.0f;
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        Minecraft.getMinecraft().getTextureManager().bindTexture(LOADING_BLOCK);
+        for (int i = 0; i < 8; i++) {
+            int start = (i + 1) * 100;
+            int end = (i + 3) * 100;
+            float alpha = time >= start - 100 ? (time <= start ? time / start : (end - time) / 200.0f) : 0.0f;
+            if (alpha <= 0.0f) continue;
+            GlStateManager.color(1.0f, 1.0f, 1.0f, alpha);
+            int column = i <= 2 ? i : i >= 4 ? i == 7 ? 0 : 6 - i : 2;
+            int row = i <= 2 ? 0 : i == 3 || i == 7 ? 1 : 2;
+            Gui.drawScaledCustomSizeModalRect(x + column * step, y + row * step, 0.0f, 0.0f, 21, 21, blockSize, blockSize, 21.0f, 21.0f);
+        }
+        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
     }
 
     public static void renderSlotItem(RenderItem renderer, EntityLivingBase entity, ItemStack stack, int x, int y) {
@@ -130,6 +196,10 @@ public final class LegacyRenderUtil {
 
     public static void blitNineSlice(ResourceLocation texture, int x, int y, int width, int height, int textureWidth, int textureHeight, int left, int top, int right, int bottom, float textureScale) {
         Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
+        left = Math.min(left, width / 2);
+        right = Math.min(right, width / 2);
+        top = Math.min(top, height / 2);
+        bottom = Math.min(bottom, height / 2);
         int[] sourceX = {0, Math.round(left * textureScale), textureWidth - Math.round(right * textureScale), textureWidth};
         int[] sourceY = {0, Math.round(top * textureScale), textureHeight - Math.round(bottom * textureScale), textureHeight};
         int[] targetX = {0, left, width - right, width};
