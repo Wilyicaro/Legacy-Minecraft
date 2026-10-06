@@ -10,13 +10,10 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 public abstract class LegacyOptionsScreen extends GuiScreen {
-    private static final ResourceLocation SCROLL_UP = new ResourceLocation("legacy", "textures/gui/widget/scroll_up.png");
-    private static final ResourceLocation SCROLL_DOWN = new ResourceLocation("legacy", "textures/gui/widget/scroll_down.png");
     protected final GuiScreen parent;
     protected final List<LegacyWidget> options = new ArrayList<>();
     private int scroll;
@@ -40,6 +37,11 @@ public abstract class LegacyOptionsScreen extends GuiScreen {
 
     protected GuiScreen createAdvancedOptions() {
         return null;
+    }
+
+    public void reloadOptions() {
+        options.clear();
+        advancedOptions = null;
     }
 
     @Override
@@ -116,10 +118,7 @@ public abstract class LegacyOptionsScreen extends GuiScreen {
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
         LegacyRenderUtil.renderPanel(panelX, panelY, panelWidth, panelHeight, LegacyRenderUtil.isSD() || LegacyRenderUtil.isFHD());
         super.drawScreen(mouseX, mouseY, delta);
-        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-        int arrowY = panelY + panelHeight - 18;
-        if (scroll > 0) LegacyRenderUtil.blit(SCROLL_UP, panelX + panelWidth - 39, arrowY, 13, 7);
-        if (canScrollDown) LegacyRenderUtil.blit(SCROLL_DOWN, panelX + panelWidth - 23, arrowY, 13, 7);
+        LegacyRenderUtil.renderScrollArrows(panelX + 10, panelY + 10, panelWidth - 20, panelHeight - 20, scroll > 0, canScrollDown);
         if (advancedOptions != null) fontRenderer.drawStringWithShadow("[O] " + I18n.format("legacy.action.show_advanced_options"), 16, height - 20, 0xFFFFFF);
     }
 }

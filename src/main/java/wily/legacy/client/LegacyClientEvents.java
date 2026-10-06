@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiChat;
+import net.minecraft.client.gui.GuiLanguage;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiWorldSelection;
@@ -18,6 +19,7 @@ import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import wily.legacy.client.screen.LegacyCreativeScreen;
+import wily.legacy.client.screen.LegacyLanguageScreen;
 import wily.legacy.client.screen.PlayGameScreen;
 
 public class LegacyClientEvents {
@@ -100,6 +102,7 @@ public class LegacyClientEvents {
     public void onGuiOpen(GuiOpenEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (event.getGui() instanceof GuiContainerCreative) event.setGui(new LegacyCreativeScreen());
+        else if (event.getGui() instanceof GuiLanguage) event.setGui(new LegacyLanguageScreen(minecraft.currentScreen));
         else if (event.getGui() instanceof GuiWorldSelection) event.setGui(new PlayGameScreen(minecraft.currentScreen instanceof GuiMainMenu ? minecraft.currentScreen : new GuiMainMenu()));
         else if (event.getGui() == null && minecraft.world != null && minecraft.currentScreen != null && !(minecraft.currentScreen instanceof GuiChat)) {
             lastScreenClose = Minecraft.getSystemTime();

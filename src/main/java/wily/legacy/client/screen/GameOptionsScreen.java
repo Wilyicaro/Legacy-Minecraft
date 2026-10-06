@@ -1,6 +1,5 @@
 package wily.legacy.client.screen;
 
-import net.minecraft.client.gui.GuiLanguage;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.GameSettings;
@@ -20,7 +19,7 @@ public class GameOptionsScreen extends LegacyOptionsScreen {
         GameSettings settings = mc.gameSettings;
         options.add(TickBox.of(settings, Options.AUTO_JUMP));
         options.add(TickBox.of(settings, Options.VIEW_BOBBING));
-        options.add(new LegacyPanelButton(I18n.format("options.language"), () -> mc.displayGuiScreen(new GuiLanguage(this, settings, mc.getLanguageManager()))));
+        options.add(new LegacyPanelButton(I18n.format("options.language"), () -> mc.displayGuiScreen(new LegacyLanguageScreen(this))));
         options.add(LegacySlider.of(settings, Options.SENSITIVITY));
         options.add(LegacySlider.ofInt(0, () -> 3, () -> getDifficulty().getId(), value -> {
             settings.difficulty = EnumDifficulty.byId(value);

@@ -47,10 +47,6 @@ import wily.legacy.client.gui.LegacyListButton;
 import wily.legacy.client.gui.LegacyTabList;
 
 public class PlayGameScreen extends GuiScreen {
-    private static final ResourceLocation PANEL_RECESS = new ResourceLocation("legacy", "textures/gui/tiles/panel_recess.png");
-    private static final ResourceLocation SQUARE_RECESSED_PANEL = new ResourceLocation("legacy", "textures/gui/tiles/square_recessed_panel.png");
-    private static final ResourceLocation SCROLL_UP = new ResourceLocation("legacy", "textures/gui/widget/scroll_up.png");
-    private static final ResourceLocation SCROLL_DOWN = new ResourceLocation("legacy", "textures/gui/widget/scroll_down.png");
     private static final ResourceLocation CREATE_WORLD = new ResourceLocation("legacy", "textures/gui/creation_list/create_world.png");
     private static final ResourceLocation ADD_SERVER = new ResourceLocation("legacy", "textures/gui/creation_list/add_server.png");
     private static final ResourceLocation WORLD_SELECTION = new ResourceLocation("textures/gui/world_selection.png");
@@ -413,14 +409,9 @@ public class PlayGameScreen extends GuiScreen {
         tabList.renderSelected(fontRenderer);
         GlStateManager.enableBlend();
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-        if (sd) LegacyRenderUtil.blitNineSlice(SQUARE_RECESSED_PANEL, panelX + 9, panelY + 9, panelWidth - 18, panelHeight - 18, 66, 66, 8, 8, 8, 8, 2.75f);
-        else LegacyRenderUtil.blitNineSlice(PANEL_RECESS, panelX + 9, panelY + 9, panelWidth - 18, panelHeight - 18, 48, 48, 8, 8, 8, 8, 2.0f);
+        LegacyRenderUtil.renderPanelRecess(panelX + 9, panelY + 9, panelWidth - 18, panelHeight - 18, sd);
         super.drawScreen(mouseX, mouseY, partialTicks);
-        GlStateManager.enableBlend();
-        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-        int arrowY = panelY + panelHeight - 23;
-        if (scroll[tabList.getSelected()] > 0) LegacyRenderUtil.blit(SCROLL_UP, panelX + panelWidth - 44, arrowY, 13, 7);
-        if (canScrollDown) LegacyRenderUtil.blit(SCROLL_DOWN, panelX + panelWidth - 28, arrowY, 13, 7);
+        LegacyRenderUtil.renderScrollArrows(panelX + 15, panelY + 15, panelWidth - 30, panelHeight - 30, scroll[tabList.getSelected()] > 0, canScrollDown);
         String hint = getControlHint();
         if (!hint.isEmpty()) fontRenderer.drawStringWithShadow(hint, 16, height - 20, 0xFFFFFF);
         if (tooltip != null) drawHoveringText(Arrays.asList(tooltip.split("\n")), mouseX, mouseY);
