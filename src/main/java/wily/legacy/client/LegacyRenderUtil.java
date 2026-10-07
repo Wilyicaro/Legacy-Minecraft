@@ -33,6 +33,7 @@ public final class LegacyRenderUtil {
     public static final ResourceLocation BUTTON = new ResourceLocation("legacy", "textures/gui/widget/button.png");
     public static final ResourceLocation BUTTON_HIGHLIGHTED = new ResourceLocation("legacy", "textures/gui/widget/button_highlighted.png");
     public static final ResourceLocation SMALL_PANEL = new ResourceLocation("legacy", "textures/gui/tiles/small_panel.png");
+    public static final ResourceLocation POINTER_PANEL = new ResourceLocation("legacy", "textures/gui/tiles/pointer_panel.png");
     public static final ResourceLocation PANEL_RECESS = new ResourceLocation("legacy", "textures/gui/tiles/panel_recess.png");
     public static final ResourceLocation SQUARE_RECESSED_PANEL = new ResourceLocation("legacy", "textures/gui/tiles/square_recessed_panel.png");
     public static final ResourceLocation SCROLL_UP = new ResourceLocation("legacy", "textures/gui/widget/scroll_up.png");
@@ -63,6 +64,10 @@ public final class LegacyRenderUtil {
     public static void renderPanelRecess(int x, int y, int width, int height, boolean square) {
         if (square) blitNineSlice(SQUARE_RECESSED_PANEL, x, y, width, height, 66, 66, 8, 8, 8, 8, 2.75f);
         else blitNineSlice(PANEL_RECESS, x, y, width, height, 48, 48, 8, 8, 8, 8, 2.0f);
+    }
+
+    public static void renderPointerPanel(int x, int y, int width, int height) {
+        blitNineSlice(POINTER_PANEL, x, y, width, height, 24, 24, 4, 4, 4, 4, 2.0f);
     }
 
     public static void renderScrollArrows(int listX, int listY, int listWidth, int listHeight, boolean up, boolean down) {

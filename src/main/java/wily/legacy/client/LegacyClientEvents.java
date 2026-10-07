@@ -16,10 +16,12 @@ import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.client.event.GuiOpenEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.fml.client.GuiModList;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import wily.legacy.client.screen.LegacyCreativeScreen;
 import wily.legacy.client.screen.LegacyLanguageScreen;
+import wily.legacy.client.screen.ModsScreen;
 import wily.legacy.client.screen.PlayGameScreen;
 
 public class LegacyClientEvents {
@@ -103,6 +105,7 @@ public class LegacyClientEvents {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (event.getGui() instanceof GuiContainerCreative) event.setGui(new LegacyCreativeScreen());
         else if (event.getGui() instanceof GuiLanguage) event.setGui(new LegacyLanguageScreen(minecraft.currentScreen));
+        else if (event.getGui() instanceof GuiModList) event.setGui(new ModsScreen(minecraft.currentScreen));
         else if (event.getGui() instanceof GuiWorldSelection) event.setGui(new PlayGameScreen(minecraft.currentScreen instanceof GuiMainMenu ? minecraft.currentScreen : new GuiMainMenu()));
         else if (event.getGui() == null && minecraft.world != null && minecraft.currentScreen != null && !(minecraft.currentScreen instanceof GuiChat)) {
             lastScreenClose = Minecraft.getSystemTime();

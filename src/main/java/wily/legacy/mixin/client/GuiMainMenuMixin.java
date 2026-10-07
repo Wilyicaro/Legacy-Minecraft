@@ -2,6 +2,7 @@ package wily.legacy.mixin.client;
 
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.screen.ExitConfirmationScreen;
 import wily.legacy.client.screen.GlobalLeaderboardsScreen;
 import wily.legacy.client.screen.HelpAndOptionsScreen;
 import java.util.Collections;
@@ -61,6 +62,9 @@ public abstract class GuiMainMenuMixin extends GuiScreen {
             ci.cancel();
         } else if (button.id == 100) {
             mc.displayGuiScreen(new GlobalLeaderboardsScreen(this));
+            ci.cancel();
+        } else if (button.id == 4) {
+            mc.displayGuiScreen(new ExitConfirmationScreen(this));
             ci.cancel();
         }
     }

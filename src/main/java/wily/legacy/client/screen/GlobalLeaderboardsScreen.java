@@ -21,7 +21,6 @@ import wily.legacy.client.LegacyLeaderboards.Row;
 import wily.legacy.client.LegacyRenderUtil;
 
 public class GlobalLeaderboardsScreen extends GuiScreen {
-    private static final ResourceLocation POINTER_PANEL = new ResourceLocation("legacy", "textures/gui/tiles/pointer_panel.png");
     private static final ResourceLocation ROW = new ResourceLocation("legacy", "textures/gui/widget/leaderboard_button.png");
     private static final ResourceLocation ROW_HIGHLIGHTED = new ResourceLocation("legacy", "textures/gui/widget/leaderboard_button_highlighted.png");
     private static final ResourceLocation ICON_HOLDER = new ResourceLocation("legacy", "textures/gui/container/icon_holder.png");
@@ -140,9 +139,9 @@ public class GlobalLeaderboardsScreen extends GuiScreen {
         int entriesX = panelX + panelWidth - sideWidth - 8;
         int sideTextY = topY + (sd ? 10 : 6);
         float topScale = sd ? 0.5f : 2.0f / 3.0f;
-        LegacyRenderUtil.blitNineSlice(POINTER_PANEL, panelX + 8, topY, sideWidth, topHeight, 24, 24, 4, 4, 4, 4, 2.0f);
-        LegacyRenderUtil.blitNineSlice(POINTER_PANEL, boardX, topY, boardWidth, topHeight, 24, 24, 4, 4, 4, 4, 2.0f);
-        LegacyRenderUtil.blitNineSlice(POINTER_PANEL, entriesX, topY, sideWidth, topHeight, 24, 24, 4, 4, 4, 4, 2.0f);
+        LegacyRenderUtil.renderPointerPanel(panelX + 8, topY, sideWidth, topHeight);
+        LegacyRenderUtil.renderPointerPanel(boardX, topY, boardWidth, topHeight);
+        LegacyRenderUtil.renderPointerPanel(entriesX, topY, sideWidth, topHeight);
         drawCentered(I18n.format("legacy.menu.leaderboard.filter", I18n.format(aroundMe ? "legacy.menu.leaderboard.view.around_me" : "legacy.menu.leaderboard.view.top")), panelX + 8 + sideWidth / 2.0f, sideTextY, topScale, 0xFFFFFF, true);
         drawCentered(I18n.format("legacy.menu.leaderboard.board_difficulty", board.name, difficulty.getDisplayName()), boardX + boardWidth / 2.0f, topY + (sd ? 4 : 6), topScale, 0xFFFFFF, true);
         drawCentered(I18n.format("legacy.menu.leaderboard.entries", Math.max(rows.size(), listing.totalEntries)), entriesX + sideWidth / 2.0f, sideTextY, topScale, 0xFFFFFF, true);
