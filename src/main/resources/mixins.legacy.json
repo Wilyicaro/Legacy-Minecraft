@@ -12,6 +12,7 @@
         "client.GlStateManagerMixin",
         "client.GuiButtonMixin",
         "client.GuiContainerMixin",
+        "client.GuiCustomizeSkinMixin",
         "client.GuiIngameForgeMixin",
         "client.GuiIngameMixin",
         "client.GuiMainMenuMixin",
