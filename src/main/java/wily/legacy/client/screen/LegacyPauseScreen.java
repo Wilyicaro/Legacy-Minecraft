@@ -1,0 +1,32 @@
+package wily.legacy.client.screen;
+
+import net.minecraft.client.gui.advancements.GuiScreenAdvancements;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.server.integrated.IntegratedServer;
+
+public class LegacyPauseScreen extends LegacyMenuScreen {
+    public LegacyPauseScreen() {
+        super(null);
+    }
+
+    @Override
+    protected void addMenuButtons() {
+        addMenuButton("menu.returnToGame", () -> null);
+        addMenuButton("menu.options", () -> new HelpAndOptionsScreen(this));
+        addMenuButton("legacy.menu.leaderboards", () -> new GlobalLeaderboardsScreen(this));
+        addMenuButton("gui.advancements", () -> new GuiScreenAdvancements(mc.player.connection.getAdvancementManager()));
+        if (mc.isSingleplayer() && !mc.isDemo() && !mc.world.getWorldInfo().isHardcoreModeEnabled()) addMenuButton("legacy.menu.save", () -> LegacyConfirmationScreen.confirm(this, I18n.format("legacy.menu.save"), I18n.format("legacy.menu.save_message"), this::saveGame));
+        addMenuButton("menu.quit", () -> new ExitConfirmationScreen(this));
+    }
+
+    private void saveGame() {
+        IntegratedServer server = mc.getIntegratedServer();
+        if (server != null) {
+            server.addScheduledTask(() -> {
+                server.getPlayerList().saveAllPlayerData();
+                server.saveAllWorlds(false);
+            });
+        }
+        mc.displayGuiScreen(this);
+    }
+}
