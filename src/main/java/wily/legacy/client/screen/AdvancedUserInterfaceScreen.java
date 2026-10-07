@@ -17,6 +17,7 @@ public class AdvancedUserInterfaceScreen extends LegacyOptionsScreen {
     protected void addOptions() {
         options.add(new TickBox(I18n.format("legacy.options.titleScreenVersionText"), () -> LegacyOptions.titleScreenVersionText, () -> LegacyOptions.titleScreenVersionText = !LegacyOptions.titleScreenVersionText));
         options.add(new TickBox(I18n.format("legacy.options.skipIntro"), () -> LegacyOptions.skipIntro, () -> LegacyOptions.skipIntro = !LegacyOptions.skipIntro));
+        options.add(new TickBox(I18n.format("legacy.options.skipInitialSaveWarning"), () -> LegacyOptions.skipInitialSaveWarning, () -> LegacyOptions.skipInitialSaveWarning = !LegacyOptions.skipInitialSaveWarning));
         options.add(TickBox.of(mc.gameSettings, Options.FORCE_UNICODE_FONT));
         options.add(new TickBox(I18n.format("legacy.options.smoothAnimatedCharacter"), () -> LegacyOptions.smoothAnimatedCharacter, () -> LegacyOptions.smoothAnimatedCharacter = !LegacyOptions.smoothAnimatedCharacter));
         options.add(new LegacyPanelButton(I18n.format("options.chat.title"), () -> mc.displayGuiScreen(new ScreenChatOptions(this, mc.gameSettings))));

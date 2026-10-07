@@ -33,6 +33,8 @@ public final class LegacyRenderUtil {
     public static final ResourceLocation BUTTON = new ResourceLocation("legacy", "textures/gui/widget/button.png");
     public static final ResourceLocation BUTTON_HIGHLIGHTED = new ResourceLocation("legacy", "textures/gui/widget/button_highlighted.png");
     public static final ResourceLocation SMALL_PANEL = new ResourceLocation("legacy", "textures/gui/tiles/small_panel.png");
+    public static final ResourceLocation SAVE_CHEST = new ResourceLocation("legacy", "textures/gui/hud/save_chest.png");
+    public static final ResourceLocation SAVE_ARROW = new ResourceLocation("legacy", "textures/gui/hud/save_arrow.png");
     public static final ResourceLocation POINTER_PANEL = new ResourceLocation("legacy", "textures/gui/tiles/pointer_panel.png");
     public static final ResourceLocation PANEL_RECESS = new ResourceLocation("legacy", "textures/gui/tiles/panel_recess.png");
     public static final ResourceLocation SQUARE_RECESSED_PANEL = new ResourceLocation("legacy", "textures/gui/tiles/square_recessed_panel.png");
@@ -164,6 +166,19 @@ public final class LegacyRenderUtil {
 
     public static void disableScissor() {
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
+    }
+
+    public static void drawAutoSavingIcon(int x, int y) {
+        GlStateManager.enableBlend();
+        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+        Minecraft.getMinecraft().getTextureManager().bindTexture(SAVE_CHEST);
+        Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0f, 0.0f, 24, 24, 24.0f, 24.0f);
+        float bounce = (Minecraft.getSystemTime() / 50.0f) % 11.0f;
+        GlStateManager.pushMatrix();
+        float scale = new ScaledResolution(Minecraft.getMinecraft()).getScaleFactor();
+        GlStateManager.translate(Math.round((x + 5.5f) * scale) / scale, Math.round((y - 8.0f - (bounce > 5.0f ? 10.0f - bounce : bounce)) * scale) / scale, 0.0f);
+        blit(SAVE_ARROW, 0, 0, 13, 16);
+        GlStateManager.popMatrix();
     }
 
     public static void drawGenericLoading(int x, int y, int blockSize, int blockDistance) {

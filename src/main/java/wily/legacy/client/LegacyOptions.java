@@ -27,6 +27,7 @@ public final class LegacyOptions {
     public static boolean animatedCharacter = true;
     public static boolean smoothAnimatedCharacter = false;
     public static boolean skipIntro = false;
+    public static boolean skipInitialSaveWarning = false;
     public static String globalLeaderboardsEndpoint = "https://l4j-global-leaderboards-api.creepereater201.workers.dev";
 
     static {
@@ -86,6 +87,7 @@ public final class LegacyOptions {
             hudDistance = Math.max(0.0f, Math.min(1.0f, Float.parseFloat(properties.getProperty("hudDistance", "1.0"))));
             animatedCharacter = Boolean.parseBoolean(properties.getProperty("animatedCharacter", "true"));
             smoothAnimatedCharacter = Boolean.parseBoolean(properties.getProperty("smoothAnimatedCharacter", "false"));
+            skipInitialSaveWarning = Boolean.parseBoolean(properties.getProperty("skipInitialSaveWarning", "false"));
             skipIntro = Boolean.parseBoolean(properties.getProperty("skipIntro", "false"));
             globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         } catch (IOException | NumberFormatException exception) {
@@ -110,6 +112,7 @@ public final class LegacyOptions {
         properties.setProperty("hudDistance", Float.toString(hudDistance));
         properties.setProperty("animatedCharacter", Boolean.toString(animatedCharacter));
         properties.setProperty("smoothAnimatedCharacter", Boolean.toString(smoothAnimatedCharacter));
+        properties.setProperty("skipInitialSaveWarning", Boolean.toString(skipInitialSaveWarning));
         properties.setProperty("skipIntro", Boolean.toString(skipIntro));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         try {

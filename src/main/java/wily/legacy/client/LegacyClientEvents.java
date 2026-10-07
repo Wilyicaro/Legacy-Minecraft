@@ -24,6 +24,7 @@ import wily.legacy.client.screen.LegacyIntroScreen;
 import wily.legacy.client.screen.LegacyLanguageScreen;
 import wily.legacy.client.screen.ModsScreen;
 import wily.legacy.client.screen.PlayGameScreen;
+import wily.legacy.client.screen.SaveInfoScreen;
 
 public class LegacyClientEvents {
     public static float hudAlpha = 1.0f;
@@ -107,8 +108,10 @@ public class LegacyClientEvents {
         Minecraft minecraft = Minecraft.getMinecraft();
         if (event.getGui() instanceof GuiMainMenu && !introShown) {
             introShown = true;
-            if (!LegacyIntro.isFinished()) event.setGui(new LegacyIntroScreen(event.getGui()));
-            else LegacyIntro.release();
+            GuiScreen first = LegacyOptions.skipInitialSaveWarning ? event.getGui() : new SaveInfoScreen(event.getGui());
+            if (LegacyIntro.isFinished()) LegacyIntro.release();
+            else first = new LegacyIntroScreen(first);
+            event.setGui(first);
         } else if (event.getGui() instanceof GuiContainerCreative) event.setGui(new LegacyCreativeScreen());
         else if (event.getGui() instanceof GuiLanguage) event.setGui(new LegacyLanguageScreen(minecraft.currentScreen));
         else if (event.getGui() instanceof GuiModList) event.setGui(new ModsScreen(minecraft.currentScreen));
