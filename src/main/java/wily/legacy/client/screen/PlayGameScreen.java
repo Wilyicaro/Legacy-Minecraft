@@ -41,6 +41,7 @@ import org.apache.commons.io.FileUtils;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import wily.legacy.Legacy4J;
+import wily.legacy.client.LegacyAlbums;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyListButton;
 import wily.legacy.client.gui.LegacyTabList;
@@ -279,7 +280,9 @@ public class PlayGameScreen extends GuiScreen {
     }
 
     private void loadWorld(WorldSummary summary) {
-        if (mc.getSaveLoader().canLoadWorld(summary.getFileName())) FMLClientHandler.instance().tryLoadExistingWorld(new GuiWorldSelection(this), summary);
+        if (!mc.getSaveLoader().canLoadWorld(summary.getFileName())) return;
+        LegacyAlbums.applyForWorld(summary.getFileName());
+        FMLClientHandler.instance().tryLoadExistingWorld(new GuiWorldSelection(this), summary);
     }
 
     private void addServer() {
