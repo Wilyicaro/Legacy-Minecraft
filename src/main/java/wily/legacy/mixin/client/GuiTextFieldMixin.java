@@ -1,0 +1,39 @@
+package wily.legacy.mixin.client;
+
+import net.minecraft.client.gui.GuiTextField;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.util.ResourceLocation;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import wily.legacy.client.LegacyRenderUtil;
+
+@Mixin(GuiTextField.class)
+public abstract class GuiTextFieldMixin {
+    private static final ResourceLocation TEXT_FIELD = new ResourceLocation("legacy", "textures/gui/widget/text_field.png");
+    private static final ResourceLocation TEXT_FIELD_HIGHLIGHTED = new ResourceLocation("legacy", "textures/gui/widget/text_field_highlighted.png");
+
+    @Shadow
+    public abstract boolean isFocused();
+
+    @ModifyConstant(method = "<init>", constant = @Constant(intValue = 14737632))
+    private int legacy$whiteText(int color) {
+        return 0xFFFFFF;
+    }
+
+    @Redirect(method = "drawTextBox", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiTextField;drawRect(IIIII)V", ordinal = 0))
+    private void legacy$drawBackground(int left, int top, int right, int bottom, int color) {
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+        LegacyRenderUtil.blitNineSlice(TEXT_FIELD, left + 1, top + 1, right - left - 2, bottom - top - 2, 200, 20, 1, 1, 1, 1, 1.0f);
+        if (isFocused()) LegacyRenderUtil.blitNineSlice(TEXT_FIELD_HIGHLIGHTED, left, top, right - left, bottom - top, 202, 22, 2, 2, 2, 2, 1.0f);
+    }
+
+    @Redirect(method = "drawTextBox", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiTextField;drawRect(IIIII)V", ordinal = 1))
+    private void legacy$skipFill(int left, int top, int right, int bottom, int color) {
+    }
+}

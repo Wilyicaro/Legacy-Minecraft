@@ -15,6 +15,7 @@
         "client.GuiIngameForgeMixin",
         "client.GuiIngameMixin",
         "client.GuiMainMenuMixin",
+        "client.GuiTextFieldMixin",
         "client.RenderGlobalMixin",
         "client.RenderItemMixin",
         "client.ScaledResolutionMixin",

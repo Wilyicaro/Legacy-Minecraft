@@ -19,7 +19,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
-import net.minecraft.client.gui.GuiCreateWorld;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiScreenAddServer;
 import net.minecraft.client.gui.GuiScreenServerList;
@@ -93,7 +92,7 @@ public class PlayGameScreen extends GuiScreen {
         if (!initialized) {
             initialized = true;
             reloadSaves();
-            lists.get(CREATE).add(new IconButton(I18n.format("legacy.menu.create_world"), CREATE_WORLD, () -> mc.displayGuiScreen(new GuiCreateWorld(this))));
+            lists.get(CREATE).add(new IconButton(I18n.format("legacy.menu.create_world"), CREATE_WORLD, () -> mc.displayGuiScreen(new CreateWorldScreen(this))));
             servers.loadServerList();
             buildServerList();
         }
