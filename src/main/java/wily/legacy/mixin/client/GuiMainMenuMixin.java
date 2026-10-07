@@ -39,7 +39,6 @@ public abstract class GuiMainMenuMixin extends GuiScreen {
         boolean demo = mc.isDemo();
         legacy$addButton(demo ? 11 : 1, "legacy.menu.play_game");
         legacy$addButton(100, "legacy.menu.leaderboards");
-        if (!demo) legacy$addButton(2, "menu.multiplayer");
         modButton = legacy$addButton(6, "fml.menu.mods");
         legacy$addButton(5, "options.language");
         legacy$addButton(0, "menu.options");
