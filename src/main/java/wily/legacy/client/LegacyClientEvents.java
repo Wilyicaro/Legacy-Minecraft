@@ -20,6 +20,7 @@ import net.minecraftforge.fml.client.GuiModList;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import wily.legacy.client.screen.LegacyCreativeScreen;
+import wily.legacy.client.screen.LegacyIntroScreen;
 import wily.legacy.client.screen.LegacyLanguageScreen;
 import wily.legacy.client.screen.ModsScreen;
 import wily.legacy.client.screen.PlayGameScreen;
@@ -29,6 +30,7 @@ public class LegacyClientEvents {
     private int lastSelectedSlot = -1;
     private long lastSelectionChange;
     private long lastScreenClose;
+    private boolean introShown;
     private static final Set<RenderGameOverlayEvent.ElementType> RAISED = EnumSet.of(RenderGameOverlayEvent.ElementType.HOTBAR, RenderGameOverlayEvent.ElementType.HEALTH, RenderGameOverlayEvent.ElementType.ARMOR, RenderGameOverlayEvent.ElementType.FOOD, RenderGameOverlayEvent.ElementType.AIR, RenderGameOverlayEvent.ElementType.HEALTHMOUNT, RenderGameOverlayEvent.ElementType.EXPERIENCE, RenderGameOverlayEvent.ElementType.JUMPBAR);
 
     @SubscribeEvent
@@ -103,7 +105,11 @@ public class LegacyClientEvents {
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        if (event.getGui() instanceof GuiContainerCreative) event.setGui(new LegacyCreativeScreen());
+        if (event.getGui() instanceof GuiMainMenu && !introShown) {
+            introShown = true;
+            if (!LegacyIntro.isFinished()) event.setGui(new LegacyIntroScreen(event.getGui()));
+            else LegacyIntro.release();
+        } else if (event.getGui() instanceof GuiContainerCreative) event.setGui(new LegacyCreativeScreen());
         else if (event.getGui() instanceof GuiLanguage) event.setGui(new LegacyLanguageScreen(minecraft.currentScreen));
         else if (event.getGui() instanceof GuiModList) event.setGui(new ModsScreen(minecraft.currentScreen));
         else if (event.getGui() instanceof GuiWorldSelection) event.setGui(new PlayGameScreen(minecraft.currentScreen instanceof GuiMainMenu ? minecraft.currentScreen : new GuiMainMenu()));

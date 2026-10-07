@@ -86,6 +86,7 @@ legacy.options.displayGameMessages=Display Game Messages
 legacy.options.titleScreenVersionText=Title Screen Version Text
 legacy.options.hudScale=HUD Size
 legacy.options.hudOpacity=Interface Opacity
+legacy.options.skipIntro=Skip Intro
 legacy.options.animatedCharacter=Animated Character
 legacy.options.smoothAnimatedCharacter=Smooth Animated Character
 legacy.container.tab.building_blocks=Building Blocks

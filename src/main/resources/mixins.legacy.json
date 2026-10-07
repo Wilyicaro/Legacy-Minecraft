@@ -21,7 +21,8 @@
         "client.RenderItemMixin",
         "client.ScaledResolutionMixin",
         "client.SoundHandlerMixin",
-        "client.SoundManagerMixin"
+        "client.SoundManagerMixin",
+        "client.SplashProgressMixin"
     ],
     "server": [],
     "injectors": {

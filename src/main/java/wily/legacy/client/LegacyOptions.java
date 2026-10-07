@@ -8,10 +8,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
 import net.minecraft.client.Minecraft;
-import net.minecraftforge.fml.common.Loader;
 
 public final class LegacyOptions {
-    private static final Path FILE = Loader.instance().getConfigDir().toPath().resolve("legacy4j.properties");
+    private static final Path FILE = Minecraft.getMinecraft().gameDir.toPath().resolve("config").resolve("legacy4j.properties");
     public static float gamma = 0.5f;
     public static boolean overrideTerrainFogStart = true;
     public static int terrainFogStart = 4;
@@ -27,6 +26,7 @@ public final class LegacyOptions {
     public static float hudOpacity = 0.8f;
     public static boolean animatedCharacter = true;
     public static boolean smoothAnimatedCharacter = false;
+    public static boolean skipIntro = false;
     public static String globalLeaderboardsEndpoint = "https://l4j-global-leaderboards-api.creepereater201.workers.dev";
 
     static {
@@ -86,6 +86,7 @@ public final class LegacyOptions {
             hudDistance = Math.max(0.0f, Math.min(1.0f, Float.parseFloat(properties.getProperty("hudDistance", "1.0"))));
             animatedCharacter = Boolean.parseBoolean(properties.getProperty("animatedCharacter", "true"));
             smoothAnimatedCharacter = Boolean.parseBoolean(properties.getProperty("smoothAnimatedCharacter", "false"));
+            skipIntro = Boolean.parseBoolean(properties.getProperty("skipIntro", "false"));
             globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         } catch (IOException | NumberFormatException exception) {
             Legacy4J.LOGGER.warn("Failed to load {}", FILE, exception);
@@ -109,6 +110,7 @@ public final class LegacyOptions {
         properties.setProperty("hudDistance", Float.toString(hudDistance));
         properties.setProperty("animatedCharacter", Boolean.toString(animatedCharacter));
         properties.setProperty("smoothAnimatedCharacter", Boolean.toString(smoothAnimatedCharacter));
+        properties.setProperty("skipIntro", Boolean.toString(skipIntro));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         try {
             Files.createDirectories(FILE.getParent());
