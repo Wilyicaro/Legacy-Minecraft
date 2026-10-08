@@ -88,14 +88,15 @@ public final class LegacyAlbums {
         }
     }
 
-    public static void applyForWorld(String folder) {
+    public static String getForWorld(String folder) {
         File file = Minecraft.getMinecraft().getSaveLoader().getFile(folder, WORLD_FILE);
-        if (!file.isFile()) return;
+        if (!file.isFile()) return null;
         try {
             List<String> lines = Files.readAllLines(file.toPath(), StandardCharsets.UTF_8);
-            if (!lines.isEmpty()) apply(lines.get(0).trim());
+            return lines.isEmpty() ? null : lines.get(0).trim();
         } catch (IOException exception) {
             Legacy4J.LOGGER.warn("Failed to read the resource album of world {}", folder, exception);
+            return null;
         }
     }
 }

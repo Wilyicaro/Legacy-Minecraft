@@ -13,13 +13,16 @@ import net.minecraft.client.resources.I18n;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.WorldOptions;
 import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.LegacyTabList;
 import wily.legacy.client.gui.LegacyWidget;
 import wily.legacy.client.gui.TickBox;
 
 public class WorldMoreOptionsScreen extends GuiScreen {
-    private final CreateWorldScreen screen;
+    private final GuiScreen parent;
+    private final WorldOptions options;
+    private final boolean creating;
     private final LegacyTabList tabList;
     private final List<List<LegacyWidget>> lists = Arrays.asList(new ArrayList<>(), new ArrayList<>());
     private final int[] scroll = new int[2];
@@ -30,8 +33,10 @@ public class WorldMoreOptionsScreen extends GuiScreen {
     private int panelWidth;
     private int panelHeight;
 
-    public WorldMoreOptionsScreen(CreateWorldScreen screen) {
-        this.screen = screen;
+    public WorldMoreOptionsScreen(GuiScreen parent, WorldOptions options, boolean creating) {
+        this.parent = parent;
+        this.options = options;
+        this.creating = creating;
         this.tabList = new LegacyTabList().add(I18n.format("legacy.menu.world_options")).add(I18n.format("legacy.menu.game_options"));
     }
 
@@ -41,7 +46,7 @@ public class WorldMoreOptionsScreen extends GuiScreen {
         if (seedField == null) {
             seedField = new GuiTextField(0, fontRenderer, 0, 0, 200, 20);
             seedField.setMaxStringLength(32);
-            seedField.setText(screen.seed);
+            seedField.setText(options.seed);
             addOptions();
         }
         boolean sd = LegacyRenderUtil.isSD();
@@ -55,26 +60,28 @@ public class WorldMoreOptionsScreen extends GuiScreen {
 
     private void addOptions() {
         List<LegacyWidget> world = lists.get(0);
-        world.add(new Label(I18n.format("selectWorld.enterSeed")));
-        world.add(new SeedBox());
-        world.add(new Label(I18n.format("selectWorld.seedInfo")));
-        world.add(new TickBox(I18n.format("legacy.menu.selectWorld.amplified_world"), () -> screen.amplified, () -> {
-            screen.amplified = !screen.amplified;
-            if (screen.amplified) screen.superflat = false;
-        }));
-        world.add(new Label(""));
-        world.add(LegacySlider.ofInt(0, () -> 1, () -> screen.largeBiomes ? 1 : 0, value -> screen.largeBiomes = value == 1, () -> I18n.format("legacy.menu.selectWorld.biome_scale") + ": " + I18n.format("legacy.menu.selectWorld.biome_scale." + (screen.largeBiomes ? "large" : "medium"))).enabledWhen(() -> !screen.amplified && !screen.superflat));
-        world.add(new TickBox(I18n.format("legacy.menu.generate_structures"), () -> screen.generateStructures, () -> screen.generateStructures = !screen.generateStructures));
-        world.add(new TickBox(I18n.format("legacy.menu.bonus_chest"), () -> screen.bonusChest && !screen.isHardcore(), () -> screen.bonusChest = !screen.bonusChest).enabledWhen(() -> !screen.isHardcore()));
-        world.add(new TickBox(I18n.format("legacy.menu.selectWorld.superflat_world"), () -> screen.superflat, () -> {
-            screen.superflat = !screen.superflat;
-            if (screen.superflat) screen.amplified = false;
-        }));
+        if (creating) {
+            world.add(new Label(I18n.format("selectWorld.enterSeed")));
+            world.add(new SeedBox());
+            world.add(new Label(I18n.format("selectWorld.seedInfo")));
+            world.add(new TickBox(I18n.format("legacy.menu.selectWorld.amplified_world"), () -> options.amplified, () -> {
+                options.amplified = !options.amplified;
+                if (options.amplified) options.superflat = false;
+            }));
+            world.add(new Label(""));
+            world.add(LegacySlider.ofInt(0, () -> 1, () -> options.largeBiomes ? 1 : 0, value -> options.largeBiomes = value == 1, () -> I18n.format("legacy.menu.selectWorld.biome_scale") + ": " + I18n.format("legacy.menu.selectWorld.biome_scale." + (options.largeBiomes ? "large" : "medium"))).enabledWhen(() -> !options.amplified && !options.superflat));
+            world.add(new TickBox(I18n.format("legacy.menu.generate_structures"), () -> options.generateStructures, () -> options.generateStructures = !options.generateStructures));
+            world.add(new TickBox(I18n.format("legacy.menu.bonus_chest"), () -> options.bonusChest && !options.hardcore, () -> options.bonusChest = !options.bonusChest).enabledWhen(() -> !options.hardcore));
+            world.add(new TickBox(I18n.format("legacy.menu.selectWorld.superflat_world"), () -> options.superflat, () -> {
+                options.superflat = !options.superflat;
+                if (options.superflat) options.amplified = false;
+            }));
+        }
         world.add(gameRule("fire_spreads", "doFireTick", () -> true));
         List<LegacyWidget> game = lists.get(1);
-        BooleanSupplier cheats = () -> screen.allowCheats && !screen.isHardcore();
-        game.add(new TickBox(I18n.format("legacy.gamerule.player_vs_player"), () -> screen.pvp, () -> screen.pvp = !screen.pvp));
-        game.add(new TickBox(I18n.format("legacy.menu.hostPrivileges"), cheats, () -> screen.setAllowCheats(!screen.allowCheats)).enabledWhen(() -> !screen.isHardcore()));
+        BooleanSupplier cheats = () -> options.allowCheats && !options.hardcore;
+        game.add(new TickBox(I18n.format("legacy.gamerule.player_vs_player"), () -> options.pvp, () -> options.pvp = !options.pvp));
+        game.add(new TickBox(I18n.format("legacy.menu.hostPrivileges"), cheats, () -> options.setAllowCheats(!options.allowCheats)).enabledWhen(() -> !options.hardcore));
         game.add(gameRule("daylight_cycle", "doDaylightCycle", cheats));
         game.add(gameRule("weather_cycle", "doWeatherCycle", cheats));
         game.add(gameRule("keep_inventory", "keepInventory", cheats));
@@ -86,8 +93,7 @@ public class WorldMoreOptionsScreen extends GuiScreen {
     }
 
     private LegacyWidget gameRule(String name, String rule, BooleanSupplier enabled) {
-        boolean defaultValue = !rule.equals("keepInventory");
-        return new TickBox(I18n.format("legacy.gamerule." + name), () -> screen.gameRules.getOrDefault(rule, defaultValue), () -> screen.gameRules.put(rule, !screen.gameRules.getOrDefault(rule, defaultValue))).enabledWhen(enabled);
+        return new TickBox(I18n.format("legacy.gamerule." + name), () -> options.getGameRule(rule), () -> options.toggleGameRule(rule)).enabledWhen(enabled);
     }
 
     private void layoutList() {
@@ -121,7 +127,7 @@ public class WorldMoreOptionsScreen extends GuiScreen {
     @Override
     public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
-        screen.seed = seedField.getText().trim();
+        options.seed = seedField.getText().trim();
     }
 
     @Override
@@ -147,7 +153,7 @@ public class WorldMoreOptionsScreen extends GuiScreen {
 
     @Override
     protected void keyTyped(char typedChar, int keyCode) {
-        if (keyCode == Keyboard.KEY_ESCAPE) mc.displayGuiScreen(screen);
+        if (keyCode == Keyboard.KEY_ESCAPE) mc.displayGuiScreen(parent);
         else if (seedField.isFocused()) seedField.textboxKeyTyped(typedChar, keyCode);
         else if (keyCode == Keyboard.KEY_LBRACKET || keyCode == Keyboard.KEY_LEFT || keyCode == Keyboard.KEY_RBRACKET || keyCode == Keyboard.KEY_RIGHT) {
             if (tabList.cycle(1)) layoutList();

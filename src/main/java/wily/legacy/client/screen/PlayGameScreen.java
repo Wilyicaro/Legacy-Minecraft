@@ -22,8 +22,6 @@ import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiScreenAddServer;
 import net.minecraft.client.gui.GuiScreenServerList;
-import net.minecraft.client.gui.GuiWorldSelection;
-import net.minecraft.client.gui.GuiYesNo;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.client.network.LanServerDetector;
@@ -41,7 +39,6 @@ import org.apache.commons.io.FileUtils;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import wily.legacy.Legacy4J;
-import wily.legacy.client.LegacyAlbums;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyListButton;
 import wily.legacy.client.gui.LegacyTabList;
@@ -268,21 +265,6 @@ public class PlayGameScreen extends GuiScreen {
             mc.displayGuiScreen(this);
         })));
         return screen;
-    }
-
-    private void joinWorld(WorldSummary summary) {
-        if (summary.askToOpenWorld()) {
-            mc.displayGuiScreen(new GuiYesNo((result, id) -> {
-                if (result) loadWorld(summary);
-                else mc.displayGuiScreen(this);
-            }, I18n.format("selectWorld.versionQuestion"), I18n.format("selectWorld.versionWarning", summary.getVersionName()), I18n.format("selectWorld.versionJoinButton"), I18n.format("gui.cancel"), 0));
-        } else loadWorld(summary);
-    }
-
-    private void loadWorld(WorldSummary summary) {
-        if (!mc.getSaveLoader().canLoadWorld(summary.getFileName())) return;
-        LegacyAlbums.applyForWorld(summary.getFileName());
-        FMLClientHandler.instance().tryLoadExistingWorld(new GuiWorldSelection(this), summary);
     }
 
     private void addServer() {
@@ -515,7 +497,7 @@ public class PlayGameScreen extends GuiScreen {
 
         @Override
         public void onPress() {
-            joinWorld(summary);
+            mc.displayGuiScreen(new LoadSaveScreen(PlayGameScreen.this, summary, hasIcon ? iconLocation : UNKNOWN_SERVER));
         }
     }
 

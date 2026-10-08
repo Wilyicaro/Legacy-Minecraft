@@ -20,14 +20,17 @@ public class AlbumSelector extends LegacyWidget {
 
     public AlbumSelector(String message) {
         super(45, message);
-        String current = LegacyAlbums.getCurrentId();
-        for (int i = 0; i < albums.size(); i++) {
-            if (albums.get(i).id.equals(current)) selectedIndex = i;
-        }
+        select(LegacyAlbums.getCurrentId());
     }
 
     public static int getTooltipWidth() {
         return LegacyRenderUtil.isSD() ? 105 : 161;
+    }
+
+    public void select(String id) {
+        for (int i = 0; i < albums.size(); i++) {
+            if (albums.get(i).id.equals(id)) selectedIndex = i;
+        }
     }
 
     public Album getSelected() {

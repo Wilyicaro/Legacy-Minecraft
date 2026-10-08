@@ -19,6 +19,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import wily.legacy.client.LegacyAlbums;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.WorldOptions;
 import wily.legacy.client.gui.AlbumSelector;
 import wily.legacy.client.gui.LegacyPanelButton;
 import wily.legacy.client.gui.LegacySlider;
@@ -27,7 +28,7 @@ import wily.legacy.client.gui.LegacyWidget;
 public class CreateWorldScreen extends GuiScreen {
     private static final String[] GAME_MODES = {"survival", "hardcore", "creative"};
     private final GuiScreen parent;
-    final Map<String, Boolean> gameRules = new LinkedHashMap<>();
+    private final WorldOptions options = new WorldOptions();
     private GuiTextField nameField;
     private LegacySlider gameModeSlider;
     private LegacySlider difficultySlider;
@@ -37,16 +38,7 @@ public class CreateWorldScreen extends GuiScreen {
     private String name;
     private int gameMode;
     private EnumDifficulty difficulty;
-    private boolean cheatsChanged;
     private boolean created;
-    String seed = "";
-    boolean amplified;
-    boolean superflat;
-    boolean largeBiomes;
-    boolean pvp = true;
-    boolean generateStructures = true;
-    boolean bonusChest;
-    boolean allowCheats;
     private int panelX;
     private int panelY;
     private int panelWidth;
@@ -57,15 +49,6 @@ public class CreateWorldScreen extends GuiScreen {
         this.name = I18n.format("selectWorld.newWorld");
     }
 
-    boolean isHardcore() {
-        return gameMode == 1;
-    }
-
-    void setAllowCheats(boolean allowCheats) {
-        this.allowCheats = allowCheats;
-        cheatsChanged = true;
-    }
-
     @Override
     public void initGui() {
         Keyboard.enableRepeatEvents(true);
@@ -73,12 +56,13 @@ public class CreateWorldScreen extends GuiScreen {
         if (gameModeSlider == null) {
             gameModeSlider = LegacySlider.ofInt(0, () -> 2, () -> gameMode, value -> {
                 gameMode = value;
-                if (!cheatsChanged) allowCheats = value == 2;
+                options.hardcore = value == 1;
+                if (!options.cheatsChanged) options.allowCheats = value == 2;
             }, () -> I18n.format("selectWorld.gameMode") + ": " + I18n.format("selectWorld.gameMode." + GAME_MODES[gameMode]));
-            difficultySlider = LegacySlider.ofInt(0, () -> 3, () -> isHardcore() ? 3 : difficulty.getId(), value -> difficulty = EnumDifficulty.byId(value), () -> I18n.format("options.difficulty") + ": " + I18n.format((isHardcore() ? EnumDifficulty.HARD : difficulty).getTranslationKey()));
-            difficultySlider.enabledWhen(() -> !isHardcore());
+            difficultySlider = LegacySlider.ofInt(0, () -> 3, () -> options.hardcore ? 3 : difficulty.getId(), value -> difficulty = EnumDifficulty.byId(value), () -> I18n.format("options.difficulty") + ": " + I18n.format((options.hardcore ? EnumDifficulty.HARD : difficulty).getTranslationKey()));
+            difficultySlider.enabledWhen(() -> !options.hardcore);
             albumSelector = new AlbumSelector(I18n.format("legacy.menu.albums.texture_packs"));
-            moreOptionsButton = new LegacyPanelButton(I18n.format("legacy.menu.more_options"), () -> mc.displayGuiScreen(new WorldMoreOptionsScreen(this)));
+            moreOptionsButton = new LegacyPanelButton(I18n.format("legacy.menu.more_options"), () -> mc.displayGuiScreen(new WorldMoreOptionsScreen(this, options, true)));
             createButton = new LegacyPanelButton(I18n.format("selectWorld.create"), this::createWorld);
             createButton.enabledWhen(() -> !nameField.getText().trim().isEmpty());
         }
@@ -118,20 +102,20 @@ public class CreateWorldScreen extends GuiScreen {
         if (folder.isEmpty()) folder = "World";
         folder = GuiCreateWorld.getUncollidingSaveDirName(mc.getSaveLoader(), folder);
         long worldSeed = new Random().nextLong();
-        if (!seed.isEmpty()) {
+        if (!options.seed.isEmpty()) {
             try {
-                long parsed = Long.parseLong(seed);
+                long parsed = Long.parseLong(options.seed);
                 if (parsed != 0L) worldSeed = parsed;
             } catch (NumberFormatException exception) {
-                worldSeed = seed.hashCode();
+                worldSeed = options.seed.hashCode();
             }
         }
-        WorldType type = superflat ? WorldType.FLAT : amplified ? WorldType.AMPLIFIED : largeBiomes ? WorldType.LARGE_BIOMES : WorldType.DEFAULT;
+        WorldType type = options.superflat ? WorldType.FLAT : options.amplified ? WorldType.AMPLIFIED : options.largeBiomes ? WorldType.LARGE_BIOMES : WorldType.DEFAULT;
         type.onGUICreateWorldPress();
-        boolean hardcore = isHardcore();
-        WorldSettings settings = new WorldSettings(worldSeed, gameMode == 2 ? GameType.CREATIVE : GameType.SURVIVAL, generateStructures, hardcore, type);
-        if (bonusChest && !hardcore) settings.enableBonusChest();
-        if (allowCheats && !hardcore) settings.enableCommands();
+        boolean hardcore = options.hardcore;
+        WorldSettings settings = new WorldSettings(worldSeed, gameMode == 2 ? GameType.CREATIVE : GameType.SURVIVAL, options.generateStructures, hardcore, type);
+        if (options.bonusChest && !hardcore) settings.enableBonusChest();
+        if (options.allowCheats && !hardcore) settings.enableCommands();
         mc.gameSettings.difficulty = hardcore ? EnumDifficulty.HARD : difficulty;
         mc.gameSettings.saveOptions();
         String album = albumSelector.getSelected().id;
@@ -141,8 +125,8 @@ public class CreateWorldScreen extends GuiScreen {
         LegacyAlbums.saveForWorld(folder, album);
         IntegratedServer server = mc.getIntegratedServer();
         if (server == null) return;
-        Map<String, Boolean> rules = new LinkedHashMap<>(gameRules);
-        boolean allowPvp = pvp;
+        Map<String, Boolean> rules = new LinkedHashMap<>(options.gameRules);
+        boolean allowPvp = options.pvp;
         server.addScheduledTask(() -> {
             server.setAllowPvp(allowPvp);
             rules.forEach((rule, value) -> server.getWorld(0).getGameRules().setOrCreateGameRule(rule, value.toString()));
@@ -188,7 +172,7 @@ public class CreateWorldScreen extends GuiScreen {
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
         albumSelector.renderTooltipBox(fontRenderer, panelX + panelWidth - 2, panelY + 5, AlbumSelector.getTooltipWidth(), panelHeight - 10);
         GlStateManager.enableBlend();
-        LegacyRenderUtil.renderPanel(panelX, panelY, panelWidth, panelHeight, sd);
+        LegacyRenderUtil.renderPanel(panelX, panelY, panelWidth, panelHeight, false);
         GlStateManager.pushMatrix();
         GlStateManager.translate(panelX + (sd ? 10 : 14), panelY + (sd ? 8 : 15), 0.0f);
         if (sd) GlStateManager.scale(0.5f, 0.5f, 1.0f);
