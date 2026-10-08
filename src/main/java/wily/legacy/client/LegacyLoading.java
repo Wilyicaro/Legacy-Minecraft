@@ -109,12 +109,7 @@ public class LegacyLoading {
         GlStateManager.pushMatrix();
         GlStateManager.translate((width - font.getStringWidth(header) * scale) / 2.0f, sd ? 57 : height / 2 - 23, 0.0f);
         GlStateManager.scale(scale, scale, 1.0f);
-        for (int x = -1; x <= 1; x++) {
-            for (int y = -1; y <= 1; y++) {
-                if (x != 0 || y != 0) font.drawString(header, x * 0.5f, y * 0.5f, 0xFF000000, false);
-            }
-        }
-        font.drawString(header, 0.0f, 0.0f, 0xFFFFFFFF, false);
+        LegacyRenderUtil.drawOutlinedString(font, header, 0.5f);
         GlStateManager.popMatrix();
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
     }

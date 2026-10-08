@@ -15,6 +15,7 @@
         "client.GuiContainerMixin",
         "client.GuiCustomizeSkinMixin",
         "client.GuiDownloadTerrainMixin",
+        "client.GuiGameOverMixin",
         "client.GuiIngameForgeMixin",
         "client.GuiIngameMixin",
         "client.GuiMainMenuMixin",

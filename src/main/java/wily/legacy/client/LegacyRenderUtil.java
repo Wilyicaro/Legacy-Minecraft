@@ -168,6 +168,15 @@ public final class LegacyRenderUtil {
         GL11.glDisable(GL11.GL_SCISSOR_TEST);
     }
 
+    public static void drawOutlinedString(FontRenderer font, String text, float outline) {
+        for (int x = -1; x <= 1; x++) {
+            for (int y = -1; y <= 1; y++) {
+                if (x != 0 || y != 0) font.drawString(text, x * outline, y * outline, 0xFF000000, false);
+            }
+        }
+        font.drawString(text, 0.0f, 0.0f, 0xFFFFFFFF, false);
+    }
+
     public static void drawAutoSavingIcon(int x, int y) {
         GlStateManager.enableBlend();
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);

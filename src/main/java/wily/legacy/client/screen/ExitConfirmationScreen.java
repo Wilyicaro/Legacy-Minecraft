@@ -9,16 +9,16 @@ public class ExitConfirmationScreen extends LegacyConfirmationScreen {
     public ExitConfirmationScreen(GuiScreen parent) {
         super(parent, I18n.format("menu.quit"), I18n.format(Minecraft.getMinecraft().world == null ? "legacy.menu.gameExitMessage" : "legacy.menu.server_exit_message"), 97, 68);
         addButton(I18n.format("gui.cancel"), this::close);
-        addButton(I18n.format("menu.quit"), this::exit);
+        addButton(I18n.format("menu.quit"), () -> exit(mc));
     }
 
-    private void exit() {
-        if (mc.world == null) {
-            mc.shutdown();
+    public static void exit(Minecraft minecraft) {
+        if (minecraft.world == null) {
+            minecraft.shutdown();
             return;
         }
-        mc.world.sendQuittingDisconnectingPacket();
-        mc.loadWorld(null);
-        mc.displayGuiScreen(new GuiMainMenu());
+        minecraft.world.sendQuittingDisconnectingPacket();
+        minecraft.loadWorld(null);
+        minecraft.displayGuiScreen(new GuiMainMenu());
     }
 }
