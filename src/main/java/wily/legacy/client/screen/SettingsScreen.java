@@ -1,6 +1,8 @@
 package wily.legacy.client.screen;
 
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.resources.I18n;
+import wily.legacy.client.LegacyOptions;
 
 public class SettingsScreen extends LegacyMenuScreen {
     public SettingsScreen(GuiScreen parent) {
@@ -13,6 +15,9 @@ public class SettingsScreen extends LegacyMenuScreen {
         addMenuButton("legacy.menu.audio", () -> new AudioScreen(this));
         addMenuButton("legacy.menu.graphics", () -> new GraphicsScreen(this));
         addMenuButton("legacy.menu.user_interface", () -> new UserInterfaceScreen(this));
-        addMenuButton("legacy.menu.reset_defaults", null);
+        addMenuButton("legacy.menu.reset_defaults", () -> LegacyConfirmationScreen.confirm(this, I18n.format("legacy.menu.reset_settings"), I18n.format("legacy.menu.reset_message"), () -> {
+            LegacyOptions.resetSettings();
+            mc.displayGuiScreen(this);
+        }));
     }
 }

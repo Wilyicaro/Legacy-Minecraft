@@ -7,7 +7,12 @@ import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
+import java.util.function.IntSupplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.GameSettings;
+import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.util.EnumHandSide;
+import net.minecraft.util.SoundCategory;
 
 public final class LegacyOptions {
     private static final Path FILE = Minecraft.getMinecraft().gameDir.toPath().resolve("config").resolve("legacy4j.properties");
@@ -73,28 +78,82 @@ public final class LegacyOptions {
         Properties properties = new Properties();
         try (Reader reader = Files.newBufferedReader(FILE)) {
             properties.load(reader);
-            gamma = Math.max(0.0f, Math.min(1.0f, Float.parseFloat(properties.getProperty("gamma", "0.5"))));
-            overrideTerrainFogStart = Boolean.parseBoolean(properties.getProperty("overrideTerrainFogStart", "true"));
-            terrainFogStart = Math.max(2, Math.min(32, Integer.parseInt(properties.getProperty("terrainFogStart", "4"))));
-            overrideTerrainFogEnd = Boolean.parseBoolean(properties.getProperty("overrideTerrainFogEnd", "true"));
-            terrainFogEnd = Math.max(2, Math.min(32, Integer.parseInt(properties.getProperty("terrainFogEnd", "16"))));
-            unlinkMusicFromMasterVolume = Boolean.parseBoolean(properties.getProperty("unlinkMusicFromMasterVolume", "true"));
-            displayHUD = Boolean.parseBoolean(properties.getProperty("displayHUD", "true"));
-            displayHand = Boolean.parseBoolean(properties.getProperty("displayHand", "true"));
-            displayGameMessages = Boolean.parseBoolean(properties.getProperty("displayGameMessages", "true"));
-            titleScreenVersionText = Boolean.parseBoolean(properties.getProperty("titleScreenVersionText", "false"));
-            hudScale = Math.max(1, Math.min(3, Integer.parseInt(properties.getProperty("hudScale", "2"))));
-            hudOpacity = Math.max(0.0f, Math.min(1.0f, Float.parseFloat(properties.getProperty("hudOpacity", "0.8"))));
-            hudDistance = Math.max(0.0f, Math.min(1.0f, Float.parseFloat(properties.getProperty("hudDistance", "1.0"))));
-            animatedCharacter = Boolean.parseBoolean(properties.getProperty("animatedCharacter", "true"));
-            smoothAnimatedCharacter = Boolean.parseBoolean(properties.getProperty("smoothAnimatedCharacter", "false"));
-            skipInitialSaveWarning = Boolean.parseBoolean(properties.getProperty("skipInitialSaveWarning", "false"));
-            skipIntro = Boolean.parseBoolean(properties.getProperty("skipIntro", "false"));
-            legacyLoadingAndConnecting = Boolean.parseBoolean(properties.getProperty("legacyLoadingAndConnecting", "true"));
-            globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
+            read(properties);
         } catch (IOException | NumberFormatException exception) {
             Legacy4J.LOGGER.warn("Failed to load {}", FILE, exception);
         }
+    }
+
+    private static void read(Properties properties) {
+        gamma = Math.max(0.0f, Math.min(1.0f, Float.parseFloat(properties.getProperty("gamma", "0.5"))));
+        overrideTerrainFogStart = Boolean.parseBoolean(properties.getProperty("overrideTerrainFogStart", "true"));
+        terrainFogStart = Math.max(2, Math.min(32, Integer.parseInt(properties.getProperty("terrainFogStart", "4"))));
+        overrideTerrainFogEnd = Boolean.parseBoolean(properties.getProperty("overrideTerrainFogEnd", "true"));
+        terrainFogEnd = Math.max(2, Math.min(32, Integer.parseInt(properties.getProperty("terrainFogEnd", "16"))));
+        unlinkMusicFromMasterVolume = Boolean.parseBoolean(properties.getProperty("unlinkMusicFromMasterVolume", "true"));
+        displayHUD = Boolean.parseBoolean(properties.getProperty("displayHUD", "true"));
+        displayHand = Boolean.parseBoolean(properties.getProperty("displayHand", "true"));
+        displayGameMessages = Boolean.parseBoolean(properties.getProperty("displayGameMessages", "true"));
+        titleScreenVersionText = Boolean.parseBoolean(properties.getProperty("titleScreenVersionText", "false"));
+        hudScale = Math.max(1, Math.min(3, Integer.parseInt(properties.getProperty("hudScale", "2"))));
+        hudOpacity = Math.max(0.0f, Math.min(1.0f, Float.parseFloat(properties.getProperty("hudOpacity", "0.8"))));
+        hudDistance = Math.max(0.0f, Math.min(1.0f, Float.parseFloat(properties.getProperty("hudDistance", "1.0"))));
+        animatedCharacter = Boolean.parseBoolean(properties.getProperty("animatedCharacter", "true"));
+        smoothAnimatedCharacter = Boolean.parseBoolean(properties.getProperty("smoothAnimatedCharacter", "false"));
+        skipInitialSaveWarning = Boolean.parseBoolean(properties.getProperty("skipInitialSaveWarning", "false"));
+        skipIntro = Boolean.parseBoolean(properties.getProperty("skipIntro", "false"));
+        legacyLoadingAndConnecting = Boolean.parseBoolean(properties.getProperty("legacyLoadingAndConnecting", "true"));
+        globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
+    }
+
+    public static void resetSettings() {
+        read(new Properties());
+        save();
+        Minecraft minecraft = Minecraft.getMinecraft();
+        GameSettings settings = minecraft.gameSettings;
+        for (KeyBinding key : settings.keyBindings) key.setToDefault();
+        KeyBinding.resetKeyBindingArrayAndHash();
+        for (SoundCategory category : SoundCategory.values()) settings.setSoundLevel(category, 1.0f);
+        reset(settings, GameSettings.Options.SENSITIVITY, 0.5f);
+        reset(settings, GameSettings.Options.FOV, 70.0f);
+        reset(settings, GameSettings.Options.GAMMA, 0.0f);
+        reset(settings, GameSettings.Options.FRAMERATE_LIMIT, 120.0f);
+        reset(settings, GameSettings.Options.RENDER_DISTANCE, minecraft.isJava64bit() ? 12.0f : 8.0f);
+        reset(settings, GameSettings.Options.MIPMAP_LEVELS, 4.0f);
+        reset(settings, GameSettings.Options.AUTO_JUMP, true);
+        reset(settings, GameSettings.Options.VIEW_BOBBING, true);
+        reset(settings, GameSettings.Options.INVERT_MOUSE, false);
+        reset(settings, GameSettings.Options.TOUCHSCREEN, false);
+        reset(settings, GameSettings.Options.REALMS_NOTIFICATIONS, true);
+        reset(settings, GameSettings.Options.SNOOPER_ENABLED, true);
+        reset(settings, GameSettings.Options.SHOW_SUBTITLES, false);
+        reset(settings, GameSettings.Options.USE_FULLSCREEN, false);
+        reset(settings, GameSettings.Options.ENABLE_VSYNC, true);
+        reset(settings, GameSettings.Options.ENTITY_SHADOWS, true);
+        reset(settings, GameSettings.Options.USE_VBO, true);
+        reset(settings, GameSettings.Options.ANAGLYPH, false);
+        reset(settings, GameSettings.Options.FORCE_UNICODE_FONT, false);
+        reset(settings, GameSettings.Options.GRAPHICS, () -> settings.fancyGraphics ? 1 : 0, 1);
+        reset(settings, GameSettings.Options.MAIN_HAND, () -> settings.mainHand.ordinal(), EnumHandSide.RIGHT.ordinal());
+        reset(settings, GameSettings.Options.GUI_SCALE, () -> settings.guiScale, 0);
+        reset(settings, GameSettings.Options.PARTICLES, () -> settings.particleSetting, 0);
+        reset(settings, GameSettings.Options.RENDER_CLOUDS, () -> settings.clouds, 2);
+        reset(settings, GameSettings.Options.AMBIENT_OCCLUSION, () -> settings.ambientOcclusion, 2);
+        reset(settings, GameSettings.Options.ATTACK_INDICATOR, () -> settings.attackIndicator, 1);
+        reset(settings, GameSettings.Options.NARRATOR, () -> settings.narrator, 0);
+        settings.saveOptions();
+    }
+
+    private static void reset(GameSettings settings, GameSettings.Options option, float value) {
+        if (settings.getOptionFloatValue(option) != value) settings.setOptionFloatValue(option, value);
+    }
+
+    private static void reset(GameSettings settings, GameSettings.Options option, boolean value) {
+        if (settings.getOptionOrdinalValue(option) != value) settings.setOptionValue(option, 1);
+    }
+
+    private static void reset(GameSettings settings, GameSettings.Options option, IntSupplier current, int value) {
+        for (int i = 0; i < 4 && current.getAsInt() != value; i++) settings.setOptionValue(option, 1);
     }
 
     public static void save() {
