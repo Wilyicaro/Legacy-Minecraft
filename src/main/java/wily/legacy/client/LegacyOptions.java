@@ -28,6 +28,7 @@ public final class LegacyOptions {
     public static boolean smoothAnimatedCharacter = false;
     public static boolean skipIntro = false;
     public static boolean skipInitialSaveWarning = false;
+    public static boolean legacyLoadingAndConnecting = true;
     public static String globalLeaderboardsEndpoint = "https://l4j-global-leaderboards-api.creepereater201.workers.dev";
 
     static {
@@ -89,6 +90,7 @@ public final class LegacyOptions {
             smoothAnimatedCharacter = Boolean.parseBoolean(properties.getProperty("smoothAnimatedCharacter", "false"));
             skipInitialSaveWarning = Boolean.parseBoolean(properties.getProperty("skipInitialSaveWarning", "false"));
             skipIntro = Boolean.parseBoolean(properties.getProperty("skipIntro", "false"));
+            legacyLoadingAndConnecting = Boolean.parseBoolean(properties.getProperty("legacyLoadingAndConnecting", "true"));
             globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         } catch (IOException | NumberFormatException exception) {
             Legacy4J.LOGGER.warn("Failed to load {}", FILE, exception);
@@ -114,6 +116,7 @@ public final class LegacyOptions {
         properties.setProperty("smoothAnimatedCharacter", Boolean.toString(smoothAnimatedCharacter));
         properties.setProperty("skipInitialSaveWarning", Boolean.toString(skipInitialSaveWarning));
         properties.setProperty("skipIntro", Boolean.toString(skipIntro));
+        properties.setProperty("legacyLoadingAndConnecting", Boolean.toString(legacyLoadingAndConnecting));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         try {
             Files.createDirectories(FILE.getParent());

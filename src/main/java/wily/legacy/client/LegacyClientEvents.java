@@ -4,6 +4,7 @@ import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiChat;
+import net.minecraft.client.gui.GuiDownloadTerrain;
 import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.gui.GuiLanguage;
 import net.minecraft.client.gui.GuiMainMenu;
@@ -108,6 +109,7 @@ public class LegacyClientEvents {
     @SubscribeEvent
     public void onGuiOpen(GuiOpenEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
+        if (!(event.getGui() instanceof GuiDownloadTerrain)) LegacyLoading.clearDimensionChange();
         if (event.getGui() instanceof GuiMainMenu && !introShown) {
             introShown = true;
             GuiScreen first = LegacyOptions.skipInitialSaveWarning ? event.getGui() : new SaveInfoScreen(event.getGui());
