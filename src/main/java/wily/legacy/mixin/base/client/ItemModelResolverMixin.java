@@ -36,7 +36,7 @@ public class ItemModelResolverMixin {
                 )
             )
         ) {
-            return (T) Legacy4J.createModLocation("locked_map");
+            return (T) Legacy4J.identifier("locked_map");
         }
         T value = original.call(stack, dataComponentType);
         return dataComponentType == DataComponents.ITEM_MODEL && 
@@ -44,6 +44,6 @@ public class ItemModelResolverMixin {
             "minecraft".equals(identifier.getNamespace()) &&
             LegacyOptions.bedrockBedModels.isPresentAnd(Boolean::booleanValue) &&
             OVERRIDE_MODEL_TYPES.contains(identifier.getPath()) ?
-                (T) Legacy4J.createModLocation(identifier.getPath()) : value;
+                (T) Legacy4J.identifier(identifier.getPath()) : value;
     }
 }

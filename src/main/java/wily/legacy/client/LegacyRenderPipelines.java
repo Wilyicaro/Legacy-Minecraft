@@ -20,14 +20,14 @@ import wily.legacy.Legacy4J;
 import java.util.Optional;
 
 public class LegacyRenderPipelines {
-    public static final RenderPipeline LEGACY_SKY = RenderPipelinesAccessor.register(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET).withLocation(Legacy4J.createModLocation("pipeline/sky")).withVertexShader("core/sky").withFragmentShader("core/sky")
+    public static final RenderPipeline LEGACY_SKY = RenderPipelinesAccessor.register(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET).withLocation(Legacy4J.identifier("pipeline/sky")).withVertexShader("core/sky").withFragmentShader("core/sky")
             .withVertexBinding(0, DefaultVertexFormat.POSITION)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withColorTargetState(ColorTargetState.DEFAULT)
             .build());
     public static final RenderPipeline LEGACY_HURT_FLASH = RenderPipelinesAccessor.register(
             RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
-                    .withLocation(Legacy4J.createModLocation("pipeline/hurt_flash"))
+                    .withLocation(Legacy4J.identifier("pipeline/hurt_flash"))
                     .withShaderDefine("ALPHA_CUTOUT", 0.1F)
                     .withShaderDefine("NO_OVERLAY")
                     .withShaderDefine("PER_FACE_LIGHTING")
@@ -44,17 +44,17 @@ public class LegacyRenderPipelines {
     public static final CloudPipeline LEGACY_PACK_CLOUDS_INSIDE = cloudPipeline("pack_clouds_inside", "core/clouds", false);
     public static final RenderPipeline GAMMA = RenderPipelinesAccessor.register(
             RenderPipeline.builder(RenderPipelines.POST_PROCESSING_SNIPPET)
-                    .withLocation(Legacy4J.createModLocation("pipeline/gamma"))
+                    .withLocation(Legacy4J.identifier("pipeline/gamma"))
                     .withBindGroupLayout(BindGroupLayout.builder().withUniform("InSampler", UniformType.COMBINED_IMAGE_SAMPLER).withUniform("GammaInfo", UniformType.UNIFORM_BUFFER).build())
                     .withVertexShader("core/screenquad")
-                    .withFragmentShader(Legacy4J.createModLocation("core/gamma"))
+                    .withFragmentShader(Legacy4J.identifier("core/gamma"))
                     .withColorTargetState(ColorTargetState.DEFAULT)
                     .build()
     );
 
     private static CloudPipeline cloudPipeline(String name, String fragmentShader, boolean cull) {
         RenderPipeline.Snippet snippet = RenderPipeline.builder()
-                .withVertexShader(Legacy4J.createModLocation("core/legacy_rendertype_clouds"))
+                .withVertexShader(Legacy4J.identifier("core/legacy_rendertype_clouds"))
                 .withFragmentShader(Identifier.parse(fragmentShader))
                 .withPrimitiveTopology(PrimitiveTopology.QUADS)
                 .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
@@ -63,12 +63,12 @@ public class LegacyRenderPipelines {
                 .withCull(cull)
                 .buildSnippet();
         RenderPipeline depth = RenderPipelinesAccessor.register(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET, snippet)
-                .withLocation(Legacy4J.createModLocation("pipeline/" + name + "_depth"))
+                .withLocation(Legacy4J.identifier("pipeline/" + name + "_depth"))
                 .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM, ColorTargetState.WRITE_NONE))
                 .withDepthStencilState(DepthStencilState.DEFAULT)
                 .build());
         RenderPipeline color = RenderPipelinesAccessor.register(RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET, snippet)
-                .withLocation(Legacy4J.createModLocation("pipeline/" + name))
+                .withLocation(Legacy4J.identifier("pipeline/" + name))
                 .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
                 .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
                 .build());

@@ -28,7 +28,7 @@ public class ShaderLoaderMixin {
     private static Identifier legacy$loadWaterShader(String namespace, String path, Operation<Identifier> original) {
         if (!namespace.equals("sodium") || !path.equals("blocks/block_layer_opaque")) return original.call(namespace, path);
         if (FactoryAPI.isModLoaded("iris") && IrisCompat.isShaderPackInUse()) return original.call(namespace, path);
-        Identifier modLocation = Legacy4J.createModLocation("core/sodium_terrain.vsh");
+        Identifier modLocation = Legacy4J.identifier("core/sodium_terrain.vsh");
         Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(modLocation.withPath(a -> "shaders/" + a));
         if (resource.isEmpty()) return original.call(namespace, path);
         try (Reader _ = resource.get().openAsReader()) {
