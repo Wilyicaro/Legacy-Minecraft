@@ -22,8 +22,14 @@ import net.minecraft.item.ItemShears;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemSword;
 import net.minecraft.item.ItemTool;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionEffect;
+import net.minecraft.potion.PotionType;
+import net.minecraft.potion.PotionUtils;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.opengl.GL11;
+
+import java.util.List;
 
 public final class LegacyRenderUtil {
     public static final ResourceLocation PANORAMA_DAY = new ResourceLocation("legacy", "textures/gui/title/panorama_day.png");
@@ -257,4 +263,33 @@ public final class LegacyRenderUtil {
             }
         }
     }
+
+	public static void renderPotionLevel(int i, int j, ItemStack itemStack) {
+		if (!LegacyOptions.legacyPotionsBar) return;
+		int potionLevel = Math.min(getPotionLevel(itemStack), 4);
+		if (potionLevel > 0) {
+			GlStateManager.disableLighting();
+			GlStateManager.disableDepth();
+			GlStateManager.disableTexture2D();
+			int x = i + 3;
+			int y = j + 13;
+			Gui.drawRect(x, y, x + 11, y + 2, -16777216);
+			for (int k = 0; k < potionLevel; k++) {
+				Gui.drawRect(x + k * 3, y, x + k * 3 + 2, y + 2, 0xFF00DDE5);
+			}
+			GlStateManager.enableTexture2D();
+			GlStateManager.enableLighting();
+			GlStateManager.enableDepth();
+		}
+	}
+
+	public static int getPotionLevel(ItemStack stack) {
+		PotionType potion = PotionUtils.getPotionFromItem(stack);
+		List<PotionEffect> customEffects = PotionUtils.getEffectsFromStack(stack);
+		if (potion.getRegistryName().getPath().equals("empty")) return customEffects.stream().mapToInt(PotionEffect::getAmplifier).max().orElse(-1) + 1;
+		if (potion.getRegistryName().getPath().startsWith("strong_")) return 2;
+		if (potion.getRegistryName().getPath().startsWith("long_")) return 3;
+		if (!customEffects.isEmpty()) return customEffects.stream().mapToInt(PotionEffect::getAmplifier).max().orElse(0) + 1;
+		return potion.getEffects().isEmpty() ? 0 : 1;
+	}
 }

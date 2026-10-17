@@ -1,5 +1,6 @@
 package wily.legacy.mixin.client;
 
+import wily.legacy.client.LegacyFont;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.screen.ExitConfirmationScreen;
@@ -98,6 +99,7 @@ public abstract class GuiMainMenuMixin extends GuiScreen {
     private void legacy$moveSplash(float x, float y, float z) {
         boolean sd = LegacyRenderUtil.isSD();
         GlStateManager.translate(x + (sd ? -12.0f : 33.0f), y - (sd ? 31.0f : 1.0f), z);
+		LegacyFont.disable();
     }
 
     @Redirect(method = "drawScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;scale(FFF)V"))
@@ -105,6 +107,11 @@ public abstract class GuiMainMenuMixin extends GuiScreen {
         float scale = LegacyRenderUtil.isSD() ? 0.75f : 1.5f;
         GlStateManager.scale(x * scale, y * scale, z);
     }
+
+	@Inject(method = "drawScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiMainMenu;drawCenteredString(Lnet/minecraft/client/gui/FontRenderer;Ljava/lang/String;III)V", shift = At.Shift.AFTER))
+	private void drawScreen(int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+		LegacyFont.enable();
+	}
 
     @Redirect(method = "drawScreen", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fml/common/FMLCommonHandler;getBrandings(Z)Ljava/util/List;", remap = false))
     private List<String> legacy$skipVersionText(FMLCommonHandler handler, boolean includeMinecraft) {

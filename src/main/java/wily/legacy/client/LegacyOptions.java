@@ -34,6 +34,8 @@ public final class LegacyOptions {
     public static boolean skipIntro = false;
     public static boolean skipInitialSaveWarning = false;
     public static boolean legacyLoadingAndConnecting = true;
+	public static boolean legacyPotionsBar = true;
+	public static boolean legacyFont = true;
     public static String globalLeaderboardsEndpoint = "https://l4j-global-leaderboards-api.creepereater201.workers.dev";
 
     static {
@@ -103,6 +105,8 @@ public final class LegacyOptions {
         skipInitialSaveWarning = Boolean.parseBoolean(properties.getProperty("skipInitialSaveWarning", "false"));
         skipIntro = Boolean.parseBoolean(properties.getProperty("skipIntro", "false"));
         legacyLoadingAndConnecting = Boolean.parseBoolean(properties.getProperty("legacyLoadingAndConnecting", "true"));
+		legacyPotionsBar = Boolean.parseBoolean(properties.getProperty("legacyPotionsBar", "true"));
+		legacyFont = Boolean.parseBoolean(properties.getProperty("legacyFont", "true"));
         globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
     }
 
@@ -176,6 +180,8 @@ public final class LegacyOptions {
         properties.setProperty("skipInitialSaveWarning", Boolean.toString(skipInitialSaveWarning));
         properties.setProperty("skipIntro", Boolean.toString(skipIntro));
         properties.setProperty("legacyLoadingAndConnecting", Boolean.toString(legacyLoadingAndConnecting));
+		properties.setProperty("legacyPotionsBar", Boolean.toString(legacyPotionsBar));
+		properties.setProperty("legacyFont", Boolean.toString(legacyFont));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         try {
             Files.createDirectories(FILE.getParent());

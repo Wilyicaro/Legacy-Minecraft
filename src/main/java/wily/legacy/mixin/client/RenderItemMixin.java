@@ -1,11 +1,18 @@
 package wily.legacy.mixin.client;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.RenderItem;
+import net.minecraft.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import wily.legacy.client.LegacyClientEvents;
+import wily.legacy.client.LegacyFont;
+import wily.legacy.client.LegacyRenderUtil;
 
 @Mixin(RenderItem.class)
 public abstract class RenderItemMixin {
@@ -25,4 +32,12 @@ public abstract class RenderItemMixin {
     private int legacy$fadeOverlay(int alpha) {
         return Math.round(alpha * LegacyClientEvents.hudAlpha);
     }
+
+	@WrapMethod(method = "renderItemOverlayIntoGUI")
+	private void renderItemOverlayIntoGUI(FontRenderer fr, ItemStack stack, int xPosition, int yPosition, String text, Operation<Void> original) {
+		LegacyFont.disable();
+		original.call(fr, stack, xPosition, yPosition, text);
+		LegacyRenderUtil.renderPotionLevel(xPosition, yPosition, stack);
+		LegacyFont.enable();
+	}
 }
