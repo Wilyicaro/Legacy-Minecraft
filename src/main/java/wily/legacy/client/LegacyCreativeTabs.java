@@ -11,6 +11,8 @@ import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.IResource;
+import net.minecraft.client.resources.IResourceManager;
+import net.minecraft.client.resources.IResourceManagerReloadListener;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentData;
 import net.minecraft.entity.EntityList;
@@ -22,41 +24,12 @@ import net.minecraft.nbt.JsonToNBT;
 import net.minecraft.potion.PotionType;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.util.ResourceLocation;
+import net.minecraftforge.client.resource.ISelectiveResourceReloadListener;
 import wily.legacy.Legacy4J;
 
-public final class LegacyCreativeTabs {
+public final class LegacyCreativeTabs implements IResourceManagerReloadListener {
     private static final ResourceLocation LOCATION = new ResourceLocation("legacy", "creative_tabs.json");
-    private static List<Tab> tabs;
-
-    private LegacyCreativeTabs() {
-    }
-
-    public static List<Tab> get() {
-        if (tabs == null) tabs = load();
-        return tabs;
-    }
-
-    private static List<Tab> load() {
-        List<Tab> loaded = new ArrayList<>();
-        List<String> skipped = new ArrayList<>();
-        try (IResource resource = Minecraft.getMinecraft().getResourceManager().getResource(LOCATION); Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8)) {
-            for (JsonElement element : new JsonParser().parse(reader).getAsJsonArray()) {
-                JsonObject tab = element.getAsJsonObject();
-                List<ItemStack> items = new ArrayList<>();
-                for (JsonElement entry : tab.getAsJsonArray("items")) {
-                    ItemStack stack = parse(entry);
-                    if (stack.isEmpty()) skipped.add(entry.toString());
-                    else items.add(stack);
-                }
-                String icon = tab.get("icon").getAsString();
-                loaded.add(new Tab(tab.get("name").getAsString(), new ResourceLocation("legacy", "textures/gui/icon/" + icon + ".png"), new ResourceLocation("legacy", "textures/gui/icon/" + icon + "_small.png"), Collections.unmodifiableList(items)));
-            }
-        } catch (Exception exception) {
-            Legacy4J.LOGGER.warn("Failed to load {}", LOCATION, exception);
-        }
-        if (!skipped.isEmpty()) Legacy4J.LOGGER.warn("Skipped {} unknown creative tab entries: {}", skipped.size(), skipped);
-        return loaded;
-    }
+    public final List<Tab> tabs = new ArrayList<>();
 
     private static ItemStack parse(JsonElement entry) {
         try {
@@ -92,7 +65,29 @@ public final class LegacyCreativeTabs {
         return item == null ? ItemStack.EMPTY : new ItemStack(item, 1, parts.length > 2 ? Integer.parseInt(parts[2]) : 0);
     }
 
-    public static final class Tab {
+	@Override
+	public void onResourceManagerReload(IResourceManager resourceManager) {
+		tabs.clear();
+		List<String> skipped = new ArrayList<>();
+		try (IResource resource = Minecraft.getMinecraft().getResourceManager().getResource(LOCATION); Reader reader = new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8)) {
+			for (JsonElement element : new JsonParser().parse(reader).getAsJsonArray()) {
+				JsonObject tab = element.getAsJsonObject();
+				List<ItemStack> items = new ArrayList<>();
+				for (JsonElement entry : tab.getAsJsonArray("items")) {
+					ItemStack stack = parse(entry);
+					if (stack.isEmpty()) skipped.add(entry.toString());
+					else items.add(stack);
+				}
+				String icon = tab.get("icon").getAsString();
+				tabs.add(new Tab(tab.get("name").getAsString(), new ResourceLocation("legacy", "textures/gui/icon/" + icon + ".png"), new ResourceLocation("legacy", "textures/gui/icon/" + icon + "_small.png"), Collections.unmodifiableList(items)));
+			}
+		} catch (Exception exception) {
+			Legacy4J.LOGGER.warn("Failed to load {}", LOCATION, exception);
+		}
+		if (!skipped.isEmpty()) Legacy4J.LOGGER.warn("Skipped {} unknown creative tab entries: {}", skipped.size(), skipped);
+	}
+
+	public static final class Tab {
         public final String name;
         public final ResourceLocation icon;
         public final ResourceLocation smallIcon;

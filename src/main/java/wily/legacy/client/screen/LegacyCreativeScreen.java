@@ -14,6 +14,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
+import wily.legacy.Legacy4J;
 import wily.legacy.client.LegacyCreativeTabs;
 import wily.legacy.client.LegacyRenderUtil;
 
@@ -26,7 +27,7 @@ public class LegacyCreativeScreen extends GuiScreen {
     private static int selectedTab;
     private static int[] pages = new int[0];
     private final ItemStack[] grid = new ItemStack[50];
-    private List<LegacyCreativeTabs.Tab> tabs;
+    private final List<LegacyCreativeTabs.Tab> tabs = Legacy4J.creativeTabs.tabs;
     private Layout layout;
     private int panelX;
     private int panelY;
@@ -34,7 +35,6 @@ public class LegacyCreativeScreen extends GuiScreen {
 
     @Override
     public void initGui() {
-        tabs = LegacyCreativeTabs.get();
         if (pages.length != tabs.size()) pages = new int[tabs.size()];
         if (selectedTab >= tabs.size()) selectedTab = 0;
         mc.player.openContainer = mc.player.inventoryContainer;
