@@ -28,6 +28,7 @@ import net.minecraftforge.fml.common.ModContainer;
 import net.minecraftforge.fml.common.ModMetadata;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyListButton;
 
@@ -58,7 +59,7 @@ public class ModsScreen extends GuiScreen {
     @Override
     public void initGui() {
         if (mods.isEmpty()) fillMods();
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         panelWidth = sd ? 180 : 282;
         panelHeight = sd ? 180 : 243;
         panelX = (width - panelWidth) / 2 - 95;
@@ -83,7 +84,7 @@ public class ModsScreen extends GuiScreen {
     private void layoutList() {
         buttonList.clear();
         int listHeight = panelHeight - 21;
-        int buttonHeight = LegacyRenderUtil.isSD() ? 17 : 30;
+        int buttonHeight = LegacyOptions.getUIMode().isSD() ? 17 : 30;
         scroll = Math.max(0, Math.min(scroll, mods.size() - 1));
         canScrollDown = false;
         int y = 0;
@@ -205,7 +206,7 @@ public class ModsScreen extends GuiScreen {
         GlStateManager.enableBlend();
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
         LegacyRenderUtil.renderPanel(panelX, panelY, panelWidth, panelHeight, false);
-        LegacyRenderUtil.renderPanelRecess(panelX + 7, panelY + 7, panelWidth - 14, panelHeight - 14, LegacyRenderUtil.isSD());
+        LegacyRenderUtil.renderPanelRecess(panelX + 7, panelY + 7, panelWidth - 14, panelHeight - 14, LegacyOptions.getUIMode().isSD());
         super.drawScreen(mouseX, mouseY, partialTicks);
         LegacyRenderUtil.renderScrollArrows(panelX + 11, panelY + 11, panelWidth - 22, panelHeight - 21, scroll > 0, canScrollDown);
         fontRenderer.drawStringWithShadow("[X] " + I18n.format("legacy.menu.sorting", I18n.format(alphabetical ? "legacy.menu.sorting.alphabetical" : "legacy.options.none")), 16, height - 20, 0xFFFFFF);
@@ -278,7 +279,7 @@ public class ModsScreen extends GuiScreen {
 
         @Override
         protected void renderMessage(FontRenderer font, int color) {
-            int textX = x + getIconPos() + (LegacyRenderUtil.isSD() ? 8 : 10) + logo.getScaledWidth(getIconSize());
+            int textX = x + getIconPos() + (LegacyOptions.getUIMode().isSD() ? 8 : 10) + logo.getScaledWidth(getIconSize());
             LegacyRenderUtil.renderScrollingString(font, displayString, textX, y, x + width - 2, y + height, color, true);
         }
 

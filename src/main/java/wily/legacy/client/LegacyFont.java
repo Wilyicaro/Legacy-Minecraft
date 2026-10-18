@@ -13,11 +13,11 @@ public final class LegacyFont {
 	}
 
 	public static void enable() {
-		LegacyFont.enabled = true;
+		enabled = true;
 	}
 
 	public static void disable() {
-		LegacyFont.enabled = false;
+		enabled = false;
 	}
 
 	public static void applyShadowScale(float scale, Runnable fontRender) {

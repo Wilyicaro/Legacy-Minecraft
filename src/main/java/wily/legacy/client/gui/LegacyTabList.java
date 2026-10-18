@@ -8,6 +8,7 @@ import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.init.SoundEvents;
 import net.minecraft.util.ResourceLocation;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 
 public class LegacyTabList {
@@ -57,11 +58,11 @@ public class LegacyTabList {
     }
 
     private float getOffset(int index) {
-        return index == selected ? 0.0f : LegacyRenderUtil.isSD() ? 1.4f : 4.0f;
+        return index == selected ? 0.0f : LegacyOptions.getUIMode().isSD() ? 1.4f : 4.0f;
     }
 
     private void renderTab(FontRenderer font, int index) {
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         boolean high = index == selected;
         int tabX = x + index * tabWidth;
         int type = index == 0 ? 0 : index == labels.size() - 1 ? 2 : 1;

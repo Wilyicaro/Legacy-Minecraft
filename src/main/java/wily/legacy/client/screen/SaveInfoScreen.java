@@ -6,6 +6,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import org.lwjgl.input.Keyboard;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyPanelButton;
 
@@ -25,7 +26,7 @@ public class SaveInfoScreen extends GuiScreen {
 
     @Override
     public void initGui() {
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         lines = fontRenderer.listFormattedStringToWidth(I18n.format("legacy.menu.autoSave_message").replace("\\n", "\n"), sd ? 176 : 220);
         panelWidth = sd ? 200 : 275;
         panelHeight = (sd ? 92 : 130) + lines.size() * (sd ? 8 : 12);
@@ -46,7 +47,7 @@ public class SaveInfoScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         LegacyRenderUtil.renderDefaultBackground(this);
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);

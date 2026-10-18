@@ -26,6 +26,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import wily.legacy.Legacy4J;
 import wily.legacy.client.LegacyAlbums;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.WorldOptions;
 import wily.legacy.client.gui.AlbumSelector;
@@ -89,7 +90,7 @@ public class LoadSaveScreen extends GuiScreen {
             moreOptionsButton = new LegacyPanelButton(I18n.format("legacy.menu.more_options"), () -> mc.displayGuiScreen(new WorldMoreOptionsScreen(this, options, false)));
             loadButton = new LegacyPanelButton(I18n.format("legacy.menu.load_save.load"), this::load);
         }
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         panelWidth = sd ? 170 : 245;
         panelHeight = sd ? 193 : 233;
         panelX = (width - panelWidth - AlbumSelector.getTooltipWidth()) / 2;
@@ -179,7 +180,7 @@ public class LoadSaveScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         LegacyRenderUtil.renderDefaultBackground(this, !sd);
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);

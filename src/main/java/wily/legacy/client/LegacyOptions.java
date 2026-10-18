@@ -1,5 +1,7 @@
 package wily.legacy.client;
 
+import net.minecraft.client.resources.I18n;
+import net.minecraft.util.IStringSerializable;
 import wily.legacy.Legacy4J;
 import java.io.IOException;
 import java.io.Reader;
@@ -36,6 +38,9 @@ public final class LegacyOptions {
     public static boolean legacyLoadingAndConnecting = true;
 	public static boolean legacyPotionsBar = true;
 	public static boolean legacyFont = true;
+	public static boolean legacyTooltips = true;
+	public static boolean legacyItemTooltipScaling = true;
+	public static UIMode uiMode = UIMode.AUTO;
     public static String globalLeaderboardsEndpoint = "https://l4j-global-leaderboards-api.creepereater201.workers.dev";
 
     static {
@@ -50,7 +55,7 @@ public final class LegacyOptions {
     }
 
     public static float getHUDScale() {
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = getUIMode().isSD();;
         switch (hudScale) {
             case 2:
                 return sd ? 1.0f : 1.5f;
@@ -74,6 +79,14 @@ public final class LegacyOptions {
     public static float getTerrainFogStartDistance() {
         return overrideTerrainFogStart ? getTerrainFogStart() * 16.0f : Minecraft.getMinecraft().gameSettings.renderDistanceChunks * 16 * 0.75f;
     }
+
+	public static UIMode getUIMode() {
+		if (uiMode == UIMode.AUTO) {
+			if (LegacyRenderUtil.getStandardHeight() == 1080) return UIMode.FHD;
+			return LegacyRenderUtil.getStandardHeight() > 540 ? UIMode.HD : UIMode.SD;
+		}
+		return uiMode;
+	}
 
     private static void load() {
         if (!Files.exists(FILE)) return;
@@ -107,6 +120,8 @@ public final class LegacyOptions {
         legacyLoadingAndConnecting = Boolean.parseBoolean(properties.getProperty("legacyLoadingAndConnecting", "true"));
 		legacyPotionsBar = Boolean.parseBoolean(properties.getProperty("legacyPotionsBar", "true"));
 		legacyFont = Boolean.parseBoolean(properties.getProperty("legacyFont", "true"));
+		legacyTooltips = Boolean.parseBoolean(properties.getProperty("legacyTooltips", "true"));
+		legacyItemTooltipScaling = Boolean.parseBoolean(properties.getProperty("legacyItemTooltipScaling", "true"));
         globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
     }
 
@@ -182,6 +197,8 @@ public final class LegacyOptions {
         properties.setProperty("legacyLoadingAndConnecting", Boolean.toString(legacyLoadingAndConnecting));
 		properties.setProperty("legacyPotionsBar", Boolean.toString(legacyPotionsBar));
 		properties.setProperty("legacyFont", Boolean.toString(legacyFont));
+		properties.setProperty("legacyTooltips", Boolean.toString(legacyTooltips));
+		properties.setProperty("legacyItemTooltipScaling", Boolean.toString(legacyItemTooltipScaling));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         try {
             Files.createDirectories(FILE.getParent());
@@ -192,4 +209,44 @@ public final class LegacyOptions {
             Legacy4J.LOGGER.warn("Failed to save {}", FILE, exception);
         }
     }
+
+	public enum UIMode implements IStringSerializable {
+		AUTO("auto"),
+		FHD("fhd"),
+		HD("hd"),
+		SD("sd");
+
+		private final String name;
+		private final String translateKey;
+
+		UIMode(String name) {
+			this.name = name;
+			this.translateKey = "legacy.options.uiMode.";
+		}
+
+		public String getDisplayName() {
+			return I18n.format(translateKey);
+		}
+
+		public boolean isFHD() {
+			return this == FHD;
+		}
+
+		public boolean isHD() {
+			return this == HD;
+		}
+
+		public boolean isSD() {
+			return this == SD;
+		}
+
+		public boolean isHDOrLower() {
+			return isHD() || isSD();
+		}
+
+		@Override
+		public String getName() {
+			return name;
+		}
+	}
 }

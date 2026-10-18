@@ -8,6 +8,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
 import wily.legacy.client.LegacyAlbums;
 import wily.legacy.client.LegacyAlbums.Album;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 
 public class AlbumSelector extends LegacyWidget {
@@ -24,7 +25,7 @@ public class AlbumSelector extends LegacyWidget {
     }
 
     public static int getTooltipWidth() {
-        return LegacyRenderUtil.isSD() ? 105 : 161;
+        return LegacyOptions.getUIMode().isSD() ? 105 : 161;
     }
 
     public void select(String id) {
@@ -87,7 +88,7 @@ public class AlbumSelector extends LegacyWidget {
     }
 
     public void renderTooltipBox(FontRenderer font, int boxX, int boxY, int boxWidth, int boxHeight) {
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         Album album = getSelected();
         int lineHeight = sd ? 9 : 12;
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);

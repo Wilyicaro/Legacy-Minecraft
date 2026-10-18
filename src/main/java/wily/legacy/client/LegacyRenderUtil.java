@@ -56,13 +56,9 @@ public final class LegacyRenderUtil {
         return Math.round(Minecraft.getMinecraft().displayHeight / 180f) * 180;
     }
 
-    public static boolean isSD() {
-        return getStandardHeight() <= 540;
-    }
-
-    public static boolean isFHD() {
-        return getStandardHeight() == 1080;
-    }
+	public static float getTextScale() {
+		return LegacyOptions.legacyItemTooltipScaling && LegacyOptions.getUIMode().isFHD() ? 2 / 3f : 1.0f;
+	}
 
     public static void renderPanel(int x, int y, int width, int height, boolean thin) {
         if (thin) blitNineSlice(PANEL, x, y, width, height, 48, 48, 8, 8, 8, 8, 2.0f);
@@ -86,23 +82,23 @@ public final class LegacyRenderUtil {
     }
 
     public static int getAutoGuiScale() {
-        return Math.max(1, Math.round(getStandardHeight() / (isSD() ? 240.0f : 360.0f)));
+        return Math.max(1, Math.round(getStandardHeight() / (LegacyOptions.getUIMode().isSD() ? 240.0f : 360.0f)));
     }
 
     public static float getLogoScale() {
-        return isSD() ? 321 / 571f : 1.0f;
+        return LegacyOptions.getUIMode().isSD() ? 321 / 571f : 1.0f;
     }
 
     public static int getMenuTop(int screenHeight) {
-        return isSD() ? 55 : screenHeight / 3 + 5;
+        return LegacyOptions.getUIMode().isSD() ? 55 : screenHeight / 3 + 5;
     }
 
     public static int getMenuButtonPitch() {
-        return isSD() ? 22 : 25;
+        return LegacyOptions.getUIMode().isSD() ? 22 : 25;
     }
 
     public static GuiButton createMenuButton(int id, int screenWidth, int y, String label) {
-        boolean sd = isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();
         int width = sd ? 135 : 225;
         return new GuiButton(id, sd ? (screenWidth - width) / 2 : screenWidth / 2 - 112, y, width, sd ? 18 : 20, label);
     }

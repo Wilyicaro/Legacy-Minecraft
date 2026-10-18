@@ -15,6 +15,7 @@ import net.minecraftforge.client.resource.VanillaResourceType;
 import net.minecraftforge.fml.client.FMLClientHandler;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyWidget;
 import wily.legacy.client.gui.TickBox;
@@ -47,7 +48,7 @@ public class LegacyLanguageScreen extends GuiScreen {
             for (Language language : mc.getLanguageManager().getLanguages()) languages.add(new LanguageButton(language.toString(), language.getLanguageCode()));
             forceUnicodeFont = TickBox.of(mc.gameSettings, Options.FORCE_UNICODE_FONT);
         }
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         panelWidth = 255;
         panelHeight = sd ? 170 : 240;
         panelX = (width - panelWidth) / 2;
@@ -62,7 +63,7 @@ public class LegacyLanguageScreen extends GuiScreen {
         buttonList.clear();
         buttonList.add(forceUnicodeFont);
         int listHeight = panelHeight - 46;
-        int spacing = LegacyRenderUtil.isSD() ? 2 : 3;
+        int spacing = LegacyOptions.getUIMode().isSD() ? 2 : 3;
         canScrollDown = false;
         int y = 0;
         for (int i = scroll; i < languages.size(); i++) {
@@ -120,7 +121,7 @@ public class LegacyLanguageScreen extends GuiScreen {
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
         LegacyRenderUtil.renderPanel(panelX, panelY, panelWidth, panelHeight, false);
-        LegacyRenderUtil.renderPanelRecess(panelX + 6, panelY + 24, panelWidth - 12, panelHeight - 34, LegacyRenderUtil.isSD());
+        LegacyRenderUtil.renderPanelRecess(panelX + 6, panelY + 24, panelWidth - 12, panelHeight - 34, LegacyOptions.getUIMode().isSD());
         super.drawScreen(mouseX, mouseY, partialTicks);
         LegacyRenderUtil.renderScrollArrows(panelX + 10, panelY + 30, panelWidth - 20, panelHeight - 46, scroll > 0, canScrollDown);
     }

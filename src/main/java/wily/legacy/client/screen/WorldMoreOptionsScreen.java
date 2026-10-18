@@ -12,6 +12,7 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.WorldOptions;
 import wily.legacy.client.gui.LegacySlider;
@@ -49,7 +50,7 @@ public class WorldMoreOptionsScreen extends GuiScreen {
             seedField.setText(options.seed);
             addOptions();
         }
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         panelWidth = sd ? 176 : 244;
         panelHeight = sd ? 156 : 199;
         panelX = (width - panelWidth) / 2;
@@ -101,7 +102,7 @@ public class WorldMoreOptionsScreen extends GuiScreen {
         int tab = tabList.getSelected();
         List<LegacyWidget> list = lists.get(tab);
         int listHeight = panelHeight - 20;
-        int spacing = LegacyRenderUtil.isSD() ? 2 : 3;
+        int spacing = LegacyOptions.getUIMode().isSD() ? 2 : 3;
         scroll[tab] = Math.max(0, Math.min(scroll[tab], list.size() - 1));
         canScrollDown = false;
         int y = 0;
@@ -162,7 +163,7 @@ public class WorldMoreOptionsScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         LegacyRenderUtil.renderDefaultBackground(this, false);
         tabList.renderUnselected(fontRenderer);
         GlStateManager.enableBlend();
@@ -176,7 +177,7 @@ public class WorldMoreOptionsScreen extends GuiScreen {
 
     private static class Label extends LegacyWidget {
         private Label(String message) {
-            super(message.isEmpty() ? 9 : LegacyRenderUtil.isSD() ? 9 : 13, message);
+            super(message.isEmpty() ? 9 : LegacyOptions.getUIMode().isSD() ? 9 : 13, message);
         }
 
         @Override

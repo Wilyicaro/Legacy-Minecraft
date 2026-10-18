@@ -1,23 +1,19 @@
 package wily.legacy.client;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiChat;
-import net.minecraft.client.gui.GuiDownloadTerrain;
-import net.minecraft.client.gui.GuiIngameMenu;
-import net.minecraft.client.gui.GuiLanguage;
-import net.minecraft.client.gui.GuiMainMenu;
-import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.gui.GuiWorldSelection;
+import net.minecraft.client.gui.*;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.gui.inventory.GuiContainerCreative;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.text.ChatType;
-import net.minecraftforge.client.event.ClientChatReceivedEvent;
-import net.minecraftforge.client.event.GuiOpenEvent;
-import net.minecraftforge.client.event.RenderGameOverlayEvent;
-import net.minecraftforge.client.event.RenderHandEvent;
+import net.minecraftforge.client.event.*;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.GuiModList;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -39,7 +35,7 @@ public class LegacyClientEvents {
 
     @SubscribeEvent
     public void onRenderOverlay(RenderGameOverlayEvent.Pre event) {
-        if (event.getType() == RenderGameOverlayEvent.ElementType.ALL && (!LegacyOptions.displayHUD || !canDisplayHUD())) event.setCanceled(true);
+        if ((event.getType() == RenderGameOverlayEvent.ElementType.ALL && (!LegacyOptions.displayHUD || !canDisplayHUD())) || event.getType() == RenderGameOverlayEvent.ElementType.VIGNETTE) event.setCanceled(true);
         else if (event.getType() == RenderGameOverlayEvent.ElementType.HOTBAR) AnimatedCharacterRenderer.render(event.getPartialTicks());
     }
 
@@ -126,6 +122,153 @@ public class LegacyClientEvents {
             if ((minecraft.currentScreen instanceof GuiContainer || minecraft.currentScreen instanceof LegacyCreativeScreen) && minecraft.player != null && AnimatedCharacterRenderer.hasArmor(minecraft.player)) AnimatedCharacterRenderer.updateTime(1500);
         }
     }
+
+	@SubscribeEvent
+	public void preRenderTooltip(RenderTooltipEvent.Pre event) {
+		if (!LegacyOptions.legacyTooltips) return;
+		event.setCanceled(true);
+
+		int mouseX = event.getX();
+		int mouseY = event.getY();
+		int screenWidth = event.getScreenWidth();
+		int screenHeight = event.getScreenHeight();
+		int maxTextWidth = event.getMaxWidth();
+		FontRenderer font = event.getFontRenderer();
+		List<String> textLines = event.getLines();
+		ItemStack stack = event.getStack();
+
+		GlStateManager.disableRescaleNormal();
+		RenderHelper.disableStandardItemLighting();
+		GlStateManager.disableLighting();
+		GlStateManager.disableDepth();
+		int tooltipTextWidth = 0;
+
+		for (String textLine : textLines)
+		{
+			int textLineWidth = font.getStringWidth(textLine);
+
+			if (textLineWidth > tooltipTextWidth)
+			{
+				tooltipTextWidth = textLineWidth;
+			}
+		}
+
+		boolean needsWrap = false;
+
+		int titleLinesCount = 1;
+		int tooltipX = mouseX + 12;
+		if (tooltipX + tooltipTextWidth + 4 > screenWidth)
+		{
+			tooltipX = mouseX - 16 - tooltipTextWidth;
+			if (tooltipX < 4) // if the tooltip doesn't fit on the screen
+			{
+				if (mouseX > screenWidth / 2)
+				{
+					tooltipTextWidth = mouseX - 12 - 8;
+				}
+				else
+				{
+					tooltipTextWidth = screenWidth - 16 - mouseX;
+				}
+				needsWrap = true;
+			}
+		}
+
+		if (maxTextWidth > 0 && tooltipTextWidth > maxTextWidth)
+		{
+			tooltipTextWidth = maxTextWidth;
+			needsWrap = true;
+		}
+
+		if (needsWrap)
+		{
+			int wrappedTooltipWidth = 0;
+			List<String> wrappedTextLines = new ArrayList<String>();
+			for (int i = 0; i < textLines.size(); i++)
+			{
+				String textLine = textLines.get(i);
+				List<String> wrappedLine = font.listFormattedStringToWidth(textLine, tooltipTextWidth);
+				if (i == 0)
+				{
+					titleLinesCount = wrappedLine.size();
+				}
+
+				for (String line : wrappedLine)
+				{
+					int lineWidth = font.getStringWidth(line);
+					if (lineWidth > wrappedTooltipWidth)
+					{
+						wrappedTooltipWidth = lineWidth;
+					}
+					wrappedTextLines.add(line);
+				}
+			}
+			tooltipTextWidth = wrappedTooltipWidth;
+			textLines = wrappedTextLines;
+
+			if (mouseX > screenWidth / 2)
+			{
+				tooltipX = mouseX - 16 - tooltipTextWidth;
+			}
+			else
+			{
+				tooltipX = mouseX + 12;
+			}
+		}
+
+		int tooltipY = mouseY - 12;
+		int tooltipHeight = 8;
+
+		if (textLines.size() > 1)
+		{
+			tooltipHeight += (textLines.size() - 1) * 12;
+		}
+
+		if (tooltipY < 4)
+		{
+			tooltipY = 4;
+		}
+		else if (tooltipY + tooltipHeight + 4 > screenHeight)
+		{
+			tooltipY = screenHeight - tooltipHeight - 4;
+		}
+
+		float scale = LegacyRenderUtil.getTextScale();
+		int scaledWidth = Math.round(tooltipTextWidth * scale);
+		int scaledHeight = Math.round(tooltipHeight * scale);
+		switch (LegacyOptions.getUIMode()) {
+			case FHD:
+				LegacyRenderUtil.renderPointerPanel(tooltipX - 3, tooltipY - 4, scaledWidth + 7, scaledHeight + 9);
+				break;
+			case SD:
+				LegacyRenderUtil.renderPointerPanel(tooltipX - 3, tooltipY - 4, scaledWidth + 7, scaledHeight + 6);
+				break;
+			default:
+				LegacyRenderUtil.renderPointerPanel(tooltipX - 5, tooltipY - 7, scaledWidth + 11, scaledHeight + 13);
+		}
+
+		MinecraftForge.EVENT_BUS.post(new RenderTooltipEvent.PostBackground(stack, textLines, tooltipX, tooltipY, font, tooltipTextWidth, tooltipHeight));
+
+		GlStateManager.pushMatrix();
+		GlStateManager.translate(tooltipX, tooltipY, 0);
+		GlStateManager.scale(scale, scale, 1.0f);
+
+		int tooltipTop = tooltipY;
+
+		for (String line : textLines) {
+			font.drawString(line, 0, 0, -1);
+
+			GlStateManager.translate(0, 12, 0);
+		}
+		GlStateManager.popMatrix();
+
+		MinecraftForge.EVENT_BUS.post(new RenderTooltipEvent.PostText(stack, textLines, tooltipX, tooltipTop, font, tooltipTextWidth, tooltipHeight));
+
+		GlStateManager.enableLighting();
+		GlStateManager.enableDepth();
+		RenderHelper.enableStandardItemLighting();
+		GlStateManager.enableRescaleNormal();
+	}
 
     @SubscribeEvent
     public void onRenderHand(RenderHandEvent event) {

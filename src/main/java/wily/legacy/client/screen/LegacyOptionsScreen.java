@@ -49,7 +49,7 @@ public abstract class LegacyOptionsScreen extends GuiScreen {
         if (options.isEmpty()) addOptions();
         guiScale = mc.gameSettings.guiScale;
         if (advancedOptions == null) advancedOptions = createAdvancedOptions();
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         panelWidth = sd ? 180 : 250;
         panelHeight = sd ? height - 56 : 222;
         panelX = (width - panelWidth) / 2;
@@ -116,7 +116,7 @@ public abstract class LegacyOptionsScreen extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float delta) {
         LegacyRenderUtil.renderDefaultBackground(this);
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-        LegacyRenderUtil.renderPanel(panelX, panelY, panelWidth, panelHeight, LegacyRenderUtil.isSD() || LegacyRenderUtil.isFHD());
+        LegacyRenderUtil.renderPanel(panelX, panelY, panelWidth, panelHeight, LegacyOptions.getUIMode().isSD() || LegacyOptions.getUIMode().isFHD());
         super.drawScreen(mouseX, mouseY, delta);
         LegacyRenderUtil.renderScrollArrows(panelX + 10, panelY + 10, panelWidth - 20, panelHeight - 20, scroll > 0, canScrollDown);
         if (advancedOptions != null) fontRenderer.drawStringWithShadow("[O] " + I18n.format("legacy.action.show_advanced_options"), 16, height - 20, 0xFFFFFF);

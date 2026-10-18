@@ -9,6 +9,7 @@ import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.resources.I18n;
 import org.lwjgl.input.Keyboard;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyPanelButton;
 
@@ -63,7 +64,7 @@ public class LegacyConfirmationScreen extends GuiScreen {
 
     @Override
     public void initGui() {
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         if (parent != null) parent.setWorldAndResolution(mc, width, height);
         panelWidth = sd ? 144 : 230;
         int textWidth = panelWidth - (sd ? 12 : 30);
@@ -136,7 +137,7 @@ public class LegacyConfirmationScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         if (parent != null) parent.drawScreen(0, 0, partialTicks);
         drawGradientRect(0, 0, width, height, 0xC0101010, 0xD0101010);
         GlStateManager.enableBlend();

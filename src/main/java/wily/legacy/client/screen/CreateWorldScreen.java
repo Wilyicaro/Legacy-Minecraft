@@ -18,6 +18,7 @@ import net.minecraft.world.WorldType;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import wily.legacy.client.LegacyAlbums;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.WorldOptions;
 import wily.legacy.client.gui.AlbumSelector;
@@ -66,7 +67,7 @@ public class CreateWorldScreen extends GuiScreen {
             createButton = new LegacyPanelButton(I18n.format("selectWorld.create"), this::createWorld);
             createButton.enabledWhen(() -> !nameField.getText().trim().isEmpty());
         }
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         panelWidth = sd ? 180 : 245;
         panelHeight = sd ? 184 : 228;
         panelX = (width - panelWidth - AlbumSelector.getTooltipWidth()) / 2;
@@ -165,7 +166,7 @@ public class CreateWorldScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         LegacyRenderUtil.renderDefaultBackground(this, false);
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);

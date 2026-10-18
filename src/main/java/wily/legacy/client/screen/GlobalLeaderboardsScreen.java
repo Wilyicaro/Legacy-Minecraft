@@ -18,6 +18,7 @@ import wily.legacy.client.LegacyLeaderboards.Column;
 import wily.legacy.client.LegacyLeaderboards.Difficulty;
 import wily.legacy.client.LegacyLeaderboards.Listing;
 import wily.legacy.client.LegacyLeaderboards.Row;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 
 public class GlobalLeaderboardsScreen extends GuiScreen {
@@ -47,7 +48,7 @@ public class GlobalLeaderboardsScreen extends GuiScreen {
 
     @Override
     public void initGui() {
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         panelWidth = sd ? 328 : 568;
         panelHeight = sd ? 156 : 275;
         panelX = (width - panelWidth) / 2;
@@ -120,7 +121,7 @@ public class GlobalLeaderboardsScreen extends GuiScreen {
 
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         Board board = boards.get(selectedBoard);
         Listing listing = getListing();
         List<Row> rows = getRows(listing);

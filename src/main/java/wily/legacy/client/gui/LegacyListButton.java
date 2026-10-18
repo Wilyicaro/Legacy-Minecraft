@@ -3,6 +3,7 @@ package wily.legacy.client.gui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.renderer.GlStateManager;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 
 public abstract class LegacyListButton extends LegacyWidget {
@@ -13,11 +14,11 @@ public abstract class LegacyListButton extends LegacyWidget {
     }
 
     public int getIconSize() {
-        return LegacyRenderUtil.isSD() ? 11 : 20;
+        return LegacyOptions.getUIMode().isSD() ? 11 : 20;
     }
 
     public int getMessageOffset() {
-        return LegacyRenderUtil.isSD() ? 22 : 35;
+        return LegacyOptions.getUIMode().isSD() ? 22 : 35;
     }
 
     public int getIconPos() {

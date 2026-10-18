@@ -97,14 +97,14 @@ public abstract class GuiMainMenuMixin extends GuiScreen {
 
     @Redirect(method = "drawScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;translate(FFF)V"))
     private void legacy$moveSplash(float x, float y, float z) {
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         GlStateManager.translate(x + (sd ? -12.0f : 33.0f), y - (sd ? 31.0f : 1.0f), z);
 		LegacyFont.disable();
     }
 
     @Redirect(method = "drawScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;scale(FFF)V"))
     private void legacy$scaleSplash(float x, float y, float z) {
-        float scale = LegacyRenderUtil.isSD() ? 0.75f : 1.5f;
+        float scale = LegacyOptions.getUIMode().isSD() ? 0.75f : 1.5f;
         GlStateManager.scale(x * scale, y * scale, z);
     }
 

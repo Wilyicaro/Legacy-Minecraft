@@ -16,6 +16,7 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import wily.legacy.Legacy4J;
 import wily.legacy.client.LegacyCreativeTabs;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 
 public class LegacyCreativeScreen extends GuiScreen {
@@ -38,7 +39,7 @@ public class LegacyCreativeScreen extends GuiScreen {
         if (pages.length != tabs.size()) pages = new int[tabs.size()];
         if (selectedTab >= tabs.size()) selectedTab = 0;
         mc.player.openContainer = mc.player.inventoryContainer;
-        layout = LegacyRenderUtil.isSD() ? SD : HD;
+        layout = LegacyOptions.getUIMode().isSD() ? SD : HD;
         panelX = (width - layout.panelWidth) / 2;
         panelY = layout == SD ? (height - layout.panelHeight + 21) / 2 : Math.max(33, (height - 179) / 2);
         fillGrid();

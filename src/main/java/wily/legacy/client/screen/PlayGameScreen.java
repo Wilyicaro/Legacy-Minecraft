@@ -39,6 +39,7 @@ import org.apache.commons.io.FileUtils;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 import wily.legacy.Legacy4J;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyListButton;
 import wily.legacy.client.gui.LegacyTabList;
@@ -102,7 +103,7 @@ public class PlayGameScreen extends GuiScreen {
                 Legacy4J.LOGGER.warn("Unable to start LAN server detection: {}", exception.getMessage());
             }
         }
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         panelWidth = sd ? 201 : 300;
         panelHeight = sd ? 153 : Math.min(256, height - 52);
         panelX = (width - panelWidth) / 2;
@@ -138,7 +139,7 @@ public class PlayGameScreen extends GuiScreen {
         buttonList.clear();
         int tab = tabList.getSelected();
         List<LegacyListButton> list = lists.get(tab);
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         int listX = panelX + 15;
         int listY = panelY + 15;
         int listHeight = panelHeight - 30;
@@ -383,7 +384,7 @@ public class PlayGameScreen extends GuiScreen {
     @Override
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         tooltip = null;
-        boolean sd = LegacyRenderUtil.isSD();
+        boolean sd = LegacyOptions.getUIMode().isSD();;
         LegacyRenderUtil.renderDefaultBackground(this, false);
         tabList.renderUnselected(fontRenderer);
         GlStateManager.enableBlend();
