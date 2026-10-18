@@ -65,7 +65,7 @@ public class AlbumSelector extends LegacyWidget {
         }
         GlStateManager.pushMatrix();
         if (!hovered) GlStateManager.translate(0.4f, 0.4f, 0.0f);
-        font.drawString(displayString, x + 2, y, hovered ? 0xFFFFFF : LegacyRenderUtil.GRAY_TEXT, hovered);
+        font.drawString(displayString, x + 2, y, hovered ? 0xFFFFA0 : LegacyRenderUtil.GRAY_TEXT, hovered);
         GlStateManager.popMatrix();
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
         int arrowY = y + font.FONT_HEIGHT + (height - font.FONT_HEIGHT - 11) / 2;
