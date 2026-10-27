@@ -1,0 +1,16 @@
+{
+  "random.focus": {
+    "sounds": [
+      {
+        "name": "legacy:focus"
+      }
+    ]
+  },
+  "random.craft_fail": {
+    "sounds": [
+      {
+        "name": "legacy:craft_fail"
+      }
+    ]
+  }
+}

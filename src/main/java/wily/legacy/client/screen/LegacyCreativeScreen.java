@@ -221,7 +221,7 @@ public class LegacyCreativeScreen extends GuiScreen {
 
     @Override
     protected void keyTyped(char character, int keyCode) {
-        if (keyCode == Keyboard.KEY_ESCAPE || keyCode == mc.gameSettings.keyBindInventory.getKeyCode()) {
+        if (keyCode == Keyboard.KEY_ESCAPE || keyCode == mc.gameSettings.keyBindInventory.getKeyCode() || keyCode != 0 && keyCode == Legacy4J.keyCrafting.getKeyCode()) {
             mc.displayGuiScreen(null);
         } else if (keyCode == Keyboard.KEY_TAB && !tabs.isEmpty()) {
             selectedTab = (selectedTab + (isShiftKeyDown() ? tabs.size() - 1 : 1)) % tabs.size();

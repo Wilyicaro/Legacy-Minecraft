@@ -8,15 +8,25 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.*;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.gui.inventory.GuiContainerCreative;
+import net.minecraft.client.gui.inventory.GuiCrafting;
+import net.minecraft.client.gui.GuiRepair;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumActionResult;
+import net.minecraft.util.EnumHand;
+import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.text.ChatType;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.client.GuiModList;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.InputEvent;
+import org.lwjgl.input.Keyboard;
+import wily.legacy.Legacy4J;
+import wily.legacy.client.screen.LegacyCraftingScreen;
 import wily.legacy.client.screen.LegacyCreativeScreen;
 import wily.legacy.client.screen.LegacyIntroScreen;
 import wily.legacy.client.screen.LegacyLanguageScreen;
@@ -114,12 +124,13 @@ public class LegacyClientEvents {
             event.setGui(first);
         } else if (event.getGui() instanceof GuiIngameMenu) event.setGui(new LegacyPauseScreen());
         else if (event.getGui() instanceof GuiContainerCreative) event.setGui(new LegacyCreativeScreen());
+        else if (event.getGui() instanceof GuiCrafting) event.setGui(new LegacyCraftingScreen(((GuiCrafting) event.getGui()).inventorySlots));
         else if (event.getGui() instanceof GuiLanguage) event.setGui(new LegacyLanguageScreen(minecraft.currentScreen));
         else if (event.getGui() instanceof GuiModList) event.setGui(new ModsScreen(minecraft.currentScreen));
         else if (event.getGui() instanceof GuiWorldSelection) event.setGui(new PlayGameScreen(minecraft.currentScreen instanceof GuiMainMenu ? minecraft.currentScreen : new GuiMainMenu()));
         else if (event.getGui() == null && minecraft.world != null && minecraft.currentScreen != null && !(minecraft.currentScreen instanceof GuiChat)) {
             lastScreenClose = Minecraft.getSystemTime();
-            if ((minecraft.currentScreen instanceof GuiContainer || minecraft.currentScreen instanceof LegacyCreativeScreen) && minecraft.player != null && AnimatedCharacterRenderer.hasArmor(minecraft.player)) AnimatedCharacterRenderer.updateTime(1500);
+            if ((minecraft.currentScreen instanceof GuiContainer || minecraft.currentScreen instanceof LegacyCreativeScreen || minecraft.currentScreen instanceof LegacyCraftingScreen) && minecraft.player != null && AnimatedCharacterRenderer.hasArmor(minecraft.player)) AnimatedCharacterRenderer.updateTime(1500);
         }
     }
 
@@ -269,6 +280,31 @@ public class LegacyClientEvents {
 		RenderHelper.enableStandardItemLighting();
 		GlStateManager.enableRescaleNormal();
 	}
+
+    @SubscribeEvent
+    public void onKeyInput(InputEvent.KeyInputEvent event) {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        while (Legacy4J.keyCrafting.isPressed()) {
+            if (minecraft.player == null || minecraft.currentScreen != null || minecraft.player.isSpectator()) continue;
+            RayTraceResult hit = minecraft.objectMouseOver;
+            if (minecraft.playerController.isInCreativeMode()) {
+                minecraft.displayGuiScreen(new GuiContainerCreative(minecraft.player));
+            } else if (hit != null && hit.typeOfHit == RayTraceResult.Type.BLOCK && minecraft.world.getBlockState(hit.getBlockPos()).getBlock() == Blocks.CRAFTING_TABLE) {
+                if (minecraft.playerController.processRightClickBlock(minecraft.player, minecraft.world, hit.getBlockPos(), hit.sideHit, hit.hitVec, EnumHand.MAIN_HAND) == EnumActionResult.SUCCESS) minecraft.player.swingArm(EnumHand.MAIN_HAND);
+            } else {
+                minecraft.displayGuiScreen(LegacyCraftingScreen.playerCrafting(minecraft.player));
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void onGuiKeyInput(GuiScreenEvent.KeyboardInputEvent.Pre event) {
+        if (!(event.getGui() instanceof GuiContainer) || event.getGui() instanceof GuiRepair || !Keyboard.getEventKeyState()) return;
+        int key = Keyboard.getEventKey();
+        if (key == 0 || key != Legacy4J.keyCrafting.getKeyCode()) return;
+        Minecraft.getMinecraft().player.closeScreen();
+        event.setCanceled(true);
+    }
 
     @SubscribeEvent
     public void onRenderHand(RenderHandEvent event) {

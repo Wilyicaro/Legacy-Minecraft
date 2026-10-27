@@ -1,0 +1,113 @@
+[
+  {
+    "name": "legacy.container.tab.structures",
+    "icon": "structures",
+    "listing": [
+      {"group": "planks", "recipes": ["oak_planks", "birch_planks", "spruce_planks", "jungle_planks", "acacia_planks", "dark_oak_planks"]},
+      {"group": "stick", "recipes": ["stick", "ladder"]},
+      {"group": "compact_stone", "recipes": ["quartz_block", "chiseled_quartz_block", "pillar_quartz_block", "stonebrick", "chiseled_stonebrick", "mossy_stonebrick", "mossy_cobblestone", "red_nether_brick", "diorite", "granite", "andesite", "polished_diorite", "polished_granite", "polished_andesite", "purpur_pillar", "end_bricks"]},
+      {"group": "compact", "recipes": ["sandstone", "red_sandstone", "smooth_sandstone", "smooth_red_sandstone", "chiseled_sandstone", "chiseled_red_sandstone", "nether_brick", "coarse_dirt", "prismarine", "prismarine_bricks", "dark_prismarine", "snow", "snow_layer", "clay", "brick_block", "bone_block"]},
+      {"group": "utility", "recipes": ["crafting_table", "furnace", "enchanting_table", "anvil", "brewing_stand"]},
+      {"group": "chest", "recipes": ["chest", "trapped_chest", "ender_chest", "purple_shulker_box"]},
+      {"group": "bed", "recipes": [
+        {"type": "item_id", "value": "minecraft:bed:0"}, {"type": "item_id", "value": "minecraft:bed:1"}, {"type": "item_id", "value": "minecraft:bed:2"}, {"type": "item_id", "value": "minecraft:bed:3"},
+        {"type": "item_id", "value": "minecraft:bed:4"}, {"type": "item_id", "value": "minecraft:bed:5"}, {"type": "item_id", "value": "minecraft:bed:6"}, {"type": "item_id", "value": "minecraft:bed:7"},
+        {"type": "item_id", "value": "minecraft:bed:8"}, {"type": "item_id", "value": "minecraft:bed:9"}, {"type": "item_id", "value": "minecraft:bed:10"}, {"type": "item_id", "value": "minecraft:bed:11"},
+        {"type": "item_id", "value": "minecraft:bed:12"}, {"type": "item_id", "value": "minecraft:bed:13"}, {"type": "item_id", "value": "minecraft:bed:14"}, {"type": "item_id", "value": "minecraft:bed:15"}
+      ]},
+      {"group": "barrier", "recipes": ["fence", "birch_fence", "spruce_fence", "jungle_fence", "acacia_fence", "dark_oak_fence", "cobblestone_wall", "mossy_cobblestone_wall", "nether_brick_fence", "iron_bars"]},
+      {"group": "gate", "recipes": ["fence_gate", "birch_fence_gate", "spruce_fence_gate", "jungle_fence_gate", "acacia_fence_gate", "dark_oak_fence_gate"]},
+      {"group": "door", "recipes": ["wooden_door", "birch_door", "spruce_door", "jungle_door", "acacia_door", "dark_oak_door", "iron_door", "trapdoor", "iron_trapdoor"]},
+      {"group": "stairs", "recipes": ["oak_stairs", "birch_stairs", "spruce_stairs", "jungle_stairs", "acacia_stairs", "dark_oak_stairs", "stone_stairs", "brick_stairs", "stone_brick_stairs", "nether_brick_stairs", "sandstone_stairs", "red_sandstone_stairs", "quartz_stairs", "purpur_stairs"]},
+      {"group": "slab", "recipes": ["cobblestone_slab", "stone_slab", "brick_slab", "stone_brick_slab", "nether_brick_slab", "sandstone_slab", "red_sandstone_slab", "quartz_slab", "purpur_slab", "oak_wooden_slab", "birch_wooden_slab", "spruce_wooden_slab", "jungle_wooden_slab", "acacia_wooden_slab", "dark_oak_wooden_slab"]}
+    ]
+  },
+  {
+    "name": "legacy.container.tab.tools",
+    "icon": "tools",
+    "listing": [
+      {"group": "pickaxe", "recipes": ["wooden_pickaxe", "stone_pickaxe", "iron_pickaxe", "diamond_pickaxe", "golden_pickaxe"]},
+      {"group": "shovel", "recipes": ["wooden_shovel", "stone_shovel", "iron_shovel", "diamond_shovel", "golden_shovel"]},
+      {"group": "axe", "recipes": ["wooden_axe", "stone_axe", "iron_axe", "diamond_axe", "golden_axe"]},
+      {"group": "hoe", "recipes": ["wooden_hoe", "stone_hoe", "iron_hoe", "diamond_hoe", "golden_hoe"]},
+      {"group": "misc", "recipes": ["shears", "tnt", "flint_and_steel"]},
+      {"group": "rod", "recipes": ["fishing_rod", "carrot_on_a_stick"]},
+      {"group": "archery", "recipes": ["bow", "arrow", "spectral_arrow"]},
+      {"group": "sword", "recipes": ["wooden_sword", "stone_sword", "iron_sword", "diamond_sword", "golden_sword"]},
+      "shield",
+      {"group": "container", "recipes": ["bucket", "bowl", "glass_bottle", "cauldron"]},
+      {"group": "lighting", "recipes": ["torch", "glowstone", "sea_lantern", "fire_charge", "lit_pumpkin", "end_rod"]},
+      {"group": "location", "recipes": ["clock", "ender_eye", "lead", "compass", "map"]}
+    ]
+  },
+  {
+    "name": "legacy.container.tab.food",
+    "icon": "food",
+    "listing": [
+      {"group": "golden", "recipes": ["golden_apple", "speckled_melon", "golden_carrot"]},
+      {"group": "stew", "recipes": ["mushroom_stew", {"type": "item_id", "value": "minecraft:rabbit_stew"}, "beetroot_soup"]},
+      "cookie", "melon_block",
+      {"group": "seeds", "recipes": ["melon_seeds", "pumpkin_seeds"]},
+      "pumpkin_pie", "fermented_spider_eye", "blaze_powder", "magma_cream", "cake", "sugar", "bread"
+    ]
+  },
+  {
+    "name": "legacy.container.tab.armour",
+    "icon": "armour",
+    "listing": [
+      {"group": "helmet", "recipes": ["leather_helmet", "iron_helmet", "diamond_helmet", "golden_helmet"]},
+      {"group": "chestplate", "recipes": ["leather_chestplate", "iron_chestplate", "diamond_chestplate", "golden_chestplate"]},
+      {"group": "leggings", "recipes": ["leather_leggings", "iron_leggings", "diamond_leggings", "golden_leggings"]},
+      {"group": "boots", "recipes": ["leather_boots", "iron_boots", "diamond_boots", "golden_boots"]}
+    ]
+  },
+  {
+    "name": "legacy.container.tab.mechanisms",
+    "icon": "mechanisms",
+    "listing": [
+      {"group": "activatable", "recipes": ["redstone_lamp", "noteblock"]},
+      "beacon",
+      {"group": "emitter", "recipes": ["lever", "tripwire_hook"]},
+      "redstone_torch",
+      {"group": "utility", "recipes": ["repeater", "comparator"]},
+      "daylight_detector",
+      "end_crystal",
+      {"group": "item_transport", "recipes": ["hopper", "dispenser", "dropper"]},
+      {"group": "button", "recipes": ["stone_button", "wooden_button"]},
+      {"group": "pressure_plate", "recipes": ["wooden_pressure_plate", "stone_pressure_plate", "heavy_weighted_pressure_plate", "light_weighted_pressure_plate"]},
+      "observer",
+      {"group": "piston", "recipes": ["piston", "sticky_piston"]}
+    ]
+  },
+  {
+    "name": "legacy.container.tab.transport",
+    "icon": "transport",
+    "listing": [
+      {"group": "rail", "recipes": ["rail", "golden_rail", "detector_rail", "activator_rail"]},
+      "minecart", "chest_minecart", "furnace_minecart", "tnt_minecart", "hopper_minecart",
+      {"group": "boat", "recipes": ["boat", "birch_boat", "spruce_boat", "jungle_boat", "acacia_boat", "dark_oak_boat"]}
+    ]
+  },
+  {
+    "name": "legacy.container.tab.decoration",
+    "icon": "decoration",
+    "listing": [
+      {"group": "glass", "recipes": ["glass_pane", "black_stained_glass", "black_stained_glass_pane", "red_stained_glass", "red_stained_glass_pane", "green_stained_glass", "green_stained_glass_pane", "brown_stained_glass", "brown_stained_glass_pane", "blue_stained_glass", "blue_stained_glass_pane", "purple_stained_glass", "purple_stained_glass_pane", "cyan_stained_glass", "cyan_stained_glass_pane", "light_gray_stained_glass", "light_gray_stained_glass_pane", "gray_stained_glass", "gray_stained_glass_pane", "pink_stained_glass", "pink_stained_glass_pane", "lime_stained_glass", "lime_stained_glass_pane", "yellow_stained_glass", "yellow_stained_glass_pane", "light_blue_stained_glass", "light_blue_stained_glass_pane", "magenta_stained_glass", "magenta_stained_glass_pane", "orange_stained_glass", "orange_stained_glass_pane", "white_stained_glass", "white_stained_glass_pane"]},
+      {"group": "compact", "recipes": ["purpur_block", "magma", "nether_wart_block", "gold_block", "iron_block", "diamond_block", "emerald_block", "lapis_block", "redstone_block", "coal_block", "hay_block", "slime"]},
+      {"group": "stained_terracotta", "recipes": ["black_stained_hardened_clay", "red_stained_hardened_clay", "green_stained_hardened_clay", "brown_stained_hardened_clay", "blue_stained_hardened_clay", "purple_stained_hardened_clay", "cyan_stained_hardened_clay", "light_gray_stained_hardened_clay", "gray_stained_hardened_clay", "pink_stained_hardened_clay", "lime_stained_hardened_clay", "yellow_stained_hardened_clay", "light_blue_stained_hardened_clay", "magenta_stained_hardened_clay", "orange_stained_hardened_clay", "white_stained_hardened_clay"]},
+      {"group": "concrete_powder", "recipes": ["black_concrete_powder", "red_concrete_powder", "green_concrete_powder", "brown_concrete_powder", "blue_concrete_powder", "purple_concrete_powder", "cyan_concrete_powder", "light_gray_concrete_powder", "gray_concrete_powder", "pink_concrete_powder", "lime_concrete_powder", "yellow_concrete_powder", "light_blue_concrete_powder", "magenta_concrete_powder", "orange_concrete_powder", "white_concrete_powder"]},
+      {"group": "wool", "recipes": ["orange_wool", "magenta_wool", "light_blue_wool", "yellow_wool", "lime_wool", "pink_wool", "gray_wool", "light_gray_wool", "cyan_wool", "purple_wool", "blue_wool", "brown_wool", "green_wool", "red_wool", "black_wool", "string_to_wool"]},
+      {"group": "dye", "recipes": [
+        {"type": "item_id", "value": "minecraft:dye:11"}, {"type": "item_id", "value": "minecraft:dye:1"}, {"type": "item_id", "value": "minecraft:dye:9"}, {"type": "item_id", "value": "minecraft:dye:14"},
+        {"type": "item_id", "value": "minecraft:dye:10"}, {"type": "item_id", "value": "minecraft:dye:8"}, {"type": "item_id", "value": "minecraft:dye:7"}, {"type": "item_id", "value": "minecraft:dye:12"},
+        {"type": "item_id", "value": "minecraft:dye:6"}, {"type": "item_id", "value": "minecraft:dye:5"}, {"type": "item_id", "value": "minecraft:dye:13"}
+      ]},
+      {"group": "carpet", "recipes": ["white_carpet", "orange_carpet", "magenta_carpet", "light_blue_carpet", "yellow_carpet", "lime_carpet", "pink_carpet", "gray_carpet", "light_gray_carpet", "cyan_carpet", "purple_carpet", "blue_carpet", "brown_carpet", "green_carpet", "red_carpet", "black_carpet"]},
+      {"group": "banner", "recipes": ["white_banner", "orange_banner", "magenta_banner", "light_blue_banner", "yellow_banner", "lime_banner", "pink_banner", "gray_banner", "light_gray_banner", "cyan_banner", "purple_banner", "blue_banner", "brown_banner", "green_banner", "red_banner", "black_banner"]},
+      {"group": "misc", "recipes": ["flower_pot", "jukebox"]},
+      {"group": "utility", "recipes": ["armor_stand", "painting", "item_frame", "sign"]},
+      {"group": "library", "recipes": ["paper", "book", "writable_book", "bookshelf", "leather"]},
+      {"group": "unboxing", "recipes": ["gold_ingot_from_block", "iron_ingot_from_block", "diamond", "emerald", "lapis_lazuli", "redstone", "coal", "wheat", "slime_ball", {"type": "item_id", "value": "minecraft:dye:15"}, "gold_ingot_from_nuggets", "gold_nugget", "iron_ingot_from_nuggets", "iron_nugget"]}
+    ]
+  }
+]

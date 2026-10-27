@@ -10,6 +10,7 @@
     "client.EntityPlayerMixin",
     "client.EntityRendererMixin",
     "client.FontRendererMixin",
+    "client.GameSettingsMixin",
     "client.GlStateManagerMixin",
     "client.GuiButtonMixin",
     "client.GuiConnectingMixin",
