@@ -40,6 +40,7 @@ public final class LegacyOptions {
 	public static boolean legacyFont = true;
 	public static boolean legacyTooltips = true;
 	public static boolean legacyItemTooltipScaling = true;
+	public static boolean classicCrafting = false;
 	public static UIMode uiMode = UIMode.AUTO;
     public static String globalLeaderboardsEndpoint = "https://l4j-global-leaderboards-api.creepereater201.workers.dev";
 
@@ -122,6 +123,7 @@ public final class LegacyOptions {
 		legacyFont = Boolean.parseBoolean(properties.getProperty("legacyFont", "true"));
 		legacyTooltips = Boolean.parseBoolean(properties.getProperty("legacyTooltips", "true"));
 		legacyItemTooltipScaling = Boolean.parseBoolean(properties.getProperty("legacyItemTooltipScaling", "true"));
+		classicCrafting = Boolean.parseBoolean(properties.getProperty("classicCrafting", "false"));
         globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
     }
 
@@ -199,6 +201,7 @@ public final class LegacyOptions {
 		properties.setProperty("legacyFont", Boolean.toString(legacyFont));
 		properties.setProperty("legacyTooltips", Boolean.toString(legacyTooltips));
 		properties.setProperty("legacyItemTooltipScaling", Boolean.toString(legacyItemTooltipScaling));
+		properties.setProperty("classicCrafting", Boolean.toString(classicCrafting));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         try {
             Files.createDirectories(FILE.getParent());

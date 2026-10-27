@@ -9,6 +9,7 @@ import net.minecraft.client.gui.*;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.gui.inventory.GuiContainerCreative;
 import net.minecraft.client.gui.inventory.GuiCrafting;
+import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.gui.GuiRepair;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderHelper;
@@ -124,7 +125,7 @@ public class LegacyClientEvents {
             event.setGui(first);
         } else if (event.getGui() instanceof GuiIngameMenu) event.setGui(new LegacyPauseScreen());
         else if (event.getGui() instanceof GuiContainerCreative) event.setGui(new LegacyCreativeScreen());
-        else if (event.getGui() instanceof GuiCrafting) event.setGui(new LegacyCraftingScreen(((GuiCrafting) event.getGui()).inventorySlots));
+        else if (event.getGui() instanceof GuiCrafting && !LegacyOptions.classicCrafting) event.setGui(new LegacyCraftingScreen(((GuiCrafting) event.getGui()).inventorySlots));
         else if (event.getGui() instanceof GuiLanguage) event.setGui(new LegacyLanguageScreen(minecraft.currentScreen));
         else if (event.getGui() instanceof GuiModList) event.setGui(new ModsScreen(minecraft.currentScreen));
         else if (event.getGui() instanceof GuiWorldSelection) event.setGui(new PlayGameScreen(minecraft.currentScreen instanceof GuiMainMenu ? minecraft.currentScreen : new GuiMainMenu()));
@@ -291,6 +292,9 @@ public class LegacyClientEvents {
                 minecraft.displayGuiScreen(new GuiContainerCreative(minecraft.player));
             } else if (hit != null && hit.typeOfHit == RayTraceResult.Type.BLOCK && minecraft.world.getBlockState(hit.getBlockPos()).getBlock() == Blocks.CRAFTING_TABLE) {
                 if (minecraft.playerController.processRightClickBlock(minecraft.player, minecraft.world, hit.getBlockPos(), hit.sideHit, hit.hitVec, EnumHand.MAIN_HAND) == EnumActionResult.SUCCESS) minecraft.player.swingArm(EnumHand.MAIN_HAND);
+            } else if (LegacyOptions.classicCrafting) {
+                minecraft.getTutorial().openInventory();
+                minecraft.displayGuiScreen(new GuiInventory(minecraft.player));
             } else {
                 minecraft.displayGuiScreen(LegacyCraftingScreen.playerCrafting(minecraft.player));
             }
