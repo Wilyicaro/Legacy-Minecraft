@@ -20,6 +20,7 @@
     "client.GuiGameOverMixin",
     "client.GuiIngameForgeMixin",
     "client.GuiIngameMixin",
+    "client.GuiInventoryMixin",
     "client.GuiMainMenuMixin",
     "client.GuiScreenWorkingMixin",
     "client.GuiTextFieldMixin",
