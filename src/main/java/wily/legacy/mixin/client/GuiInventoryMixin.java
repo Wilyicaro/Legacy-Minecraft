@@ -84,7 +84,7 @@ public abstract class GuiInventoryMixin extends InventoryEffectRenderer {
                 LegacySlotDisplay.override(slot, sd ? 64 : 111, sd ? 48 : 77, new LegacySlotDisplay(size, equipmentOffset, 0.0f, true, SHIELD_SLOT_ICON));
             }
         }
-        if (classic) {
+        if (classic && LegacyOptions.showVanillaRecipeBook) {
             legacy$positionRecipeButton();
             return;
         }
@@ -97,7 +97,7 @@ public abstract class GuiInventoryMixin extends InventoryEffectRenderer {
 
     @Inject(method = "actionPerformed", at = @At("TAIL"))
     private void legacy$keepRecipeButtonPosition(GuiButton button, CallbackInfo ci) {
-        if (LegacyOptions.classicCrafting) legacy$positionRecipeButton();
+        if (LegacyOptions.classicCrafting && LegacyOptions.showVanillaRecipeBook) legacy$positionRecipeButton();
     }
 
     @Unique

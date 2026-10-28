@@ -15,6 +15,7 @@
     "client.GuiButtonMixin",
     "client.GuiConnectingMixin",
     "client.GuiContainerMixin",
+    "client.GuiCraftingMixin",
     "client.GuiCustomizeSkinMixin",
     "client.GuiDownloadTerrainMixin",
     "client.GuiGameOverMixin",
