@@ -42,6 +42,7 @@ public final class LegacyOptions {
 	public static boolean legacyTooltips = true;
 	public static boolean legacyItemTooltipScaling = true;
 	public static boolean classicCrafting = false;
+	public static boolean classicTrading = false;
 	public static boolean showVanillaRecipeBook = false;
 	public static boolean nearestMipmapScaling = true;
 	public static boolean mapsWithCoords = true;
@@ -129,6 +130,7 @@ public final class LegacyOptions {
 		legacyTooltips = Boolean.parseBoolean(properties.getProperty("legacyTooltips", "true"));
 		legacyItemTooltipScaling = Boolean.parseBoolean(properties.getProperty("legacyItemTooltipScaling", "true"));
 		classicCrafting = Boolean.parseBoolean(properties.getProperty("classicCrafting", "false"));
+		classicTrading = Boolean.parseBoolean(properties.getProperty("classicTrading", "false"));
 		showVanillaRecipeBook = Boolean.parseBoolean(properties.getProperty("showVanillaRecipeBook", "false"));
 		nearestMipmapScaling = Boolean.parseBoolean(properties.getProperty("nearestMipmapScaling", "true"));
 		mapsWithCoords = Boolean.parseBoolean(properties.getProperty("mapsWithCoords", "true"));
@@ -214,6 +216,7 @@ public final class LegacyOptions {
 		properties.setProperty("legacyTooltips", Boolean.toString(legacyTooltips));
 		properties.setProperty("legacyItemTooltipScaling", Boolean.toString(legacyItemTooltipScaling));
 		properties.setProperty("classicCrafting", Boolean.toString(classicCrafting));
+		properties.setProperty("classicTrading", Boolean.toString(classicTrading));
 		properties.setProperty("showVanillaRecipeBook", Boolean.toString(showVanillaRecipeBook));
 		properties.setProperty("nearestMipmapScaling", Boolean.toString(nearestMipmapScaling));
 		properties.setProperty("mapsWithCoords", Boolean.toString(mapsWithCoords));

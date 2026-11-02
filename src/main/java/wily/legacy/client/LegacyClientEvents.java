@@ -30,6 +30,7 @@ import wily.legacy.client.screen.LegacyCraftingScreen;
 import wily.legacy.client.screen.LegacyCreativeScreen;
 import wily.legacy.client.screen.LegacyIntroScreen;
 import wily.legacy.client.screen.LegacyLanguageScreen;
+import wily.legacy.client.screen.LegacyMerchantScreen;
 import wily.legacy.client.screen.LegacyPauseScreen;
 import wily.legacy.client.screen.ModsScreen;
 import wily.legacy.client.screen.PlayGameScreen;
@@ -125,6 +126,7 @@ public class LegacyClientEvents {
         } else if (event.getGui() instanceof GuiIngameMenu) event.setGui(new LegacyPauseScreen());
         else if (event.getGui() instanceof GuiContainerCreative) event.setGui(new LegacyCreativeScreen());
         else if (event.getGui() instanceof GuiCrafting && !LegacyOptions.classicCrafting) event.setGui(new LegacyCraftingScreen(((GuiCrafting) event.getGui()).inventorySlots));
+        else if (event.getGui() instanceof GuiMerchant && !(event.getGui() instanceof LegacyMerchantScreen) && !LegacyOptions.classicTrading) event.setGui(new LegacyMerchantScreen(((GuiMerchant) event.getGui()).getMerchant()));
         else if (event.getGui() instanceof GuiLanguage) event.setGui(new LegacyLanguageScreen(minecraft.currentScreen));
         else if (event.getGui() instanceof GuiModList) event.setGui(new ModsScreen(minecraft.currentScreen));
         else if (event.getGui() instanceof GuiWorldSelection) event.setGui(new PlayGameScreen(minecraft.currentScreen instanceof GuiMainMenu ? minecraft.currentScreen : new GuiMainMenu()));

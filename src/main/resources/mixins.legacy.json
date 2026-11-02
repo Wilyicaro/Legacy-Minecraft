@@ -4,7 +4,9 @@
   "package": "wily.legacy.mixin",
   "compatibilityLevel": "JAVA_8",
   "mixins": [
-    "EntityMinecartMixin"
+    "EntityMinecartMixin",
+    "EntityPlayerMPMixin",
+    "EntityVillagerMixin"
   ],
   "client": [
     "client.BlockFluidRendererMixin",

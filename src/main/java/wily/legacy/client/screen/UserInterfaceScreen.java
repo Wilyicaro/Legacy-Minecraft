@@ -21,6 +21,7 @@ public class UserInterfaceScreen extends LegacyOptionsScreen {
         options.add(new TickBox(I18n.format("legacy.options.displayGameMessages"), () -> LegacyOptions.displayGameMessages, () -> LegacyOptions.displayGameMessages = !LegacyOptions.displayGameMessages));
         options.add(new TickBox(I18n.format("legacy.options.animatedCharacter"), () -> LegacyOptions.animatedCharacter, () -> LegacyOptions.animatedCharacter = !LegacyOptions.animatedCharacter));
         options.add(new TickBox(I18n.format("legacy.options.classicCrafting"), () -> LegacyOptions.classicCrafting, () -> LegacyOptions.classicCrafting = !LegacyOptions.classicCrafting));
+        options.add(new TickBox(I18n.format("legacy.options.classicTrading"), () -> LegacyOptions.classicTrading, () -> LegacyOptions.classicTrading = !LegacyOptions.classicTrading));
     }
 
     @Override

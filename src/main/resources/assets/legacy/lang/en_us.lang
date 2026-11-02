@@ -105,6 +105,7 @@ legacy.options.legacyFont=Legacy Font
 legacy.options.legacyTooltips=Legacy Tooltips
 legacy.options.legacyItemTooltipScaling=Legacy Tooltip Scaling
 legacy.options.classicCrafting=Classic Crafting
+legacy.options.classicTrading=Classic Trading
 legacy.options.showVanillaRecipeBook=Display Vanilla Recipe Book
 legacy.options.nearestMipmapScaling=Nearest Mipmap Scaling
 legacy.options.mapsWithCoords=Maps With Coordinates
