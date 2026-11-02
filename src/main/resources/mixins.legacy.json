@@ -9,7 +9,10 @@
   "client": [
     "client.BlockFluidRendererMixin",
     "client.ChatGuiMixin",
+    "client.EntityLivingBaseMixin",
+    "client.EntityMixin",
     "client.EntityPlayerMixin",
+    "client.EntityPlayerSPMixin",
     "client.EntityRendererMixin",
     "client.FontRendererMixin",
     "client.GameSettingsAccessor",

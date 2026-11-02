@@ -1,9 +1,11 @@
 package wily.legacy.client.screen;
 
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.GameSettings.Options;
 import net.minecraft.util.EnumHandSide;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.TickBox;
 
@@ -21,5 +23,6 @@ public class AdvancedGameOptionsScreen extends LegacyOptionsScreen {
         options.add(LegacySlider.ofCycle(settings, Options.NARRATOR, 4, () -> settings.narrator));
         options.add(TickBox.of(settings, Options.REALMS_NOTIFICATIONS));
         options.add(TickBox.of(settings, Options.SNOOPER_ENABLED));
+        options.add(new TickBox(I18n.format("legacy.options.legacyFlight"), () -> LegacyOptions.legacyFlight, () -> LegacyOptions.legacyFlight = !LegacyOptions.legacyFlight));
     }
 }

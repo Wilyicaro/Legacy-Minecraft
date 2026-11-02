@@ -44,6 +44,7 @@ public final class LegacyOptions {
 	public static boolean classicCrafting = false;
 	public static boolean showVanillaRecipeBook = false;
 	public static boolean nearestMipmapScaling = true;
+	public static boolean legacyFlight = true;
 	public static UIMode uiMode = UIMode.AUTO;
     public static String globalLeaderboardsEndpoint = "https://l4j-global-leaderboards-api.creepereater201.workers.dev";
 
@@ -129,6 +130,7 @@ public final class LegacyOptions {
 		classicCrafting = Boolean.parseBoolean(properties.getProperty("classicCrafting", "false"));
 		showVanillaRecipeBook = Boolean.parseBoolean(properties.getProperty("showVanillaRecipeBook", "false"));
 		nearestMipmapScaling = Boolean.parseBoolean(properties.getProperty("nearestMipmapScaling", "true"));
+		legacyFlight = Boolean.parseBoolean(properties.getProperty("legacyFlight", "true"));
         globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
     }
 
@@ -212,6 +214,7 @@ public final class LegacyOptions {
 		properties.setProperty("classicCrafting", Boolean.toString(classicCrafting));
 		properties.setProperty("showVanillaRecipeBook", Boolean.toString(showVanillaRecipeBook));
 		properties.setProperty("nearestMipmapScaling", Boolean.toString(nearestMipmapScaling));
+		properties.setProperty("legacyFlight", Boolean.toString(legacyFlight));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         try {
             Files.createDirectories(FILE.getParent());

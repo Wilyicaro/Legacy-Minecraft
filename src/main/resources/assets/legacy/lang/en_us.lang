@@ -107,6 +107,7 @@ legacy.options.legacyItemTooltipScaling=Legacy Tooltip Scaling
 legacy.options.classicCrafting=Classic Crafting
 legacy.options.showVanillaRecipeBook=Display Vanilla Recipe Book
 legacy.options.nearestMipmapScaling=Nearest Mipmap Scaling
+legacy.options.legacyFlight=Legacy Flight
 legacy.container.tab.building_blocks=Building Blocks
 legacy.container.tab.decoration=Decorations
 legacy.container.tab.redstone_and_transport=Redstone & Transportation
