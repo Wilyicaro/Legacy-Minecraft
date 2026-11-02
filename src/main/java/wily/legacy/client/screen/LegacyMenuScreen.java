@@ -1,6 +1,7 @@
 package wily.legacy.client.screen;
 
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.control.ControlTooltips;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -9,7 +10,7 @@ import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import org.lwjgl.input.Keyboard;
 
-public abstract class LegacyMenuScreen extends GuiScreen {
+public abstract class LegacyMenuScreen extends GuiScreen implements ControlTooltips.Provider {
     protected final GuiScreen parent;
     private final List<Supplier<GuiScreen>> actions = new ArrayList<>();
 
@@ -41,6 +42,16 @@ public abstract class LegacyMenuScreen extends GuiScreen {
     @Override
     protected void keyTyped(char character, int keyCode) {
         if (keyCode == Keyboard.KEY_ESCAPE) mc.displayGuiScreen(parent);
+    }
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        for (GuiButton button : buttonList) {
+            if (!button.enabled || !button.visible || !button.isMouseOver()) continue;
+            tooltips.add(ControlTooltips.of(ControlTooltips.LEFT_MOUSE, "mco.template.button.select"));
+            break;
+        }
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "gui.back"));
     }
 
     @Override

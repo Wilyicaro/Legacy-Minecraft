@@ -2,10 +2,12 @@ package wily.legacy.client.screen;
 
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.control.ControlTooltips;
 import wily.legacy.client.gui.LegacyWidget;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
@@ -13,7 +15,7 @@ import net.minecraft.client.resources.I18n;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
-public abstract class LegacyOptionsScreen extends GuiScreen {
+public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTooltips.Provider {
     protected final GuiScreen parent;
     protected final List<LegacyWidget> options = new ArrayList<>();
     private int scroll;
@@ -107,6 +109,17 @@ public abstract class LegacyOptionsScreen extends GuiScreen {
     }
 
     @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        for (GuiButton button : buttonList) {
+            if (!button.enabled || !button.visible || !button.isMouseOver()) continue;
+            tooltips.add(ControlTooltips.of(ControlTooltips.LEFT_MOUSE, "mco.template.button.select"));
+            break;
+        }
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "gui.back"));
+        if (advancedOptions != null) tooltips.add(ControlTooltips.of(Keyboard.KEY_O, "legacy.action.show_advanced_options"));
+    }
+
+    @Override
     public void onGuiClosed() {
         mc.gameSettings.saveOptions();
         mc.gameSettings.onGuiClosed();
@@ -120,6 +133,5 @@ public abstract class LegacyOptionsScreen extends GuiScreen {
         LegacyRenderUtil.renderPanel(panelX, panelY, panelWidth, panelHeight, LegacyOptions.getUIMode().isSD() || LegacyOptions.getUIMode().isFHD());
         super.drawScreen(mouseX, mouseY, delta);
         LegacyRenderUtil.renderScrollArrows(panelX + 10, panelY + 10, panelWidth - 20, panelHeight - 20, scroll > 0, canScrollDown);
-        if (advancedOptions != null) fontRenderer.drawStringWithShadow("[O] " + I18n.format("legacy.action.show_advanced_options"), 16, height - 20, 0xFFFFFF);
     }
 }

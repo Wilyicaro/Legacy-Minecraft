@@ -90,6 +90,7 @@ legacy.menu.sound=Sound
 legacy.options.unlinkMusicFromMasterVolume=Unlink Music From Master Volume
 legacy.options.displayHUD=Display HUD
 legacy.options.displayHand=Display Hand
+legacy.options.displayControlTooltips=Display Control Tooltips
 legacy.options.displayGameMessages=Display Game Messages
 legacy.options.titleScreenVersionText=Title Screen Version Text
 legacy.options.hudScale=HUD Size
