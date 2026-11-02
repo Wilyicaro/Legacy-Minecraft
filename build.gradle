@@ -28,6 +28,10 @@ minecraft {
             systemProperty 'fml.coreMods.load', coremod_plugin_class
         }
         register('client')
+        register('server') {
+            workingDir = layout.projectDirectory.dir('run/server')
+            args 'nogui'
+        }
     }
 }
 

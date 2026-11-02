@@ -3,7 +3,9 @@
   "minVersion": "0.8",
   "package": "wily.legacy.mixin",
   "compatibilityLevel": "JAVA_8",
-  "mixins": [],
+  "mixins": [
+    "EntityMinecartMixin"
+  ],
   "client": [
     "client.BlockFluidRendererMixin",
     "client.ChatGuiMixin",

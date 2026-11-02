@@ -26,7 +26,6 @@ import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
 import org.lwjgl.input.Keyboard;
-import wily.legacy.Legacy4J;
 import wily.legacy.client.screen.LegacyCraftingScreen;
 import wily.legacy.client.screen.LegacyCreativeScreen;
 import wily.legacy.client.screen.LegacyIntroScreen;
@@ -285,7 +284,7 @@ public class LegacyClientEvents {
     @SubscribeEvent
     public void onKeyInput(InputEvent.KeyInputEvent event) {
         Minecraft minecraft = Minecraft.getMinecraft();
-        while (Legacy4J.keyCrafting.isPressed()) {
+        while (Legacy4JClient.keyCrafting.isPressed()) {
             if (minecraft.player == null || minecraft.currentScreen != null || minecraft.player.isSpectator()) continue;
             RayTraceResult hit = minecraft.objectMouseOver;
             if (minecraft.playerController.isInCreativeMode()) {
@@ -305,7 +304,7 @@ public class LegacyClientEvents {
     public void onGuiKeyInput(GuiScreenEvent.KeyboardInputEvent.Pre event) {
         if (!(event.getGui() instanceof GuiContainer) || event.getGui() instanceof GuiRepair || !Keyboard.getEventKeyState()) return;
         int key = Keyboard.getEventKey();
-        if (key == 0 || key != Legacy4J.keyCrafting.getKeyCode()) return;
+        if (key == 0 || key != Legacy4JClient.keyCrafting.getKeyCode()) return;
         Minecraft.getMinecraft().player.closeScreen();
         event.setCanceled(true);
     }

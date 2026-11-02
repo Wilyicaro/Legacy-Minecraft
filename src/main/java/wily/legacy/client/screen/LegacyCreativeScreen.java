@@ -14,7 +14,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import wily.legacy.Legacy4J;
+import wily.legacy.client.Legacy4JClient;
 import wily.legacy.client.LegacyCreativeTabs;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
@@ -28,7 +28,7 @@ public class LegacyCreativeScreen extends GuiScreen {
     private static int selectedTab;
     private static int[] pages = new int[0];
     private final ItemStack[] grid = new ItemStack[50];
-    private final List<LegacyCreativeTabs.Tab> tabs = Legacy4J.creativeTabs.tabs;
+    private final List<LegacyCreativeTabs.Tab> tabs = Legacy4JClient.creativeTabs.tabs;
     private Layout layout;
     private int panelX;
     private int panelY;
@@ -221,7 +221,7 @@ public class LegacyCreativeScreen extends GuiScreen {
 
     @Override
     protected void keyTyped(char character, int keyCode) {
-        if (keyCode == Keyboard.KEY_ESCAPE || keyCode == mc.gameSettings.keyBindInventory.getKeyCode() || keyCode != 0 && keyCode == Legacy4J.keyCrafting.getKeyCode()) {
+        if (keyCode == Keyboard.KEY_ESCAPE || keyCode == mc.gameSettings.keyBindInventory.getKeyCode() || keyCode != 0 && keyCode == Legacy4JClient.keyCrafting.getKeyCode()) {
             mc.displayGuiScreen(null);
         } else if (keyCode == Keyboard.KEY_TAB && !tabs.isEmpty()) {
             selectedTab = (selectedTab + (isShiftKeyDown() ? tabs.size() - 1 : 1)) % tabs.size();

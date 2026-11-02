@@ -32,7 +32,7 @@ import net.minecraft.util.SoundEvent;
 import net.minecraftforge.common.crafting.IShapedRecipe;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import wily.legacy.Legacy4J;
+import wily.legacy.client.Legacy4JClient;
 import wily.legacy.client.LegacyClientEvents;
 import wily.legacy.client.LegacyCraftingTabs;
 import wily.legacy.client.LegacyOptions;
@@ -104,7 +104,7 @@ public class LegacyCraftingScreen extends GuiScreen {
             if (slot.inventory == matrix) gridSlots[slot.getSlotIndex()] = slot;
         }
         warnings = new boolean[gridSlots.length];
-        for (LegacyCraftingTabs.Tab tab : Legacy4J.craftingTabs.tabs) {
+        for (LegacyCraftingTabs.Tab tab : Legacy4JClient.craftingTabs.tabs) {
             List<List<RecipeEntry>> groups = new ArrayList<>();
             for (List<LegacyCraftingTabs.Filter> filters : tab.groups) {
                 List<RecipeEntry> group = new ArrayList<>();
@@ -527,7 +527,7 @@ public class LegacyCraftingScreen extends GuiScreen {
 
     @Override
     protected void keyTyped(char character, int keyCode) {
-        if (keyCode == Keyboard.KEY_ESCAPE || mc.gameSettings.keyBindInventory.isActiveAndMatches(keyCode) || keyCode != 0 && keyCode == Legacy4J.keyCrafting.getKeyCode()) {
+        if (keyCode == Keyboard.KEY_ESCAPE || mc.gameSettings.keyBindInventory.isActiveAndMatches(keyCode) || keyCode != 0 && keyCode == Legacy4JClient.keyCrafting.getKeyCode()) {
             mc.player.closeScreen();
         } else if ((keyCode == Keyboard.KEY_TAB || keyCode == Keyboard.KEY_LBRACKET || keyCode == Keyboard.KEY_RBRACKET) && tabs.size() > 1) {
             int direction = keyCode == Keyboard.KEY_LBRACKET || keyCode == Keyboard.KEY_TAB && isShiftKeyDown() ? -1 : 1;
