@@ -20,6 +20,7 @@ public class AdvancedUserInterfaceScreen extends LegacyOptionsScreen {
         options.add(new TickBox(I18n.format("legacy.options.skipInitialSaveWarning"), () -> LegacyOptions.skipInitialSaveWarning, () -> LegacyOptions.skipInitialSaveWarning = !LegacyOptions.skipInitialSaveWarning));
         options.add(new TickBox(I18n.format("legacy.options.legacyLoadingAndConnecting"), () -> LegacyOptions.legacyLoadingAndConnecting, () -> LegacyOptions.legacyLoadingAndConnecting = !LegacyOptions.legacyLoadingAndConnecting));
 		options.add(new TickBox(I18n.format("legacy.options.legacyPotionsBar"), () -> LegacyOptions.legacyPotionsBar, () -> LegacyOptions.legacyPotionsBar = !LegacyOptions.legacyPotionsBar));
+		options.add(new TickBox(I18n.format("legacy.options.legacyPinkBossBars"), () -> LegacyOptions.legacyPinkBossBars, () -> LegacyOptions.legacyPinkBossBars = !LegacyOptions.legacyPinkBossBars));
 		options.add(new TickBox(I18n.format("legacy.options.legacyFont"), () -> LegacyOptions.legacyFont, () -> LegacyOptions.legacyFont = !LegacyOptions.legacyFont));
         options.add(TickBox.of(mc.gameSettings, Options.FORCE_UNICODE_FONT));
 		options.add(new TickBox(I18n.format("legacy.options.legacyTooltips"), () -> LegacyOptions.legacyTooltips, () -> LegacyOptions.legacyTooltips = !LegacyOptions.legacyTooltips));

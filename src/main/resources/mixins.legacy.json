@@ -20,6 +20,7 @@
     "client.GameSettingsAccessor",
     "client.GameSettingsMixin",
     "client.GlStateManagerMixin",
+    "client.GuiBossOverlayMixin",
     "client.GuiButtonMixin",
     "client.GuiConnectingMixin",
     "client.GuiContainerMixin",

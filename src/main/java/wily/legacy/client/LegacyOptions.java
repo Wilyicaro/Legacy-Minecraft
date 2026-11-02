@@ -38,6 +38,7 @@ public final class LegacyOptions {
     public static boolean skipInitialSaveWarning = false;
     public static boolean legacyLoadingAndConnecting = true;
 	public static boolean legacyPotionsBar = true;
+	public static boolean legacyPinkBossBars = true;
 	public static boolean legacyFont = true;
 	public static boolean legacyTooltips = true;
 	public static boolean legacyItemTooltipScaling = true;
@@ -126,6 +127,7 @@ public final class LegacyOptions {
         skipIntro = Boolean.parseBoolean(properties.getProperty("skipIntro", "false"));
         legacyLoadingAndConnecting = Boolean.parseBoolean(properties.getProperty("legacyLoadingAndConnecting", "true"));
 		legacyPotionsBar = Boolean.parseBoolean(properties.getProperty("legacyPotionsBar", "true"));
+		legacyPinkBossBars = Boolean.parseBoolean(properties.getProperty("legacyPinkBossBars", "true"));
 		legacyFont = Boolean.parseBoolean(properties.getProperty("legacyFont", "true"));
 		legacyTooltips = Boolean.parseBoolean(properties.getProperty("legacyTooltips", "true"));
 		legacyItemTooltipScaling = Boolean.parseBoolean(properties.getProperty("legacyItemTooltipScaling", "true"));
@@ -212,6 +214,7 @@ public final class LegacyOptions {
         properties.setProperty("skipIntro", Boolean.toString(skipIntro));
         properties.setProperty("legacyLoadingAndConnecting", Boolean.toString(legacyLoadingAndConnecting));
 		properties.setProperty("legacyPotionsBar", Boolean.toString(legacyPotionsBar));
+		properties.setProperty("legacyPinkBossBars", Boolean.toString(legacyPinkBossBars));
 		properties.setProperty("legacyFont", Boolean.toString(legacyFont));
 		properties.setProperty("legacyTooltips", Boolean.toString(legacyTooltips));
 		properties.setProperty("legacyItemTooltipScaling", Boolean.toString(legacyItemTooltipScaling));
