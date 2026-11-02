@@ -36,6 +36,7 @@
     "client.GuiTextFieldMixin",
     "client.ItemRendererMixin",
     "client.LoadingScreenRendererMixin",
+    "client.ModelBipedMixin",
     "client.NetHandlerPlayClientMixin",
     "client.RenderGlobalMixin",
     "client.RenderItemMixin",
