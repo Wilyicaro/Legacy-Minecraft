@@ -113,6 +113,7 @@ legacy.options.nearestMipmapScaling=Nearest Mipmap Scaling
 legacy.options.mapsWithCoords=Maps With Coordinates
 legacy.options.legacyFlight=Legacy Flight
 legacy.options.flyingViewRolling=Flying View Rolling
+legacy.options.legacyZombieAggressionAnimation=Legacy Zombie Aggression Animation
 legacy.map.coords=X:%s,Y:%s,Z:%s
 legacy.container.tab.building_blocks=Building Blocks
 legacy.container.tab.decoration=Decorations

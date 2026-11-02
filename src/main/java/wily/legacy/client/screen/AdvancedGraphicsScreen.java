@@ -37,6 +37,7 @@ public class AdvancedGraphicsScreen extends LegacyOptionsScreen {
         options.add(TickBox.of(settings, Options.VIEW_BOBBING));
         options.add(new TickBox(I18n.format("legacy.options.flyingViewRolling"), () -> LegacyOptions.flyingViewRolling, () -> LegacyOptions.flyingViewRolling = !LegacyOptions.flyingViewRolling));
         options.add(TickBox.of(settings, Options.ENTITY_SHADOWS));
+        options.add(new TickBox(I18n.format("legacy.options.legacyZombieAggressionAnimation"), () -> LegacyOptions.legacyZombieAggressionAnimation, () -> LegacyOptions.legacyZombieAggressionAnimation = !LegacyOptions.legacyZombieAggressionAnimation));
         options.add(TickBox.of(settings, Options.USE_VBO));
         options.add(TickBox.of(settings, Options.ANAGLYPH));
         options.add(new TickBox(I18n.format("legacy.options.overrideTerrainFogStart"), () -> LegacyOptions.overrideTerrainFogStart, () -> LegacyOptions.overrideTerrainFogStart = !LegacyOptions.overrideTerrainFogStart));

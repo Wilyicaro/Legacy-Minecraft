@@ -1,11 +1,14 @@
 package wily.legacy.mixin.client;
 
 import wily.legacy.client.LegacyWater;
+import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.util.BlockRenderLayer;
+import net.minecraft.util.SoundEvent;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(RenderGlobal.class)
@@ -18,5 +21,10 @@ public abstract class RenderGlobalMixin {
     @Inject(method = "renderBlockLayer(Lnet/minecraft/util/BlockRenderLayer;)V", at = @At("RETURN"))
     private void legacy$endWater(BlockRenderLayer layer, CallbackInfo ci) {
         if (layer == BlockRenderLayer.TRANSLUCENT) LegacyWater.end();
+    }
+
+    @Redirect(method = "playEvent", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/audio/PositionedSoundRecord;getMasterRecord(Lnet/minecraft/util/SoundEvent;F)Lnet/minecraft/client/audio/PositionedSoundRecord;"))
+    private PositionedSoundRecord legacy$portalTravelSound(SoundEvent sound, float pitch) {
+        return PositionedSoundRecord.getRecord(sound, 1.0f, 1.0f);
     }
 }

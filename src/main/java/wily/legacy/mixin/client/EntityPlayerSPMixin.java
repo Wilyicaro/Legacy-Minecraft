@@ -1,11 +1,13 @@
 package wily.legacy.mixin.client;
 
 import com.mojang.authlib.GameProfile;
+import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.entity.AbstractClientPlayer;
 import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.entity.MoverType;
 import net.minecraft.init.MobEffects;
 import net.minecraft.util.MovementInput;
+import net.minecraft.util.SoundEvent;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.objectweb.asm.Opcodes;
@@ -83,5 +85,10 @@ public abstract class EntityPlayerSPMixin extends AbstractClientPlayer {
     @Unique
     private float legacy$getJumpBoost() {
         return isPotionActive(MobEffects.JUMP_BOOST) ? (getActivePotionEffect(MobEffects.JUMP_BOOST).getAmplifier() + 1) * 0.1f : 0.0f;
+    }
+
+    @Redirect(method = "onLivingUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/audio/PositionedSoundRecord;getMasterRecord(Lnet/minecraft/util/SoundEvent;F)Lnet/minecraft/client/audio/PositionedSoundRecord;"))
+    private PositionedSoundRecord legacy$portalTriggerSound(SoundEvent sound, float pitch) {
+        return PositionedSoundRecord.getRecord(sound, 1.0f, 1.0f);
     }
 }
