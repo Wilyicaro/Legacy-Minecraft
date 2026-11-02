@@ -49,6 +49,7 @@ public final class LegacyOptions {
 	public static boolean nearestMipmapScaling = true;
 	public static boolean mapsWithCoords = true;
 	public static boolean legacyFlight = true;
+	public static boolean flyingViewRolling = true;
 	public static UIMode uiMode = UIMode.AUTO;
     public static String globalLeaderboardsEndpoint = "https://l4j-global-leaderboards-api.creepereater201.workers.dev";
 
@@ -139,6 +140,7 @@ public final class LegacyOptions {
 		nearestMipmapScaling = Boolean.parseBoolean(properties.getProperty("nearestMipmapScaling", "true"));
 		mapsWithCoords = Boolean.parseBoolean(properties.getProperty("mapsWithCoords", "true"));
 		legacyFlight = Boolean.parseBoolean(properties.getProperty("legacyFlight", "true"));
+		flyingViewRolling = Boolean.parseBoolean(properties.getProperty("flyingViewRolling", "true"));
         globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
     }
 
@@ -227,6 +229,7 @@ public final class LegacyOptions {
 		properties.setProperty("nearestMipmapScaling", Boolean.toString(nearestMipmapScaling));
 		properties.setProperty("mapsWithCoords", Boolean.toString(mapsWithCoords));
 		properties.setProperty("legacyFlight", Boolean.toString(legacyFlight));
+		properties.setProperty("flyingViewRolling", Boolean.toString(flyingViewRolling));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         try {
             Files.createDirectories(FILE.getParent());

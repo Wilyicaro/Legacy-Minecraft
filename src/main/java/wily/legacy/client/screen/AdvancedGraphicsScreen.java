@@ -35,6 +35,7 @@ public class AdvancedGraphicsScreen extends LegacyOptionsScreen {
         options.add(LegacySlider.ofCycle(settings, Options.GUI_SCALE, 4, () -> settings.guiScale));
         options.add(LegacySlider.ofCycle(settings, Options.ATTACK_INDICATOR, 3, () -> settings.attackIndicator));
         options.add(TickBox.of(settings, Options.VIEW_BOBBING));
+        options.add(new TickBox(I18n.format("legacy.options.flyingViewRolling"), () -> LegacyOptions.flyingViewRolling, () -> LegacyOptions.flyingViewRolling = !LegacyOptions.flyingViewRolling));
         options.add(TickBox.of(settings, Options.ENTITY_SHADOWS));
         options.add(TickBox.of(settings, Options.USE_VBO));
         options.add(TickBox.of(settings, Options.ANAGLYPH));

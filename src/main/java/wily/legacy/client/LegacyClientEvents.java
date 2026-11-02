@@ -18,6 +18,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.RayTraceResult;
+import net.minecraft.client.entity.EntityPlayerSP;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.text.ChatType;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.common.MinecraftForge;
@@ -25,6 +28,7 @@ import net.minecraftforge.fml.client.GuiModList;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.InputEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.input.Keyboard;
 import wily.legacy.client.screen.LegacyCraftingScreen;
 import wily.legacy.client.screen.LegacyCreativeScreen;
@@ -38,6 +42,8 @@ import wily.legacy.client.screen.SaveInfoScreen;
 
 public class LegacyClientEvents {
     public static float hudAlpha = 1.0f;
+    private double elytraMotionX;
+    private double elytraMotionZ;
     private int lastSelectedSlot = -1;
     private long lastSelectionChange;
     private long lastScreenClose;
@@ -309,6 +315,32 @@ public class LegacyClientEvents {
         if (key == 0 || key != Legacy4JClient.keyCrafting.getKeyCode()) return;
         Minecraft.getMinecraft().player.closeScreen();
         event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onClientTick(TickEvent.ClientTickEvent event) {
+        EntityPlayerSP player = Minecraft.getMinecraft().player;
+        if (event.phase != TickEvent.Phase.START || player == null) return;
+        elytraMotionX = player.motionX;
+        elytraMotionZ = player.motionZ;
+    }
+
+    @SubscribeEvent
+    public void onCameraSetup(EntityViewRenderEvent.CameraSetup event) {
+        EntityPlayerSP player = Minecraft.getMinecraft().player;
+        if (!LegacyOptions.flyingViewRolling || player == null || event.getEntity() != player || !player.isElytraFlying()) return;
+        float partialTicks = (float) event.getRenderPartialTicks();
+        Vec3d look = player.getLook(partialTicks);
+        double motionX = elytraMotionX + (player.motionX - elytraMotionX) * partialTicks;
+        double motionZ = elytraMotionZ + (player.motionZ - elytraMotionZ) * partialTicks;
+        double motion = motionX * motionX + motionZ * motionZ;
+        double view = look.x * look.x + look.z * look.z;
+        if (motion <= 0.0 || view <= 0.0) return;
+        double dot = (motionX * look.x + motionZ * look.z) / Math.sqrt(motion * view);
+        double angle = Math.acos(MathHelper.clamp(dot, -1.0, 1.0));
+        double direction = -Math.signum(motionX * look.z - motionZ * look.x);
+        event.setRoll(event.getRoll() - (float) Math.toDegrees(direction * Math.min(Math.PI / 8, angle / 2.5)));
+        if (motion > 0.01 && view > 0.01 && dot > 0.0) event.setYaw(event.getYaw() - (float) Math.toDegrees(direction * angle * Math.min(dot, 1.0) * 0.25));
     }
 
     @SubscribeEvent
