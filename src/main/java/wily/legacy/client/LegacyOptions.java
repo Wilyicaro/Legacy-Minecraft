@@ -177,7 +177,7 @@ public final class LegacyOptions {
         reset(settings, GameSettings.Options.PARTICLES, () -> settings.particleSetting, 0);
         reset(settings, GameSettings.Options.RENDER_CLOUDS, () -> settings.clouds, 2);
         reset(settings, GameSettings.Options.AMBIENT_OCCLUSION, () -> settings.ambientOcclusion, 2);
-        reset(settings, GameSettings.Options.ATTACK_INDICATOR, () -> settings.attackIndicator, 1);
+        reset(settings, GameSettings.Options.ATTACK_INDICATOR, () -> settings.attackIndicator, 0);
         reset(settings, GameSettings.Options.NARRATOR, () -> settings.narrator, 0);
         settings.saveOptions();
         settings.onGuiClosed();

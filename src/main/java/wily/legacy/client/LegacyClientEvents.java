@@ -312,6 +312,11 @@ public class LegacyClientEvents {
     }
 
     @SubscribeEvent
+    public void onBlockColors(ColorHandlerEvent.Block event) {
+        event.getBlockColors().registerBlockColorHandler((state, world, pos, tintIndex) -> -1, Blocks.REEDS);
+    }
+
+    @SubscribeEvent
     public void onRenderHand(RenderHandEvent event) {
         if (!LegacyOptions.displayHand) event.setCanceled(true);
     }

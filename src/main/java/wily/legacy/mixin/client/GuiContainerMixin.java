@@ -62,7 +62,7 @@ public abstract class GuiContainerMixin extends GuiScreen {
     @Redirect(method = "drawSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/inventory/Slot;getBackgroundSprite()Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;", remap = false))
     private TextureAtlasSprite legacy$hideVanillaSlotIcon(Slot slot) {
         LegacySlotDisplay display = LegacySlotDisplay.of(slot);
-        return display != null && display.icon != null ? null : slot.getBackgroundSprite();
+        return display != null ? null : slot.getBackgroundSprite();
     }
 
     @Inject(method = "isMouseOverSlot", at = @At("HEAD"), cancellable = true)

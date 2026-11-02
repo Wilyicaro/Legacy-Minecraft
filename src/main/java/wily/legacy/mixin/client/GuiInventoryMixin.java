@@ -81,7 +81,8 @@ public abstract class GuiInventoryMixin extends InventoryEffectRenderer {
             } else if (i < 45) {
                 LegacySlotDisplay.override(slot, inventoryX + index * size, sd ? 120 : 186, normal);
             } else {
-                LegacySlotDisplay.override(slot, sd ? 64 : 111, sd ? 48 : 77, new LegacySlotDisplay(size, equipmentOffset, 0.0f, true, SHIELD_SLOT_ICON));
+                // LegacySlotDisplay.override(slot, sd ? 64 : 111, sd ? 48 : 77, new LegacySlotDisplay(size, equipmentOffset, 0.0f, true, SHIELD_SLOT_ICON));
+                LegacySlotDisplay.override(slot, sd ? 64 : 111, sd ? 48 : 77, new LegacySlotDisplay(size, equipmentOffset, 0.0f, true, null));
             }
         }
         if (classic && LegacyOptions.showVanillaRecipeBook) {
