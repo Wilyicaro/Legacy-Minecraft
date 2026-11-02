@@ -31,6 +31,7 @@
     "client.GuiMainMenuMixin",
     "client.GuiScreenWorkingMixin",
     "client.GuiTextFieldMixin",
+    "client.ItemRendererMixin",
     "client.LoadingScreenRendererMixin",
     "client.NetHandlerPlayClientMixin",
     "client.RenderGlobalMixin",
