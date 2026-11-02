@@ -101,6 +101,7 @@ legacy.menu.autoSave_message=This game has a level autosave feature. When you se
 legacy.options.animatedCharacter=Animated Character
 legacy.options.smoothAnimatedCharacter=Smooth Animated Character
 legacy.options.legacyPotionsBar=Legacy Potions Bar
+legacy.options.legacyBossBars=Legacy Boss Bars
 legacy.options.legacyPinkBossBars=Legacy Pink Boss Bars
 legacy.options.legacyFont=Legacy Font
 legacy.options.legacyTooltips=Legacy Tooltips
