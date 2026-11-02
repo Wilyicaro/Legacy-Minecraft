@@ -3,6 +3,7 @@ package wily.legacy.client.screen;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.TickBox;
+import wily.legacy.mixin.client.GameSettingsAccessor;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.GameSettings.Options;
@@ -27,6 +28,10 @@ public class AdvancedGraphicsScreen extends LegacyOptionsScreen {
         options.add(LegacySlider.ofCycle(settings, Options.GRAPHICS, 2, () -> settings.fancyGraphics ? 1 : 0));
         options.add(LegacySlider.ofCycle(settings, Options.PARTICLES, 3, () -> settings.particleSetting));
         options.add(LegacySlider.of(settings, Options.MIPMAP_LEVELS));
+        options.add(new TickBox(I18n.format("legacy.options.nearestMipmapScaling"), () -> LegacyOptions.nearestMipmapScaling, () -> {
+            LegacyOptions.nearestMipmapScaling = !LegacyOptions.nearestMipmapScaling;
+            ((GameSettingsAccessor) settings).legacy$setNeedsBlockModelRefresh(true);
+        }));
         options.add(LegacySlider.ofCycle(settings, Options.GUI_SCALE, 4, () -> settings.guiScale));
         options.add(LegacySlider.ofCycle(settings, Options.ATTACK_INDICATOR, 3, () -> settings.attackIndicator));
         options.add(TickBox.of(settings, Options.VIEW_BOBBING));

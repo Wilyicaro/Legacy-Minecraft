@@ -3,6 +3,7 @@ package wily.legacy.client;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.IStringSerializable;
 import wily.legacy.Legacy4J;
+import wily.legacy.mixin.client.GameSettingsAccessor;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
@@ -42,6 +43,7 @@ public final class LegacyOptions {
 	public static boolean legacyItemTooltipScaling = true;
 	public static boolean classicCrafting = false;
 	public static boolean showVanillaRecipeBook = false;
+	public static boolean nearestMipmapScaling = true;
 	public static UIMode uiMode = UIMode.AUTO;
     public static String globalLeaderboardsEndpoint = "https://l4j-global-leaderboards-api.creepereater201.workers.dev";
 
@@ -126,14 +128,17 @@ public final class LegacyOptions {
 		legacyItemTooltipScaling = Boolean.parseBoolean(properties.getProperty("legacyItemTooltipScaling", "true"));
 		classicCrafting = Boolean.parseBoolean(properties.getProperty("classicCrafting", "false"));
 		showVanillaRecipeBook = Boolean.parseBoolean(properties.getProperty("showVanillaRecipeBook", "false"));
+		nearestMipmapScaling = Boolean.parseBoolean(properties.getProperty("nearestMipmapScaling", "true"));
         globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
     }
 
     public static void resetSettings() {
+        boolean oldNearestMipmapScaling = nearestMipmapScaling;
         read(new Properties());
         save();
         Minecraft minecraft = Minecraft.getMinecraft();
         GameSettings settings = minecraft.gameSettings;
+        if (oldNearestMipmapScaling != nearestMipmapScaling) ((GameSettingsAccessor) settings).legacy$setNeedsBlockModelRefresh(true);
         for (KeyBinding key : settings.keyBindings) key.setToDefault();
         KeyBinding.resetKeyBindingArrayAndHash();
         for (SoundCategory category : SoundCategory.values()) settings.setSoundLevel(category, 1.0f);
@@ -165,6 +170,7 @@ public final class LegacyOptions {
         reset(settings, GameSettings.Options.ATTACK_INDICATOR, () -> settings.attackIndicator, 1);
         reset(settings, GameSettings.Options.NARRATOR, () -> settings.narrator, 0);
         settings.saveOptions();
+        settings.onGuiClosed();
     }
 
     private static void reset(GameSettings settings, GameSettings.Options option, float value) {
@@ -205,6 +211,7 @@ public final class LegacyOptions {
 		properties.setProperty("legacyItemTooltipScaling", Boolean.toString(legacyItemTooltipScaling));
 		properties.setProperty("classicCrafting", Boolean.toString(classicCrafting));
 		properties.setProperty("showVanillaRecipeBook", Boolean.toString(showVanillaRecipeBook));
+		properties.setProperty("nearestMipmapScaling", Boolean.toString(nearestMipmapScaling));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         try {
             Files.createDirectories(FILE.getParent());

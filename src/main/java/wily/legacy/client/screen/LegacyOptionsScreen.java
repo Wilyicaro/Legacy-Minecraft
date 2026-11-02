@@ -109,6 +109,7 @@ public abstract class LegacyOptionsScreen extends GuiScreen {
     @Override
     public void onGuiClosed() {
         mc.gameSettings.saveOptions();
+        mc.gameSettings.onGuiClosed();
         LegacyOptions.save();
     }
 
