@@ -1,5 +1,6 @@
 package wily.legacy.client.screen;
 
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyAutosave;
 import wily.legacy.client.LegacySaveCache;
 import net.minecraft.client.gui.advancements.GuiScreenAdvancements;
@@ -30,6 +31,6 @@ public class LegacyPauseScreen extends LegacyMenuScreen {
                 LegacySaveCache.save(server);
             }));
         }
-        mc.displayGuiScreen(this);
+        mc.displayGuiScreen(LegacyOptions.fakeManualSaveScreen ? new FakeSaveScreen("legacy.menu.savingLevel.preparing_manual", this) : this);
     }
 }

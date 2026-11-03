@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.server.MinecraftServer;
+import wily.legacy.client.screen.FakeSaveScreen;
 
 public final class LegacyAutosave {
     private static volatile int countdown;
@@ -19,6 +20,10 @@ public final class LegacyAutosave {
         if (interval <= 0 || Minecraft.getMinecraft().isDemo()) return;
         int remaining = interval - tickCounter % interval;
         if (remaining == interval) {
+            if (LegacyOptions.fakeAutosaveScreen) Minecraft.getMinecraft().addScheduledTask(() -> {
+                Minecraft minecraft = Minecraft.getMinecraft();
+                if (minecraft.currentScreen == null && minecraft.world != null) minecraft.displayGuiScreen(new FakeSaveScreen("legacy.menu.savingLevel.preparing", null));
+            });
             save(() -> {
                 server.getPlayerList().saveAllPlayerData();
                 server.saveAllWorlds(true);
@@ -40,8 +45,13 @@ public final class LegacyAutosave {
         }
     }
 
+    public static void showIndicator() {
+        savingUntil = Minecraft.getSystemTime() + 2000;
+    }
+
     public static void renderIndicator(int width) {
-        if (LegacyOptions.showAutosaveIndicator && (saving || Minecraft.getSystemTime() < savingUntil)) LegacyRenderUtil.drawAutoSavingIcon(width - 66, 44);
+        if (!LegacyOptions.showAutosaveIndicator || Minecraft.getMinecraft().currentScreen instanceof FakeSaveScreen) return;
+        if (saving || Minecraft.getSystemTime() < savingUntil) LegacyRenderUtil.drawAutoSavingIcon(width - 66, 44);
     }
 
     public static boolean saveWhenPaused() {

@@ -12,5 +12,12 @@
         "name": "legacy:craft_fail"
       }
     ]
+  },
+  "random.back": {
+    "sounds": [
+      {
+        "name": "legacy:back"
+      }
+    ]
   }
 }

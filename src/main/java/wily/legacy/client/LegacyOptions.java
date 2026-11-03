@@ -31,6 +31,8 @@ public final class LegacyOptions {
     public static boolean autoSaveWhenPaused;
     public static int autoSaveInterval = 1;
     public static boolean autoSaveCountdown;
+    public static boolean fakeAutosaveScreen = true;
+    public static boolean fakeManualSaveScreen = true;
     public static boolean displayHUD = true;
     public static boolean displayHand = true;
     public static boolean displayGameMessages = true;
@@ -134,6 +136,8 @@ public final class LegacyOptions {
         autoSaveWhenPaused = Boolean.parseBoolean(properties.getProperty("autoSaveWhenPaused", "false"));
         autoSaveInterval = Math.max(0, Math.min(24, Integer.parseInt(properties.getProperty("autoSaveInterval", "1"))));
         autoSaveCountdown = Boolean.parseBoolean(properties.getProperty("autoSaveCountdown", "false"));
+        fakeAutosaveScreen = Boolean.parseBoolean(properties.getProperty("fakeAutosaveScreen", "true"));
+        fakeManualSaveScreen = Boolean.parseBoolean(properties.getProperty("fakeManualSaveScreen", "true"));
         displayHUD = Boolean.parseBoolean(properties.getProperty("displayHUD", "true"));
         displayHand = Boolean.parseBoolean(properties.getProperty("displayHand", "true"));
         displayGameMessages = Boolean.parseBoolean(properties.getProperty("displayGameMessages", "true"));
@@ -235,6 +239,8 @@ public final class LegacyOptions {
         properties.setProperty("autoSaveWhenPaused", Boolean.toString(autoSaveWhenPaused));
         properties.setProperty("autoSaveInterval", Integer.toString(autoSaveInterval));
         properties.setProperty("autoSaveCountdown", Boolean.toString(autoSaveCountdown));
+        properties.setProperty("fakeAutosaveScreen", Boolean.toString(fakeAutosaveScreen));
+        properties.setProperty("fakeManualSaveScreen", Boolean.toString(fakeManualSaveScreen));
         properties.setProperty("displayHUD", Boolean.toString(displayHUD));
         properties.setProperty("displayHand", Boolean.toString(displayHand));
         properties.setProperty("displayGameMessages", Boolean.toString(displayGameMessages));
