@@ -320,6 +320,16 @@ public class LegacyClientEvents {
     }
 
     @SubscribeEvent
+    public void onTextureStitch(TextureStitchEvent.Pre event) {
+        LegacyLeaves.registerSprites(event.getMap());
+    }
+
+    @SubscribeEvent
+    public void onModelBake(ModelBakeEvent event) {
+        LegacyLeaves.bakeModels();
+    }
+
+    @SubscribeEvent
     public void onRenderGameTooltips(RenderGameOverlayEvent.Post event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL || Minecraft.getMinecraft().currentScreen != null || !LegacyOptions.inGameTooltips) return;
         List<ControlTooltips.Entry> tooltips = new ArrayList<>();

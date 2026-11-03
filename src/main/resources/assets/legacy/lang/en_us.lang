@@ -292,3 +292,5 @@ legacy.action.move_fuel=Move Fuel
 legacy.action.move_weapon=Move Weapon
 legacy.action.move_armor=Move Armor
 legacy.action.move_tool=Move Tool
+legacy.options.fastLeavesWhenBlocked=Fast Leaves When Blocked
+legacy.options.fastLeavesCustomModels=Fast Leaves Custom Models

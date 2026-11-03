@@ -10,6 +10,7 @@
   ],
   "client": [
     "client.BlockFluidRendererMixin",
+    "client.BlockRendererDispatcherMixin",
     "client.ChatGuiMixin",
     "client.EntityLivingBaseMixin",
     "client.EntityMixin",

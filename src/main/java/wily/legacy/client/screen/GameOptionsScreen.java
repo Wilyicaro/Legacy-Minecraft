@@ -5,6 +5,7 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.GameSettings.Options;
 import net.minecraft.world.EnumDifficulty;
+import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.gui.LegacyPanelButton;
 import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.TickBox;
@@ -19,6 +20,7 @@ public class GameOptionsScreen extends LegacyOptionsScreen {
         GameSettings settings = mc.gameSettings;
         options.add(TickBox.of(settings, Options.AUTO_JUMP));
         options.add(TickBox.of(settings, Options.VIEW_BOBBING));
+        options.add(new TickBox(I18n.format("legacy.options.flyingViewRolling"), () -> LegacyOptions.flyingViewRolling, () -> LegacyOptions.flyingViewRolling = !LegacyOptions.flyingViewRolling));
         options.add(new LegacyPanelButton(I18n.format("options.language"), () -> mc.displayGuiScreen(new LegacyLanguageScreen(this))));
         options.add(LegacySlider.of(settings, Options.SENSITIVITY));
         options.add(LegacySlider.ofInt(0, () -> 3, () -> getDifficulty().getId(), value -> {

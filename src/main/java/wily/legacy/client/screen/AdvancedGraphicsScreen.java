@@ -26,6 +26,14 @@ public class AdvancedGraphicsScreen extends LegacyOptionsScreen {
         options.add(LegacySlider.of(settings, Options.FOV));
         options.add(LegacySlider.of(settings, Options.RENDER_DISTANCE));
         options.add(LegacySlider.ofCycle(settings, Options.GRAPHICS, 2, () -> settings.fancyGraphics ? 1 : 0));
+        options.add(new TickBox(I18n.format("legacy.options.fastLeavesWhenBlocked"), () -> LegacyOptions.fastLeavesWhenBlocked, () -> {
+            LegacyOptions.fastLeavesWhenBlocked = !LegacyOptions.fastLeavesWhenBlocked;
+            mc.renderGlobal.loadRenderers();
+        }));
+        options.add(new TickBox(I18n.format("legacy.options.fastLeavesCustomModels"), () -> LegacyOptions.fastLeavesCustomModels, () -> {
+            LegacyOptions.fastLeavesCustomModels = !LegacyOptions.fastLeavesCustomModels;
+            mc.renderGlobal.loadRenderers();
+        }));
         options.add(LegacySlider.ofCycle(settings, Options.PARTICLES, 3, () -> settings.particleSetting));
         options.add(LegacySlider.of(settings, Options.MIPMAP_LEVELS));
         options.add(new TickBox(I18n.format("legacy.options.nearestMipmapScaling"), () -> LegacyOptions.nearestMipmapScaling, () -> {

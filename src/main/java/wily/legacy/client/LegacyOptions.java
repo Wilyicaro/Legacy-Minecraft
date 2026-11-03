@@ -51,6 +51,8 @@ public final class LegacyOptions {
 	public static boolean legacyFlight = true;
 	public static boolean flyingViewRolling = true;
 	public static boolean legacyZombieAggressionAnimation = true;
+	public static boolean fastLeavesWhenBlocked = true;
+	public static boolean fastLeavesCustomModels = true;
 	public static boolean displayControlTooltips = true;
 	public static boolean inGameTooltips = true;
 	public static UIMode uiMode = UIMode.AUTO;
@@ -145,6 +147,8 @@ public final class LegacyOptions {
 		legacyFlight = Boolean.parseBoolean(properties.getProperty("legacyFlight", "true"));
 		flyingViewRolling = Boolean.parseBoolean(properties.getProperty("flyingViewRolling", "true"));
 		legacyZombieAggressionAnimation = Boolean.parseBoolean(properties.getProperty("legacyZombieAggressionAnimation", "true"));
+		fastLeavesWhenBlocked = Boolean.parseBoolean(properties.getProperty("fastLeavesWhenBlocked", "true"));
+		fastLeavesCustomModels = Boolean.parseBoolean(properties.getProperty("fastLeavesCustomModels", "true"));
 		displayControlTooltips = Boolean.parseBoolean(properties.getProperty("displayControlTooltips", "true"));
 		inGameTooltips = Boolean.parseBoolean(properties.getProperty("inGameTooltips", "true"));
         globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
@@ -237,6 +241,8 @@ public final class LegacyOptions {
 		properties.setProperty("legacyFlight", Boolean.toString(legacyFlight));
 		properties.setProperty("flyingViewRolling", Boolean.toString(flyingViewRolling));
 		properties.setProperty("legacyZombieAggressionAnimation", Boolean.toString(legacyZombieAggressionAnimation));
+		properties.setProperty("fastLeavesWhenBlocked", Boolean.toString(fastLeavesWhenBlocked));
+		properties.setProperty("fastLeavesCustomModels", Boolean.toString(fastLeavesCustomModels));
 		properties.setProperty("displayControlTooltips", Boolean.toString(displayControlTooltips));
 		properties.setProperty("inGameTooltips", Boolean.toString(inGameTooltips));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
