@@ -8,6 +8,8 @@ import net.minecraft.server.MinecraftServer;
 public final class LegacyAutosave {
     private static volatile int countdown;
     private static volatile long countdownUntil;
+    private static volatile boolean saving;
+    private static volatile long savingUntil;
 
     private LegacyAutosave() {
     }
@@ -17,13 +19,29 @@ public final class LegacyAutosave {
         if (interval <= 0 || Minecraft.getMinecraft().isDemo()) return;
         int remaining = interval - tickCounter % interval;
         if (remaining == interval) {
-            server.getPlayerList().saveAllPlayerData();
-            server.saveAllWorlds(true);
-            LegacySaveCache.save(server);
+            save(() -> {
+                server.getPlayerList().saveAllPlayerData();
+                server.saveAllWorlds(true);
+                LegacySaveCache.save(server);
+            });
         } else if (LegacyOptions.autoSaveCountdown && remaining <= 100 && remaining % 20 == 0) {
             countdown = remaining / 20;
             countdownUntil = Minecraft.getSystemTime() + 1100;
         }
+    }
+
+    public static void save(Runnable save) {
+        saving = true;
+        savingUntil = Minecraft.getSystemTime() + 2000;
+        try {
+            save.run();
+        } finally {
+            saving = false;
+        }
+    }
+
+    public static void renderIndicator(int width) {
+        if (LegacyOptions.showAutosaveIndicator && (saving || Minecraft.getSystemTime() < savingUntil)) LegacyRenderUtil.drawAutoSavingIcon(width - 66, 44);
     }
 
     public static boolean saveWhenPaused() {

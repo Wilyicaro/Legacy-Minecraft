@@ -21,8 +21,10 @@ public abstract class IntegratedServerMixin {
     @Redirect(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/integrated/IntegratedServer;saveAllWorlds(Z)V"))
     private void legacy$saveWorldsWhenPaused(IntegratedServer server, boolean isSilent) {
         if (!LegacyAutosave.saveWhenPaused()) return;
-        server.saveAllWorlds(isSilent);
-        if (LegacyOptions.autoSaveInterval > 0) LegacySaveCache.save(server);
+        LegacyAutosave.save(() -> {
+            server.saveAllWorlds(isSilent);
+            if (LegacyOptions.autoSaveInterval > 0) LegacySaveCache.save(server);
+        });
     }
 
     @Inject(method = "stopServer", at = @At("RETURN"))

@@ -309,3 +309,4 @@ legacy.options.autoSaveCountdown=Autosave Countdown
 legacy.menu.autoSave_countdown=Autosaving in %s...
 legacy.options.autoSaveWhenPaused=Autosave When Paused
 legacy.options.alwaysClearSaveCache=Always Clear Save Cache
+legacy.options.showAutosaveIndicator=Autosave Indicator

@@ -1,5 +1,6 @@
 package wily.legacy.client.screen;
 
+import wily.legacy.client.LegacyAutosave;
 import wily.legacy.client.LegacySaveCache;
 import net.minecraft.client.gui.advancements.GuiScreenAdvancements;
 import net.minecraft.client.resources.I18n;
@@ -23,11 +24,11 @@ public class LegacyPauseScreen extends LegacyMenuScreen {
     private void saveGame() {
         IntegratedServer server = mc.getIntegratedServer();
         if (server != null) {
-            server.addScheduledTask(() -> {
+            server.addScheduledTask(() -> LegacyAutosave.save(() -> {
                 server.getPlayerList().saveAllPlayerData();
                 server.saveAllWorlds(false);
                 LegacySaveCache.save(server);
-            });
+            }));
         }
         mc.displayGuiScreen(this);
     }

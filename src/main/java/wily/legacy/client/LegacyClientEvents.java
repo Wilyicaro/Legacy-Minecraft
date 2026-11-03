@@ -336,6 +336,7 @@ public class LegacyClientEvents {
     public void onRenderGameTooltips(RenderGameOverlayEvent.Post event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL || Minecraft.getMinecraft().currentScreen != null) return;
         LegacyAutosave.renderCountdown(event.getResolution().getScaledWidth());
+        LegacyAutosave.renderIndicator(event.getResolution().getScaledWidth());
         if (!LegacyOptions.inGameTooltips) return;
         List<ControlTooltips.Entry> tooltips = new ArrayList<>();
         InGameTooltips.addControlTooltips(tooltips);
@@ -344,10 +345,12 @@ public class LegacyClientEvents {
 
     @SubscribeEvent
     public void onDrawScreen(GuiScreenEvent.DrawScreenEvent.Post event) {
-        if (!(event.getGui() instanceof ControlTooltips.Provider)) return;
-        List<ControlTooltips.Entry> tooltips = new ArrayList<>();
-        ((ControlTooltips.Provider) event.getGui()).addControlTooltips(tooltips);
-        ControlTooltips.render(tooltips, event.getGui().height);
+        if (event.getGui() instanceof ControlTooltips.Provider) {
+            List<ControlTooltips.Entry> tooltips = new ArrayList<>();
+            ((ControlTooltips.Provider) event.getGui()).addControlTooltips(tooltips);
+            ControlTooltips.render(tooltips, event.getGui().height);
+        }
+        if (Minecraft.getMinecraft().world != null) LegacyAutosave.renderIndicator(event.getGui().width);
     }
 
     @SubscribeEvent

@@ -16,6 +16,7 @@ public class UserInterfaceScreen extends LegacyOptionsScreen {
         options.add(new TickBox(I18n.format("legacy.options.displayHUD"), () -> LegacyOptions.displayHUD, () -> LegacyOptions.displayHUD = !LegacyOptions.displayHUD));
         options.add(new TickBox(I18n.format("legacy.options.displayHand"), () -> LegacyOptions.displayHand, () -> LegacyOptions.displayHand = !LegacyOptions.displayHand));
         options.add(new TickBox(I18n.format("legacy.options.displayGameMessages"), () -> LegacyOptions.displayGameMessages, () -> LegacyOptions.displayGameMessages = !LegacyOptions.displayGameMessages));
+        options.add(new TickBox(I18n.format("legacy.options.showAutosaveIndicator"), () -> LegacyOptions.showAutosaveIndicator, () -> LegacyOptions.showAutosaveIndicator = !LegacyOptions.showAutosaveIndicator));
         options.add(new LegacySlider(LegacyOptions.hudOpacity, value -> LegacyOptions.hudOpacity = (float) value, () -> I18n.format("legacy.options.hudOpacity") + ": " + Math.round(LegacyOptions.hudOpacity * 100.0f) + "%"));
         options.add(new TickBox(I18n.format("legacy.options.inGameTooltips"), () -> LegacyOptions.inGameTooltips, () -> LegacyOptions.inGameTooltips = !LegacyOptions.inGameTooltips));
         options.add(new TickBox(I18n.format("legacy.options.animatedCharacter"), () -> LegacyOptions.animatedCharacter, () -> LegacyOptions.animatedCharacter = !LegacyOptions.animatedCharacter));

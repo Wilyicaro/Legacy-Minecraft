@@ -34,6 +34,7 @@ public final class LegacyOptions {
     public static boolean displayHUD = true;
     public static boolean displayHand = true;
     public static boolean displayGameMessages = true;
+    public static boolean showAutosaveIndicator = true;
     public static boolean titleScreenVersionText = false;
     public static float hudDistance = 1.0f;
     public static int hudScale = 2;
@@ -136,6 +137,7 @@ public final class LegacyOptions {
         displayHUD = Boolean.parseBoolean(properties.getProperty("displayHUD", "true"));
         displayHand = Boolean.parseBoolean(properties.getProperty("displayHand", "true"));
         displayGameMessages = Boolean.parseBoolean(properties.getProperty("displayGameMessages", "true"));
+        showAutosaveIndicator = Boolean.parseBoolean(properties.getProperty("showAutosaveIndicator", "true"));
         titleScreenVersionText = Boolean.parseBoolean(properties.getProperty("titleScreenVersionText", "false"));
         hudScale = Math.max(1, Math.min(3, Integer.parseInt(properties.getProperty("hudScale", "2"))));
         hudOpacity = Math.max(0.0f, Math.min(1.0f, Float.parseFloat(properties.getProperty("hudOpacity", "0.8"))));
@@ -236,6 +238,7 @@ public final class LegacyOptions {
         properties.setProperty("displayHUD", Boolean.toString(displayHUD));
         properties.setProperty("displayHand", Boolean.toString(displayHand));
         properties.setProperty("displayGameMessages", Boolean.toString(displayGameMessages));
+        properties.setProperty("showAutosaveIndicator", Boolean.toString(showAutosaveIndicator));
         properties.setProperty("titleScreenVersionText", Boolean.toString(titleScreenVersionText));
         properties.setProperty("hudScale", Integer.toString(hudScale));
         properties.setProperty("hudOpacity", Float.toString(hudOpacity));
