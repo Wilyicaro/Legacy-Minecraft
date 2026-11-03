@@ -23,7 +23,9 @@ public class AdvancedGameOptionsScreen extends LegacyOptionsScreen {
         options.add(LegacySlider.ofCycle(settings, Options.NARRATOR, 4, () -> settings.narrator));
         options.add(TickBox.of(settings, Options.REALMS_NOTIFICATIONS));
         options.add(TickBox.of(settings, Options.SNOOPER_ENABLED));
+        options.add(new TickBox(I18n.format("legacy.options.autoSaveWhenPaused"), () -> LegacyOptions.autoSaveWhenPaused, () -> LegacyOptions.autoSaveWhenPaused = !LegacyOptions.autoSaveWhenPaused));
         options.add(new TickBox(I18n.format("legacy.options.saveCache"), () -> LegacyOptions.saveCache, () -> LegacyOptions.saveCache = !LegacyOptions.saveCache));
+        options.add(new TickBox(I18n.format("legacy.options.alwaysClearSaveCache"), () -> LegacyOptions.alwaysClearSaveCache, () -> LegacyOptions.alwaysClearSaveCache = !LegacyOptions.alwaysClearSaveCache).enabledWhen(() -> LegacyOptions.saveCache));
         options.add(new TickBox(I18n.format("legacy.options.mapsWithCoords"), () -> LegacyOptions.mapsWithCoords, () -> LegacyOptions.mapsWithCoords = !LegacyOptions.mapsWithCoords));
         options.add(new TickBox(I18n.format("legacy.options.legacyFlight"), () -> LegacyOptions.legacyFlight, () -> LegacyOptions.legacyFlight = !LegacyOptions.legacyFlight));
     }

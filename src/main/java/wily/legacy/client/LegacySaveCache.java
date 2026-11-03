@@ -18,6 +18,7 @@ public final class LegacySaveCache {
     private static volatile String folder;
     private static String preparedFolder;
     private static volatile boolean saveOnExit;
+    private static volatile boolean retakeWorldIcon;
 
     private LegacySaveCache() {
     }
@@ -51,6 +52,7 @@ public final class LegacySaveCache {
     public static void beginLaunch(String name, @Nullable WorldSettings settings) {
         folder = null;
         saveOnExit = false;
+        retakeWorldIcon = false;
         boolean prepared = name.equals(preparedFolder);
         preparedFolder = null;
         if (settings != null) {
@@ -62,6 +64,18 @@ public final class LegacySaveCache {
 
     public static ISaveFormat getLaunchSaveFormat(ISaveFormat original) {
         return folder != null ? getSaveFormat() : original;
+    }
+
+    public static void retakeWorldIcon() {
+        if (isActive()) retakeWorldIcon = true;
+    }
+
+    public static boolean isRetakingWorldIcon() {
+        return retakeWorldIcon;
+    }
+
+    public static void onWorldIconTaken() {
+        retakeWorldIcon = false;
     }
 
     public static void requestSaveOnExit() {
@@ -79,8 +93,10 @@ public final class LegacySaveCache {
     public static void onServerStopped() {
         String name = folder;
         if (name == null) return;
-        if (saveOnExit) copyToSaves(name);
+        boolean saved = !saveOnExit || copyToSaves(name);
+        if (LegacyOptions.alwaysClearSaveCache && saved) FileUtils.deleteQuietly(new File(getDirectory(), name));
         saveOnExit = false;
+        retakeWorldIcon = false;
         folder = null;
     }
 
@@ -103,7 +119,7 @@ public final class LegacySaveCache {
         }
     }
 
-    private static void copyToSaves(String name) {
+    private static boolean copyToSaves(String name) {
         File cache = new File(getDirectory(), name);
         File save = new File(getSavesDirectory(), name);
         try {
@@ -113,8 +129,10 @@ public final class LegacySaveCache {
                 File target = new File(save, cache.toPath().relativize(file.toPath()).toString());
                 return !target.exists() || FileUtils.isFileNewer(file, target);
             });
+            return true;
         } catch (IOException exception) {
             Legacy4J.LOGGER.error("Failed to save {} from the save cache", name, exception);
+            return false;
         }
     }
 }

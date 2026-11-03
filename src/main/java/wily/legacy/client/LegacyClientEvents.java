@@ -131,7 +131,10 @@ public class LegacyClientEvents {
             if (LegacyIntro.isFinished()) LegacyIntro.release();
             else first = new LegacyIntroScreen(first);
             event.setGui(first);
-        } else if (event.getGui() instanceof GuiIngameMenu) event.setGui(new LegacyPauseScreen());
+        } else if (event.getGui() instanceof GuiIngameMenu) {
+            LegacySaveCache.retakeWorldIcon();
+            event.setGui(new LegacyPauseScreen());
+        }
         else if (event.getGui() instanceof GuiContainerCreative) event.setGui(new LegacyCreativeScreen());
         else if (event.getGui() instanceof GuiCrafting && !LegacyOptions.classicCrafting) event.setGui(new LegacyCraftingScreen(((GuiCrafting) event.getGui()).inventorySlots));
         else if (event.getGui() instanceof GuiMerchant && !(event.getGui() instanceof LegacyMerchantScreen) && !LegacyOptions.classicTrading) event.setGui(new LegacyMerchantScreen(((GuiMerchant) event.getGui()).getMerchant()));

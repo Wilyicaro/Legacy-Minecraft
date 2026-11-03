@@ -27,6 +27,8 @@ public final class LegacyOptions {
     public static boolean unlinkMusicFromMasterVolume = true;
     public static int musicFrequency = 2;
     public static boolean saveCache = true;
+    public static boolean alwaysClearSaveCache;
+    public static boolean autoSaveWhenPaused;
     public static int autoSaveInterval = 1;
     public static boolean autoSaveCountdown;
     public static boolean displayHUD = true;
@@ -127,6 +129,8 @@ public final class LegacyOptions {
         unlinkMusicFromMasterVolume = Boolean.parseBoolean(properties.getProperty("unlinkMusicFromMasterVolume", "true"));
         musicFrequency = Math.max(0, Math.min(2, Integer.parseInt(properties.getProperty("musicFrequency", "2"))));
         saveCache = Boolean.parseBoolean(properties.getProperty("saveCache", "true"));
+        alwaysClearSaveCache = Boolean.parseBoolean(properties.getProperty("alwaysClearSaveCache", "false"));
+        autoSaveWhenPaused = Boolean.parseBoolean(properties.getProperty("autoSaveWhenPaused", "false"));
         autoSaveInterval = Math.max(0, Math.min(24, Integer.parseInt(properties.getProperty("autoSaveInterval", "1"))));
         autoSaveCountdown = Boolean.parseBoolean(properties.getProperty("autoSaveCountdown", "false"));
         displayHUD = Boolean.parseBoolean(properties.getProperty("displayHUD", "true"));
@@ -225,6 +229,8 @@ public final class LegacyOptions {
         properties.setProperty("unlinkMusicFromMasterVolume", Boolean.toString(unlinkMusicFromMasterVolume));
         properties.setProperty("musicFrequency", Integer.toString(musicFrequency));
         properties.setProperty("saveCache", Boolean.toString(saveCache));
+        properties.setProperty("alwaysClearSaveCache", Boolean.toString(alwaysClearSaveCache));
+        properties.setProperty("autoSaveWhenPaused", Boolean.toString(autoSaveWhenPaused));
         properties.setProperty("autoSaveInterval", Integer.toString(autoSaveInterval));
         properties.setProperty("autoSaveCountdown", Boolean.toString(autoSaveCountdown));
         properties.setProperty("displayHUD", Boolean.toString(displayHUD));

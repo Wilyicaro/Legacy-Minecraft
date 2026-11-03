@@ -307,3 +307,5 @@ legacy.options.autoSaveInterval=Autosave Interval
 legacy.options.mins_value=%s: %s Mins
 legacy.options.autoSaveCountdown=Autosave Countdown
 legacy.menu.autoSave_countdown=Autosaving in %s...
+legacy.options.autoSaveWhenPaused=Autosave When Paused
+legacy.options.alwaysClearSaveCache=Always Clear Save Cache

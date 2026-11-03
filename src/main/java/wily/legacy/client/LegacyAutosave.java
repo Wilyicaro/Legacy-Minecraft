@@ -26,6 +26,10 @@ public final class LegacyAutosave {
         }
     }
 
+    public static boolean saveWhenPaused() {
+        return LegacyOptions.autoSaveWhenPaused && (LegacyOptions.autoSaveInterval > 0 || !LegacySaveCache.isActive()) && !Minecraft.getMinecraft().isDemo();
+    }
+
     public static void renderCountdown(int width) {
         if (Minecraft.getSystemTime() > countdownUntil) return;
         FontRenderer font = Minecraft.getMinecraft().fontRenderer;
