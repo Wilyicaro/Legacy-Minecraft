@@ -80,7 +80,7 @@ public final class LegacyAlbums {
     }
 
     public static void saveForWorld(String folder, String id) {
-        File file = Minecraft.getMinecraft().getSaveLoader().getFile(folder, WORLD_FILE);
+        File file = LegacySaveCache.getWorldFile(folder, WORLD_FILE);
         try {
             Files.write(file.toPath(), Collections.singletonList(id), StandardCharsets.UTF_8);
         } catch (IOException exception) {

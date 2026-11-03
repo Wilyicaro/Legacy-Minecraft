@@ -1,5 +1,6 @@
 package wily.legacy.client.screen;
 
+import wily.legacy.client.LegacySaveCache;
 import java.util.List;
 import wily.legacy.client.control.ControlTooltips;
 import java.io.File;
@@ -128,9 +129,9 @@ public class LoadSaveScreen extends GuiScreen implements ControlTooltips.Provide
     private void loadWorld() {
         String folder = summary.getFileName();
         if (!mc.getSaveLoader().canLoadWorld(folder)) return;
-        saveLevelData(mc.getSaveLoader().getFile(folder, "level.dat"));
         String album = albumSelector.getSelected().id;
         LegacyAlbums.saveForWorld(folder, album);
+        saveLevelData(new File(LegacySaveCache.prepareExistingWorld(folder), "level.dat"));
         LegacyAlbums.apply(album);
         FMLClientHandler.instance().tryLoadExistingWorld(new GuiWorldSelection(parent), summary);
         IntegratedServer server = mc.getIntegratedServer();

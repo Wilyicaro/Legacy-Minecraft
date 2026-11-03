@@ -47,7 +47,7 @@ public abstract class GuiGameOverMixin extends GuiScreen implements ControlToolt
     private void legacy$exit(GuiButton button, CallbackInfo ci) {
         if (button.id != 1) return;
         ci.cancel();
-        if (mc.world.getWorldInfo().isHardcoreModeEnabled()) ExitConfirmationScreen.exit(mc);
+        if (mc.world.getWorldInfo().isHardcoreModeEnabled()) ExitConfirmationScreen.exit(mc, false);
         else mc.displayGuiScreen(new ExitConfirmationScreen(this));
     }
 
