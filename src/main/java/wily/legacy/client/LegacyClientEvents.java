@@ -31,6 +31,7 @@ import net.minecraftforge.fml.common.gameevent.InputEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.input.Keyboard;
 import wily.legacy.client.control.ControlTooltips;
+import wily.legacy.client.control.InGameTooltips;
 import wily.legacy.client.screen.LegacyCraftingScreen;
 import wily.legacy.client.screen.LegacyCreativeScreen;
 import wily.legacy.client.screen.LegacyIntroScreen;
@@ -316,6 +317,14 @@ public class LegacyClientEvents {
         if (key == 0 || key != Legacy4JClient.keyCrafting.getKeyCode()) return;
         Minecraft.getMinecraft().player.closeScreen();
         event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public void onRenderGameTooltips(RenderGameOverlayEvent.Post event) {
+        if (event.getType() != RenderGameOverlayEvent.ElementType.ALL || Minecraft.getMinecraft().currentScreen != null || !LegacyOptions.inGameTooltips) return;
+        List<ControlTooltips.Entry> tooltips = new ArrayList<>();
+        InGameTooltips.addControlTooltips(tooltips);
+        ControlTooltips.render(tooltips, event.getResolution().getScaledHeight());
     }
 
     @SubscribeEvent

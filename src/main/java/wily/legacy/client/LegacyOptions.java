@@ -52,6 +52,7 @@ public final class LegacyOptions {
 	public static boolean flyingViewRolling = true;
 	public static boolean legacyZombieAggressionAnimation = true;
 	public static boolean displayControlTooltips = true;
+	public static boolean inGameTooltips = true;
 	public static UIMode uiMode = UIMode.AUTO;
     public static String globalLeaderboardsEndpoint = "https://l4j-global-leaderboards-api.creepereater201.workers.dev";
 
@@ -145,6 +146,7 @@ public final class LegacyOptions {
 		flyingViewRolling = Boolean.parseBoolean(properties.getProperty("flyingViewRolling", "true"));
 		legacyZombieAggressionAnimation = Boolean.parseBoolean(properties.getProperty("legacyZombieAggressionAnimation", "true"));
 		displayControlTooltips = Boolean.parseBoolean(properties.getProperty("displayControlTooltips", "true"));
+		inGameTooltips = Boolean.parseBoolean(properties.getProperty("inGameTooltips", "true"));
         globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
     }
 
@@ -236,6 +238,7 @@ public final class LegacyOptions {
 		properties.setProperty("flyingViewRolling", Boolean.toString(flyingViewRolling));
 		properties.setProperty("legacyZombieAggressionAnimation", Boolean.toString(legacyZombieAggressionAnimation));
 		properties.setProperty("displayControlTooltips", Boolean.toString(displayControlTooltips));
+		properties.setProperty("inGameTooltips", Boolean.toString(inGameTooltips));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         try {
             Files.createDirectories(FILE.getParent());

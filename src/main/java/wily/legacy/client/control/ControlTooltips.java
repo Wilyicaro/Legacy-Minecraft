@@ -1,8 +1,10 @@
 package wily.legacy.client.control;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
@@ -174,7 +176,9 @@ public final class ControlTooltips {
         int iconSize = sd ? 10 : 15;
         float hudDiff = 1.0f - Math.max(0.0f, LegacyOptions.hudDistance - 0.5f) * 2;
         float alpha = Math.max(inScreen ? 0.2f : 0.0f, LegacyOptions.hudOpacity);
+        if (alpha * 255 < 4) return;
         int textColor = Math.round(alpha * 255) << 24 | 0xFFFFFF;
+        Set<String> rendered = new HashSet<>();
         GlStateManager.pushMatrix();
         GlStateManager.translate(32 - 30 * hudDiff, height - (29 - (15 - (sd ? 9 : 15)) / 2 - 16 * hudDiff), 0.0f);
         RenderHelper.disableStandardItemLighting();
@@ -183,6 +187,7 @@ public final class ControlTooltips {
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
         for (Entry entry : entries) {
+            if (!rendered.add(entry.action)) continue;
             int x = 0;
             for (int i = 0; i < entry.keys.length; i++) {
                 if (i > 0) {
