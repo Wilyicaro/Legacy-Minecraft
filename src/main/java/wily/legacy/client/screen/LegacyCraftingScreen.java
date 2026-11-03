@@ -37,8 +37,9 @@ import wily.legacy.client.LegacyClientEvents;
 import wily.legacy.client.LegacyCraftingTabs;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.control.ControlTooltips;
 
-public class LegacyCraftingScreen extends GuiScreen {
+public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.Provider {
     private static final ResourceLocation ICON_HOLDER = sprite("container/icon_holder");
     private static final ResourceLocation RED_ICON_HOLDER = sprite("container/red_icon_holder");
     private static final ResourceLocation SIZEABLE_ICON_HOLDER = sprite("container/sizeable_icon_holder");
@@ -523,6 +524,19 @@ public class LegacyCraftingScreen extends GuiScreen {
         } else {
             scrollButtons(wheel > 0 ? -1 : 1);
         }
+    }
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        RecipeEntry entry = selectedEntry();
+        if (entry != null && canCraft(entry.ingredients(), null)) tooltips.add(ControlTooltips.of(Keyboard.KEY_RETURN, "legacy.action.create"));
+        int mouseX = Mouse.getX() * width / mc.displayWidth;
+        int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
+        int slot = playerSlotAt(mouseX, mouseY);
+        ControlTooltips.addContainerTooltips(tooltips, container, slot >= 0 ? playerSlots[slot] : null, slot < 0 && !isOverPanel(mouseX, mouseY), false);
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_X, "legacy.action.info"));
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_O, onlyCraftable ? "legacy.action.all_recipes" : "legacy.action.show_craftable_recipes"));
+        if (tabs.size() > 1) tooltips.add(ControlTooltips.either(Keyboard.KEY_LBRACKET, Keyboard.KEY_RBRACKET, "legacy.action.group"));
     }
 
     @Override

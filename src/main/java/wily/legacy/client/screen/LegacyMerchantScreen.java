@@ -33,8 +33,9 @@ import org.lwjgl.input.Mouse;
 import wily.legacy.client.LegacyClientEvents;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.control.ControlTooltips;
 
-public class LegacyMerchantScreen extends GuiMerchant {
+public class LegacyMerchantScreen extends GuiMerchant implements ControlTooltips.Provider {
     private static final ResourceLocation ICON_HOLDER = sprite("container/icon_holder");
     private static final ResourceLocation RED_ICON_HOLDER = sprite("container/red_icon_holder");
     private static final ResourceLocation GRAY_ICON_HOLDER = sprite("container/gray_icon_holder");
@@ -333,6 +334,16 @@ public class LegacyMerchantScreen extends GuiMerchant {
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
         if (wheel != 0) scrollButtons(wheel > 0 ? -1 : 1);
+    }
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        MerchantRecipe recipe = selectedRecipe();
+        if (recipe != null && !isLocked(buttonsOffset + selectedButton) && !recipe.isRecipeDisabled() && canAfford(recipe, null)) tooltips.add(ControlTooltips.of(Keyboard.KEY_RETURN, "legacy.action.trade"));
+        int mouseX = Mouse.getX() * width / mc.displayWidth;
+        int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
+        int slot = playerSlotAt(mouseX, mouseY);
+        ControlTooltips.addContainerTooltips(tooltips, container, slot >= 0 ? playerSlots[slot] : null, slot < 0 && !isOverPanel(mouseX, mouseY), false);
     }
 
     @Override

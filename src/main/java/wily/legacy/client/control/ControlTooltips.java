@@ -4,10 +4,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.entity.EntityLiving;
+import net.minecraft.inventory.Container;
+import net.minecraft.inventory.ContainerPlayer;
+import net.minecraft.inventory.EntityEquipmentSlot;
+import net.minecraft.inventory.Slot;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
@@ -17,6 +25,7 @@ public final class ControlTooltips {
     public static final int LEFT_MOUSE = -100;
     public static final int RIGHT_MOUSE = -99;
     public static final int MIDDLE_MOUSE = -98;
+    public static final int MOUSE_SCROLL = -97;
     private static final Map<Integer, String> KEY_SPRITES = new HashMap<>();
 
     static {
@@ -61,6 +70,7 @@ public final class ControlTooltips {
         KEY_SPRITES.put(LEFT_MOUSE, "left_mouse");
         KEY_SPRITES.put(RIGHT_MOUSE, "right_mouse");
         KEY_SPRITES.put(MIDDLE_MOUSE, "mouse_scroll_button");
+        KEY_SPRITES.put(MOUSE_SCROLL, "mouse_scroll");
     }
 
     private ControlTooltips() {
@@ -71,24 +81,78 @@ public final class ControlTooltips {
     }
 
     public static final class Entry {
-        private final int key;
+        private final int[] keys;
+        private final String separator;
         private final String action;
 
-        private Entry(int key, String action) {
-            this.key = key;
+        private Entry(int[] keys, String separator, String action) {
+            this.keys = keys;
+            this.separator = separator;
             this.action = action;
         }
     }
 
     public static Entry of(int key, String translationKey) {
-        return new Entry(key, I18n.format(translationKey));
+        return new Entry(new int[]{key}, "", I18n.format(translationKey));
     }
 
     public static Entry of(KeyBinding binding, String translationKey) {
         return of(binding.getKeyCode(), translationKey);
     }
 
+    public static Entry of(int first, int second, String translationKey) {
+        return new Entry(new int[]{first, second}, "+", I18n.format(translationKey));
+    }
+
+    public static Entry either(int first, int second, String translationKey) {
+        return new Entry(new int[]{first, second}, "  ", I18n.format(translationKey));
+    }
+
+    public static void add(List<Entry> tooltips, int key, String translationKey) {
+        if (translationKey != null) tooltips.add(of(key, translationKey));
+    }
+
+    public static void addContainerTooltips(List<Entry> tooltips, Container container, Slot slot, boolean outside, boolean dragging) {
+        ItemStack carried = Minecraft.getMinecraft().player.inventory.getItemStack();
+        boolean drop = outside && !carried.isEmpty();
+        add(tooltips, LEFT_MOUSE, drop ? carried.getCount() > 1 ? "legacy.action.drop_all" : "legacy.action.drop" : dragging ? null : mainAction(slot, carried));
+        tooltips.add(of(Keyboard.KEY_ESCAPE, "legacy.action.exit"));
+        add(tooltips, RIGHT_MOUSE, drop ? carried.getCount() > 1 ? "legacy.action.drop_one" : "legacy.action.drop" : dragging ? null : offAction(slot, carried));
+        if (slot != null && slot.getHasStack()) tooltips.add(of(LEFT_MOUSE, Keyboard.KEY_LSHIFT, canEquip(container, slot) ? "legacy.action.equip" : "legacy.action.quick_move"));
+        if (carried.getCount() > 1 && !outside) tooltips.add(of(LEFT_MOUSE, "legacy.action.distribute"));
+    }
+
+    public static String mainAction(Slot slot, ItemStack carried) {
+        if (slot == null) return null;
+        if (slot.getHasStack() && !sameItem(slot.getStack(), carried)) {
+            if (carried.isEmpty()) return "legacy.action.take";
+            return slot.isItemValid(carried) ? "legacy.action.swap" : null;
+        }
+        if (carried.isEmpty() || !slot.isItemValid(carried)) return null;
+        return slot.getSlotStackLimit() == 1 ? "legacy.action.place_one" : carried.getCount() > 1 ? "legacy.action.place_all" : "legacy.action.place";
+    }
+
+    public static String offAction(Slot slot, ItemStack carried) {
+        if (slot == null) return null;
+        if (carried.isEmpty()) return slot.getStack().getCount() > 1 ? "legacy.action.take_half" : null;
+        if (!slot.isItemValid(carried)) return null;
+        if (slot.getHasStack() && !sameItem(slot.getStack(), carried)) return "legacy.action.swap";
+        return carried.getCount() > 1 ? "legacy.action.place_one" : "legacy.action.place";
+    }
+
+    private static boolean canEquip(Container container, Slot slot) {
+        if (!(container instanceof ContainerPlayer) || slot.slotNumber < 9) return false;
+        EntityEquipmentSlot equipment = EntityLiving.getSlotForItemStack(slot.getStack());
+        if (equipment.getSlotType() == EntityEquipmentSlot.Type.ARMOR) return !container.getSlot(8 - equipment.getIndex()).getHasStack();
+        return equipment == EntityEquipmentSlot.OFFHAND && slot.slotNumber != 45 && !container.getSlot(45).getHasStack();
+    }
+
+    private static boolean sameItem(ItemStack first, ItemStack second) {
+        return ItemStack.areItemsEqual(first, second) && ItemStack.areItemStackTagsEqual(first, second);
+    }
+
     private static boolean isDown(int key) {
+        if (key == MOUSE_SCROLL) return false;
         if (key < 0) return Mouse.isButtonDown(key + 100);
         return key > 0 && Keyboard.isKeyDown(key);
     }
@@ -104,6 +168,7 @@ public final class ControlTooltips {
     public static void render(List<Entry> entries, int height) {
         if (!LegacyOptions.displayControlTooltips || entries.isEmpty()) return;
         Minecraft minecraft = Minecraft.getMinecraft();
+        FontRenderer font = minecraft.fontRenderer;
         boolean sd = LegacyOptions.getUIMode().isSD();
         boolean inScreen = minecraft.currentScreen != null;
         int iconSize = sd ? 10 : 15;
@@ -112,15 +177,26 @@ public final class ControlTooltips {
         int textColor = Math.round(alpha * 255) << 24 | 0xFFFFFF;
         GlStateManager.pushMatrix();
         GlStateManager.translate(32 - 30 * hudDiff, height - (29 - (15 - (sd ? 9 : 15)) / 2 - 16 * hudDiff), 0.0f);
+        RenderHelper.disableStandardItemLighting();
+        GlStateManager.disableLighting();
+        GlStateManager.disableDepth();
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
         for (Entry entry : entries) {
-            GlStateManager.color(1.0f, 1.0f, 1.0f, alpha);
-            minecraft.getTextureManager().bindTexture(sprite(entry.key, inScreen && isDown(entry.key)));
-            Gui.drawModalRectWithCustomSizedTexture(0, sd ? -2 : -4, 0.0f, 0.0f, iconSize, iconSize, iconSize, iconSize);
-            int textX = iconSize + (sd ? 0 : 2);
-            minecraft.fontRenderer.drawStringWithShadow(entry.action, textX, 0, textColor);
-            GlStateManager.translate(textX + minecraft.fontRenderer.getStringWidth(entry.action) + 10, 0.0f, 0.0f);
+            int x = 0;
+            for (int i = 0; i < entry.keys.length; i++) {
+                if (i > 0) {
+                    font.drawStringWithShadow(entry.separator, x, 0, textColor);
+                    x += font.getStringWidth(entry.separator);
+                }
+                GlStateManager.color(1.0f, 1.0f, 1.0f, alpha);
+                minecraft.getTextureManager().bindTexture(sprite(entry.keys[i], inScreen && isDown(entry.keys[i])));
+                Gui.drawModalRectWithCustomSizedTexture(x, sd ? -2 : -4, 0.0f, 0.0f, iconSize, iconSize, iconSize, iconSize);
+                x += iconSize;
+            }
+            int textX = x + (sd ? 0 : 2);
+            font.drawStringWithShadow(entry.action, textX, 0, textColor);
+            GlStateManager.translate(textX + font.getStringWidth(entry.action) + 10, 0.0f, 0.0f);
         }
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
         GlStateManager.popMatrix();

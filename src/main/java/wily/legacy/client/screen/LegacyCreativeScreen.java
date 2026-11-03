@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import org.lwjgl.input.Keyboard;
@@ -18,8 +19,9 @@ import wily.legacy.client.Legacy4JClient;
 import wily.legacy.client.LegacyCreativeTabs;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.control.ControlTooltips;
 
-public class LegacyCreativeScreen extends GuiScreen {
+public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.Provider {
     private static final ResourceLocation SCROLL_UP = new ResourceLocation("legacy", "textures/gui/widget/scroll_up.png");
     private static final ResourceLocation SCROLL_DOWN = new ResourceLocation("legacy", "textures/gui/widget/scroll_down.png");
     private static final ResourceLocation SCROLLER_TRACK = new ResourceLocation("legacy", "textures/gui/tiles/square_recessed_panel.png");
@@ -217,6 +219,45 @@ public class LegacyCreativeScreen extends GuiScreen {
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
         if (wheel != 0 && !tabs.isEmpty()) setPage(pages[selectedTab] + (wheel < 0 ? 1 : -1));
+    }
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        int mouseX = Mouse.getX() * width / mc.displayWidth;
+        int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
+        int slot = slotAt(mouseX, mouseY);
+        ItemStack carried = mc.player.inventory.getItemStack();
+        String main = null;
+        String off = null;
+        String quick = null;
+        if (slot >= 50) {
+            Slot hotbar = mc.player.inventoryContainer.getSlot(36 + slot - 50);
+            main = ControlTooltips.mainAction(hotbar, carried);
+            off = ControlTooltips.offAction(hotbar, carried);
+        } else if (slot >= 0) {
+            if (carried.isEmpty()) {
+                if (!grid[slot].isEmpty()) {
+                    main = "legacy.action.take";
+                    quick = "legacy.action.quick_move";
+                }
+            } else {
+                main = sameItem(carried, grid[slot]) ? "legacy.action.take" : carried.getCount() > 1 ? "legacy.action.place_all" : "legacy.action.place";
+                off = carried.getCount() > 1 ? "legacy.action.place_one" : "legacy.action.place";
+            }
+        } else if (!carried.isEmpty() && tabAt(mouseX, mouseY) < 0 && !overScroller(mouseX, mouseY) && (mouseX < panelX || mouseY < panelY || mouseX >= panelX + layout.panelWidth || mouseY >= panelY + layout.panelHeight)) {
+            main = carried.getCount() > 1 ? "legacy.action.drop_all" : "legacy.action.drop";
+            off = carried.getCount() > 1 ? "legacy.action.drop_one" : "legacy.action.drop";
+        }
+        ControlTooltips.add(tooltips, ControlTooltips.LEFT_MOUSE, main);
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "legacy.action.exit"));
+        ControlTooltips.add(tooltips, ControlTooltips.RIGHT_MOUSE, off);
+        if (quick != null) tooltips.add(ControlTooltips.of(ControlTooltips.LEFT_MOUSE, Keyboard.KEY_LSHIFT, quick));
+        if (maxPage() > 0) tooltips.add(ControlTooltips.of(ControlTooltips.MOUSE_SCROLL, "legacy.action.page"));
+        for (int i = 0; i < 9; i++) {
+            if (mc.player.inventory.getStackInSlot(i).isEmpty()) continue;
+            tooltips.add(ControlTooltips.of(Keyboard.KEY_X, "legacy.action.clear_quick_select"));
+            break;
+        }
     }
 
     @Override

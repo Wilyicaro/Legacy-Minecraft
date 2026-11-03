@@ -6,8 +6,10 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderItem;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
+import org.lwjgl.input.Mouse;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -17,21 +19,38 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.control.ControlTooltips;
 import wily.legacy.client.gui.LegacySlotDisplay;
 
+import java.util.List;
+
 @Mixin(GuiContainer.class)
-public abstract class GuiContainerMixin extends GuiScreen {
+public abstract class GuiContainerMixin extends GuiScreen implements ControlTooltips.Provider {
     @Shadow
     protected int guiLeft;
     @Shadow
     protected int guiTop;
     @Shadow
     private Slot hoveredSlot;
+    @Shadow
+    public Container inventorySlots;
+    @Shadow
+    protected boolean dragSplitting;
     @Unique
     private boolean legacy$slotTransformed;
 
     @Shadow
     protected abstract boolean isPointInRegion(int rectX, int rectY, int rectWidth, int rectHeight, int pointX, int pointY);
+
+    @Shadow
+    protected abstract boolean hasClickedOutside(int mouseX, int mouseY, int left, int top);
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        int mouseX = Mouse.getX() * width / mc.displayWidth;
+        int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
+        ControlTooltips.addContainerTooltips(tooltips, inventorySlots, hoveredSlot, hoveredSlot == null && hasClickedOutside(mouseX, mouseY, guiLeft, guiTop), dragSplitting);
+    }
 
     @Redirect(method = "drawSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderItem;renderItemAndEffectIntoGUI(Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/item/ItemStack;II)V"))
     private void legacy$renderPaddedItem(RenderItem renderer, EntityLivingBase entity, ItemStack stack, int x, int y) {
