@@ -5,9 +5,12 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.util.SoundCategory;
 import wily.legacy.client.LegacyOptions;
+import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.TickBox;
 
 public class AdvancedAudioScreen extends LegacyOptionsScreen {
+    private static final String[] MUSIC_FREQUENCIES = {"default", "frequent", "constant"};
+
     public AdvancedAudioScreen(GuiScreen parent) {
         super(parent);
     }
@@ -19,6 +22,7 @@ public class AdvancedAudioScreen extends LegacyOptionsScreen {
             mc.getSoundHandler().setSoundLevel(SoundCategory.MASTER, mc.gameSettings.getSoundLevel(SoundCategory.MASTER));
         }));
         options.add(TickBox.of(mc.gameSettings, GameSettings.Options.SHOW_SUBTITLES));
+        options.add(LegacySlider.ofInt(0, () -> 2, () -> LegacyOptions.musicFrequency, value -> LegacyOptions.musicFrequency = value, () -> I18n.format("legacy.options.musicFrequency") + ": " + I18n.format("legacy.options.musicFrequency." + MUSIC_FREQUENCIES[LegacyOptions.musicFrequency])));
         for (SoundCategory category : SoundCategory.values()) {
             if (category.ordinal() > 1) options.add(AudioScreen.createVolumeSlider(mc.gameSettings, category, "soundCategory." + category.getName()));
         }

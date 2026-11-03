@@ -294,3 +294,7 @@ legacy.action.move_armor=Move Armor
 legacy.action.move_tool=Move Tool
 legacy.options.fastLeavesWhenBlocked=Fast Leaves When Blocked
 legacy.options.fastLeavesCustomModels=Fast Leaves Custom Models
+legacy.options.musicFrequency=Music Frequency
+legacy.options.musicFrequency.default=Default
+legacy.options.musicFrequency.frequent=Frequent
+legacy.options.musicFrequency.constant=Constant

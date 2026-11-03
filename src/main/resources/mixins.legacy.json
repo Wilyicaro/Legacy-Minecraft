@@ -39,6 +39,7 @@
     "client.LoadingScreenRendererMixin",
     "client.ModelBipedMixin",
     "client.ModelZombieMixin",
+    "client.MusicTickerMixin",
     "client.NetHandlerPlayClientMixin",
     "client.RenderGlobalMixin",
     "client.RenderItemMixin",

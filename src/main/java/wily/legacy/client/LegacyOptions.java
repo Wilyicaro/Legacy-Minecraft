@@ -25,6 +25,7 @@ public final class LegacyOptions {
     public static boolean overrideTerrainFogEnd = true;
     public static int terrainFogEnd = 16;
     public static boolean unlinkMusicFromMasterVolume = true;
+    public static int musicFrequency = 2;
     public static boolean displayHUD = true;
     public static boolean displayHand = true;
     public static boolean displayGameMessages = true;
@@ -121,6 +122,7 @@ public final class LegacyOptions {
         overrideTerrainFogEnd = Boolean.parseBoolean(properties.getProperty("overrideTerrainFogEnd", "true"));
         terrainFogEnd = Math.max(2, Math.min(32, Integer.parseInt(properties.getProperty("terrainFogEnd", "16"))));
         unlinkMusicFromMasterVolume = Boolean.parseBoolean(properties.getProperty("unlinkMusicFromMasterVolume", "true"));
+        musicFrequency = Math.max(0, Math.min(2, Integer.parseInt(properties.getProperty("musicFrequency", "2"))));
         displayHUD = Boolean.parseBoolean(properties.getProperty("displayHUD", "true"));
         displayHand = Boolean.parseBoolean(properties.getProperty("displayHand", "true"));
         displayGameMessages = Boolean.parseBoolean(properties.getProperty("displayGameMessages", "true"));
@@ -215,6 +217,7 @@ public final class LegacyOptions {
         properties.setProperty("overrideTerrainFogEnd", Boolean.toString(overrideTerrainFogEnd));
         properties.setProperty("terrainFogEnd", Integer.toString(terrainFogEnd));
         properties.setProperty("unlinkMusicFromMasterVolume", Boolean.toString(unlinkMusicFromMasterVolume));
+        properties.setProperty("musicFrequency", Integer.toString(musicFrequency));
         properties.setProperty("displayHUD", Boolean.toString(displayHUD));
         properties.setProperty("displayHand", Boolean.toString(displayHand));
         properties.setProperty("displayGameMessages", Boolean.toString(displayGameMessages));
