@@ -1,5 +1,6 @@
 package wily.legacy.client.screen;
 
+import wily.legacy.client.LegacyTips;
 import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import java.util.Collections;
@@ -35,7 +36,7 @@ import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.control.ControlTooltips;
 
-public class LegacyMerchantScreen extends GuiMerchant implements ControlTooltips.Provider {
+public class LegacyMerchantScreen extends GuiMerchant implements ControlTooltips.Provider, LegacyTips.HoveredItem {
     private static final ResourceLocation ICON_HOLDER = sprite("container/icon_holder");
     private static final ResourceLocation RED_ICON_HOLDER = sprite("container/red_icon_holder");
     private static final ResourceLocation GRAY_ICON_HOLDER = sprite("container/gray_icon_holder");
@@ -334,6 +335,12 @@ public class LegacyMerchantScreen extends GuiMerchant implements ControlTooltips
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
         if (wheel != 0) scrollButtons(wheel > 0 ? -1 : 1);
+    }
+
+    @Override
+    public ItemStack getHoveredItem() {
+        int slot = playerSlotAt(Mouse.getX() * width / mc.displayWidth, height - Mouse.getY() * height / mc.displayHeight - 1);
+        return slot < 0 ? ItemStack.EMPTY : playerSlots[slot].getStack();
     }
 
     @Override

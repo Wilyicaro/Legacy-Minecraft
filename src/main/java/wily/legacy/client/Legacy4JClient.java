@@ -11,6 +11,7 @@ import org.lwjgl.input.Keyboard;
 public final class Legacy4JClient {
 	public static final LegacyCreativeTabs creativeTabs = new LegacyCreativeTabs();
 	public static final LegacyCraftingTabs craftingTabs = new LegacyCraftingTabs();
+	public static final LegacyTips tips = new LegacyTips();
 	public static final KeyBinding keyCrafting = new KeyBinding("legacy.key.crafting", KeyConflictContext.IN_GAME, Keyboard.KEY_E, "key.categories.inventory");
 
 	private Legacy4JClient() {
@@ -27,6 +28,7 @@ public final class Legacy4JClient {
 			IReloadableResourceManager resourceManager = (IReloadableResourceManager) mc.getResourceManager();
 			resourceManager.registerReloadListener(creativeTabs);
 			resourceManager.registerReloadListener(craftingTabs);
+			resourceManager.registerReloadListener(tips);
 		}
 	}
 }

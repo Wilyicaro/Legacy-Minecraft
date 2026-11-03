@@ -1,5 +1,6 @@
 package wily.legacy.client.control;
 
+import wily.legacy.client.LegacyTips;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemBow;
 import net.minecraft.item.ItemSword;
@@ -139,6 +140,7 @@ public final class ControlTooltips {
         tooltips.add(of(Keyboard.KEY_ESCAPE, "legacy.action.exit"));
         add(tooltips, RIGHT_MOUSE, drop ? carried.getCount() > 1 ? "legacy.action.drop_one" : "legacy.action.drop" : dragging ? null : offAction(slot, carried));
         if (slot != null && slot.getHasStack()) tooltips.add(of(LEFT_MOUSE, Keyboard.KEY_LSHIFT, quickMoveAction(container, slot)));
+        if (slot != null && !dragging && LegacyTips.hasTip(slot.getStack())) tooltips.add(of(Keyboard.KEY_W, "legacy.action.whats_this"));
         if (carried.getCount() > 1 && !outside) tooltips.add(of(LEFT_MOUSE, "legacy.action.distribute"));
     }
 

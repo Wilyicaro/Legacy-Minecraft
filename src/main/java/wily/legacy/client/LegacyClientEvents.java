@@ -1,5 +1,9 @@
 package wily.legacy.client;
 
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.inventory.Slot;
+import net.minecraft.init.SoundEvents;
+import net.minecraft.client.audio.PositionedSoundRecord;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -315,9 +319,10 @@ public class LegacyClientEvents {
 
     @SubscribeEvent
     public void onGuiKeyInput(GuiScreenEvent.KeyboardInputEvent.Pre event) {
-        if (!(event.getGui() instanceof GuiContainer) || event.getGui() instanceof GuiRepair || !Keyboard.getEventKeyState()) return;
+        if (event.getGui() instanceof GuiRepair || !Keyboard.getEventKeyState()) return;
         int key = Keyboard.getEventKey();
-        if (key == 0 || key != Legacy4JClient.keyCrafting.getKeyCode()) return;
+        if (key == Keyboard.KEY_W && LegacyTips.show(LegacyTips.getTip(getHoveredItem(event.getGui())))) Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+        if (!(event.getGui() instanceof GuiContainer) || key == 0 || key != Legacy4JClient.keyCrafting.getKeyCode()) return;
         Minecraft.getMinecraft().player.closeScreen();
         event.setCanceled(true);
     }
@@ -337,10 +342,17 @@ public class LegacyClientEvents {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL || Minecraft.getMinecraft().currentScreen != null) return;
         LegacyAutosave.renderCountdown(event.getResolution().getScaledWidth());
         LegacyAutosave.renderIndicator(event.getResolution().getScaledWidth());
+        LegacyTips.render(event.getResolution().getScaledWidth());
         if (!LegacyOptions.inGameTooltips) return;
         List<ControlTooltips.Entry> tooltips = new ArrayList<>();
         InGameTooltips.addControlTooltips(tooltips);
         ControlTooltips.render(tooltips, event.getResolution().getScaledHeight());
+    }
+
+    private static ItemStack getHoveredItem(GuiScreen gui) {
+        if (gui instanceof LegacyTips.HoveredItem) return ((LegacyTips.HoveredItem) gui).getHoveredItem().copy();
+        Slot slot = gui instanceof GuiContainer ? ((GuiContainer) gui).getSlotUnderMouse() : null;
+        return slot != null && slot.getHasStack() ? slot.getStack().copy() : ItemStack.EMPTY;
     }
 
     @SubscribeEvent
@@ -351,6 +363,7 @@ public class LegacyClientEvents {
             ControlTooltips.render(tooltips, event.getGui().height);
         }
         if (Minecraft.getMinecraft().world != null) LegacyAutosave.renderIndicator(event.getGui().width);
+        LegacyTips.render(event.getGui().width);
     }
 
     @SubscribeEvent

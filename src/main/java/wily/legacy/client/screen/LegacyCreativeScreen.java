@@ -1,5 +1,6 @@
 package wily.legacy.client.screen;
 
+import wily.legacy.client.LegacyTips;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
@@ -21,7 +22,7 @@ import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.control.ControlTooltips;
 
-public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.Provider {
+public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.Provider, LegacyTips.HoveredItem {
     private static final ResourceLocation SCROLL_UP = new ResourceLocation("legacy", "textures/gui/widget/scroll_up.png");
     private static final ResourceLocation SCROLL_DOWN = new ResourceLocation("legacy", "textures/gui/widget/scroll_down.png");
     private static final ResourceLocation SCROLLER_TRACK = new ResourceLocation("legacy", "textures/gui/tiles/square_recessed_panel.png");
@@ -222,6 +223,12 @@ public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.P
     }
 
     @Override
+    public ItemStack getHoveredItem() {
+        int slot = slotAt(Mouse.getX() * width / mc.displayWidth, height - Mouse.getY() * height / mc.displayHeight - 1);
+        return slot < 0 ? ItemStack.EMPTY : getStack(slot);
+    }
+
+    @Override
     public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
         int mouseX = Mouse.getX() * width / mc.displayWidth;
         int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
@@ -252,6 +259,7 @@ public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.P
         tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "legacy.action.exit"));
         ControlTooltips.add(tooltips, ControlTooltips.RIGHT_MOUSE, off);
         if (quick != null) tooltips.add(ControlTooltips.of(ControlTooltips.LEFT_MOUSE, Keyboard.KEY_LSHIFT, quick));
+        if (slot >= 0 && LegacyTips.hasTip(getStack(slot))) tooltips.add(ControlTooltips.of(Keyboard.KEY_W, "legacy.action.whats_this"));
         if (maxPage() > 0) tooltips.add(ControlTooltips.of(ControlTooltips.MOUSE_SCROLL, "legacy.action.page"));
         for (int i = 0; i < 9; i++) {
             if (mc.player.inventory.getStackInSlot(i).isEmpty()) continue;
