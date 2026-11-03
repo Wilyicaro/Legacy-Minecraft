@@ -331,7 +331,9 @@ public class LegacyClientEvents {
 
     @SubscribeEvent
     public void onRenderGameTooltips(RenderGameOverlayEvent.Post event) {
-        if (event.getType() != RenderGameOverlayEvent.ElementType.ALL || Minecraft.getMinecraft().currentScreen != null || !LegacyOptions.inGameTooltips) return;
+        if (event.getType() != RenderGameOverlayEvent.ElementType.ALL || Minecraft.getMinecraft().currentScreen != null) return;
+        LegacyAutosave.renderCountdown(event.getResolution().getScaledWidth());
+        if (!LegacyOptions.inGameTooltips) return;
         List<ControlTooltips.Entry> tooltips = new ArrayList<>();
         InGameTooltips.addControlTooltips(tooltips);
         ControlTooltips.render(tooltips, event.getResolution().getScaledHeight());

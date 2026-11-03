@@ -303,3 +303,7 @@ legacy.menu.exit_and_save=Exit and save
 legacy.menu.exit_without_save=Exit without saving
 legacy.menu.exit_without_save_title=Exit Without Saving
 legacy.menu.exit_without_save_message=Are you sure you want to exit without saving? You will lose all progress in this world!
+legacy.options.autoSaveInterval=Autosave Interval
+legacy.options.mins_value=%s: %s Mins
+legacy.options.autoSaveCountdown=Autosave Countdown
+legacy.menu.autoSave_countdown=Autosaving in %s...
