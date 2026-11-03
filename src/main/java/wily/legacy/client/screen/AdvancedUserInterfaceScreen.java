@@ -27,6 +27,9 @@ public class AdvancedUserInterfaceScreen extends LegacyOptionsScreen {
 		options.add(new TickBox(I18n.format("legacy.options.legacyTooltips"), () -> LegacyOptions.legacyTooltips, () -> LegacyOptions.legacyTooltips = !LegacyOptions.legacyTooltips));
 		options.add(new TickBox(I18n.format("legacy.options.legacyItemTooltipScaling"), () -> LegacyOptions.legacyItemTooltipScaling, () -> LegacyOptions.legacyItemTooltipScaling = !LegacyOptions.legacyItemTooltipScaling));
         options.add(new TickBox(I18n.format("legacy.options.smoothAnimatedCharacter"), () -> LegacyOptions.smoothAnimatedCharacter, () -> LegacyOptions.smoothAnimatedCharacter = !LegacyOptions.smoothAnimatedCharacter));
+        options.add(new TickBox(I18n.format("legacy.options.displayControlTooltips"), () -> LegacyOptions.displayControlTooltips, () -> LegacyOptions.displayControlTooltips = !LegacyOptions.displayControlTooltips));
+        options.add(new TickBox(I18n.format("legacy.options.showVanillaRecipeBook"), () -> LegacyOptions.showVanillaRecipeBook, () -> LegacyOptions.showVanillaRecipeBook = !LegacyOptions.showVanillaRecipeBook));
+        options.add(new TickBox(I18n.format("legacy.options.classicTrading"), () -> LegacyOptions.classicTrading, () -> LegacyOptions.classicTrading = !LegacyOptions.classicTrading));
         options.add(new LegacyPanelButton(I18n.format("options.chat.title"), () -> mc.displayGuiScreen(new ScreenChatOptions(this, mc.gameSettings))));
     }
 }
