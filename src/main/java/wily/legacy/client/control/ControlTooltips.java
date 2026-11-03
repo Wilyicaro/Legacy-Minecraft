@@ -1,5 +1,15 @@
 package wily.legacy.client.control;
 
+import net.minecraft.item.ItemArmor;
+import net.minecraft.item.ItemBow;
+import net.minecraft.item.ItemSword;
+import net.minecraft.tileentity.TileEntityFurnace;
+import net.minecraft.item.crafting.FurnaceRecipes;
+import net.minecraft.inventory.ContainerEnchantment;
+import net.minecraft.inventory.ContainerBrewingStand;
+import net.minecraft.inventory.ContainerFurnace;
+import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.client.gui.GuiButton;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -94,8 +104,8 @@ public final class ControlTooltips {
         }
     }
 
-    public static Entry of(int key, String translationKey) {
-        return new Entry(new int[]{key}, "", I18n.format(translationKey));
+    public static Entry of(int key, String translationKey, Object... args) {
+        return new Entry(new int[]{key}, "", I18n.format(translationKey, args));
     }
 
     public static Entry of(KeyBinding binding, String translationKey) {
@@ -114,13 +124,21 @@ public final class ControlTooltips {
         if (translationKey != null) tooltips.add(of(key, translationKey));
     }
 
+    public static void addSelect(List<Entry> tooltips, List<GuiButton> buttons) {
+        for (GuiButton button : buttons) {
+            if (!button.enabled || !button.visible || !button.isMouseOver()) continue;
+            tooltips.add(of(LEFT_MOUSE, "mco.template.button.select"));
+            return;
+        }
+    }
+
     public static void addContainerTooltips(List<Entry> tooltips, Container container, Slot slot, boolean outside, boolean dragging) {
         ItemStack carried = Minecraft.getMinecraft().player.inventory.getItemStack();
         boolean drop = outside && !carried.isEmpty();
         add(tooltips, LEFT_MOUSE, drop ? carried.getCount() > 1 ? "legacy.action.drop_all" : "legacy.action.drop" : dragging ? null : mainAction(slot, carried));
         tooltips.add(of(Keyboard.KEY_ESCAPE, "legacy.action.exit"));
         add(tooltips, RIGHT_MOUSE, drop ? carried.getCount() > 1 ? "legacy.action.drop_one" : "legacy.action.drop" : dragging ? null : offAction(slot, carried));
-        if (slot != null && slot.getHasStack()) tooltips.add(of(LEFT_MOUSE, Keyboard.KEY_LSHIFT, canEquip(container, slot) ? "legacy.action.equip" : "legacy.action.quick_move"));
+        if (slot != null && slot.getHasStack()) tooltips.add(of(LEFT_MOUSE, Keyboard.KEY_LSHIFT, quickMoveAction(container, slot)));
         if (carried.getCount() > 1 && !outside) tooltips.add(of(LEFT_MOUSE, "legacy.action.distribute"));
     }
 
@@ -140,6 +158,25 @@ public final class ControlTooltips {
         if (!slot.isItemValid(carried)) return null;
         if (slot.getHasStack() && !sameItem(slot.getStack(), carried)) return "legacy.action.swap";
         return carried.getCount() > 1 ? "legacy.action.place_one" : "legacy.action.place";
+    }
+
+    private static String quickMoveAction(Container container, Slot slot) {
+        if (canEquip(container, slot)) return "legacy.action.equip";
+        ItemStack stack = slot.getStack();
+        if (!(slot.inventory instanceof InventoryPlayer)) return "legacy.action.quick_move";
+        if (container instanceof ContainerFurnace) {
+            if (!FurnaceRecipes.instance().getSmeltingResult(stack).isEmpty()) return "legacy.action.move_ingredient";
+            if (TileEntityFurnace.isItemFuel(stack)) return "legacy.action.move_fuel";
+        } else if (container instanceof ContainerBrewingStand) {
+            if (container.getSlot(4).isItemValid(stack)) return "legacy.action.move_fuel";
+            for (int i = 0; i < 4; i++) {
+                if (container.getSlot(i).isItemValid(stack)) return "legacy.action.move_ingredient";
+            }
+        } else if (container instanceof ContainerEnchantment) {
+            if (stack.isItemEnchantable()) return stack.getItem() instanceof ItemSword || stack.getItem() instanceof ItemBow ? "legacy.action.move_weapon" : stack.getItem() instanceof ItemArmor ? "legacy.action.move_armor" : "legacy.action.move_tool";
+            if (container.getSlot(1).isItemValid(stack)) return "legacy.action.move_ingredient";
+        }
+        return "legacy.action.quick_move";
     }
 
     private static boolean canEquip(Container container, Slot slot) {

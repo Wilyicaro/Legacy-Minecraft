@@ -1,5 +1,6 @@
 package wily.legacy.client.screen;
 
+import wily.legacy.client.control.ControlTooltips;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,7 +21,7 @@ import wily.legacy.client.gui.LegacyTabList;
 import wily.legacy.client.gui.LegacyWidget;
 import wily.legacy.client.gui.TickBox;
 
-public class WorldMoreOptionsScreen extends GuiScreen {
+public class WorldMoreOptionsScreen extends GuiScreen implements ControlTooltips.Provider {
     private final GuiScreen parent;
     private final WorldOptions options;
     private final boolean creating;
@@ -150,6 +151,13 @@ public class WorldMoreOptionsScreen extends GuiScreen {
             return;
         }
         super.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        ControlTooltips.addSelect(tooltips, buttonList);
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "gui.back"));
+        tooltips.add(ControlTooltips.either(Keyboard.KEY_LBRACKET, Keyboard.KEY_RBRACKET, tabList.getSelected() == 0 ? "legacy.menu.game_options" : "legacy.menu.world_options"));
     }
 
     @Override

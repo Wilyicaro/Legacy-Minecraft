@@ -46,11 +46,7 @@ public abstract class LegacyMenuScreen extends GuiScreen implements ControlToolt
 
     @Override
     public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
-        for (GuiButton button : buttonList) {
-            if (!button.enabled || !button.visible || !button.isMouseOver()) continue;
-            tooltips.add(ControlTooltips.of(ControlTooltips.LEFT_MOUSE, "mco.template.button.select"));
-            break;
-        }
+        ControlTooltips.addSelect(tooltips, buttonList);
         tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "gui.back"));
     }
 

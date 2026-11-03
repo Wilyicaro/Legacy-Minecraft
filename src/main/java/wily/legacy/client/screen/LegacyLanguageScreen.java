@@ -1,5 +1,6 @@
 package wily.legacy.client.screen;
 
+import wily.legacy.client.control.ControlTooltips;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +21,7 @@ import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyWidget;
 import wily.legacy.client.gui.TickBox;
 
-public class LegacyLanguageScreen extends GuiScreen {
+public class LegacyLanguageScreen extends GuiScreen implements ControlTooltips.Provider {
     private final GuiScreen parent;
     private final List<LanguageButton> languages = new ArrayList<>();
     private TickBox forceUnicodeFont;
@@ -100,6 +101,12 @@ public class LegacyLanguageScreen extends GuiScreen {
         else if (wheel > 0 && scroll > 0) scroll--;
         else return;
         layoutList();
+    }
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        ControlTooltips.addSelect(tooltips, buttonList);
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "gui.back"));
     }
 
     @Override

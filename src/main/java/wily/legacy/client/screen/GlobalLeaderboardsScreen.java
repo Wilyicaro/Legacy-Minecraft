@@ -1,5 +1,6 @@
 package wily.legacy.client.screen;
 
+import wily.legacy.client.control.ControlTooltips;
 import java.io.IOException;
 import java.util.Collections;
 import java.util.List;
@@ -21,7 +22,7 @@ import wily.legacy.client.LegacyLeaderboards.Row;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 
-public class GlobalLeaderboardsScreen extends GuiScreen {
+public class GlobalLeaderboardsScreen extends GuiScreen implements ControlTooltips.Provider {
     private static final ResourceLocation ROW = new ResourceLocation("legacy", "textures/gui/widget/leaderboard_button.png");
     private static final ResourceLocation ROW_HIGHLIGHTED = new ResourceLocation("legacy", "textures/gui/widget/leaderboard_button_highlighted.png");
     private static final ResourceLocation ICON_HOLDER = new ResourceLocation("legacy", "textures/gui/container/icon_holder.png");
@@ -103,6 +104,12 @@ public class GlobalLeaderboardsScreen extends GuiScreen {
         int wheel = Mouse.getEventDWheel();
         if (wheel < 0 && canScrollDown) scroll++;
         else if (wheel > 0 && scroll > 0) scroll--;
+    }
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "gui.back"));
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_O, "legacy.menu.leaderboard.toggle_view"));
     }
 
     @Override
@@ -211,7 +218,6 @@ public class GlobalLeaderboardsScreen extends GuiScreen {
             LegacyRenderUtil.drawGenericLoading(listX + (listWidth - size) / 2, listY + (listHeight - size) / 2, blockSize, blockDistance);
         }
         LegacyRenderUtil.renderScrollArrows(listX, listY, listWidth, listHeight, scroll > 0, canScrollDown);
-        fontRenderer.drawStringWithShadow("[O] " + I18n.format("legacy.menu.leaderboard.toggle_view"), 16, height - 20, 0xFFFFFF);
         super.drawScreen(mouseX, mouseY, partialTicks);
         if (tooltip != null) drawHoveringText(tooltip, mouseX, mouseY);
     }

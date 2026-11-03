@@ -1,5 +1,6 @@
 package wily.legacy.client.screen;
 
+import wily.legacy.client.control.ControlTooltips;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -32,7 +33,7 @@ import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyListButton;
 
-public class ModsScreen extends GuiScreen {
+public class ModsScreen extends GuiScreen implements ControlTooltips.Provider {
     private static final ResourceLocation UNKNOWN_PACK = new ResourceLocation("textures/misc/unknown_pack.png");
     private static final Map<String, Logo> LOGOS = new HashMap<>();
     private static final int INFO_WIDTH = 176;
@@ -184,6 +185,14 @@ public class ModsScreen extends GuiScreen {
     }
 
     @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        ControlTooltips.addSelect(tooltips, buttonList);
+        if (selected != null) tooltips.add(ControlTooltips.of(Keyboard.KEY_RETURN, "mco.template.button.select"));
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "gui.back"));
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_X, "legacy.menu.sorting", I18n.format(alphabetical ? "legacy.menu.sorting.alphabetical" : "legacy.options.none")));
+    }
+
+    @Override
     protected void keyTyped(char typedChar, int keyCode) {
         if (keyCode == Keyboard.KEY_ESCAPE) mc.displayGuiScreen(parent);
         else if (keyCode == Keyboard.KEY_X) {
@@ -209,7 +218,6 @@ public class ModsScreen extends GuiScreen {
         LegacyRenderUtil.renderPanelRecess(panelX + 7, panelY + 7, panelWidth - 14, panelHeight - 14, LegacyOptions.getUIMode().isSD());
         super.drawScreen(mouseX, mouseY, partialTicks);
         LegacyRenderUtil.renderScrollArrows(panelX + 11, panelY + 11, panelWidth - 22, panelHeight - 21, scroll > 0, canScrollDown);
-        fontRenderer.drawStringWithShadow("[X] " + I18n.format("legacy.menu.sorting", I18n.format(alphabetical ? "legacy.menu.sorting.alphabetical" : "legacy.options.none")), 16, height - 20, 0xFFFFFF);
     }
 
     private void renderInfo() {

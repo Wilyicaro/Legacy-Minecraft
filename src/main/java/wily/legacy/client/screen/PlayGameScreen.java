@@ -1,5 +1,6 @@
 package wily.legacy.client.screen;
 
+import wily.legacy.client.control.ControlTooltips;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
@@ -44,7 +45,7 @@ import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyListButton;
 import wily.legacy.client.gui.LegacyTabList;
 
-public class PlayGameScreen extends GuiScreen {
+public class PlayGameScreen extends GuiScreen implements ControlTooltips.Provider {
     private static final ResourceLocation CREATE_WORLD = new ResourceLocation("legacy", "textures/gui/creation_list/create_world.png");
     private static final ResourceLocation ADD_SERVER = new ResourceLocation("legacy", "textures/gui/creation_list/add_server.png");
     private static final ResourceLocation WORLD_SELECTION = new ResourceLocation("textures/gui/world_selection.png");
@@ -366,6 +367,17 @@ public class PlayGameScreen extends GuiScreen {
     }
 
     @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        ControlTooltips.addSelect(tooltips, buttonList);
+        LegacyListButton button = getSelectedButton();
+        if (button != null) tooltips.add(ControlTooltips.of(Keyboard.KEY_RETURN, "mco.template.button.select"));
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "gui.back"));
+        if (button instanceof SaveButton) tooltips.add(ControlTooltips.of(Keyboard.KEY_O, "legacy.menu.save_options"));
+        else if (button instanceof ServerButton) tooltips.add(ControlTooltips.of(Keyboard.KEY_O, "legacy.menu.server_options"));
+        if (tabList.getSelected() == JOIN) tooltips.add(ControlTooltips.of(Keyboard.KEY_X, "selectServer.direct"));
+    }
+
+    @Override
     protected void keyTyped(char typedChar, int keyCode) {
         int tab = tabList.getSelected();
         if (keyCode == Keyboard.KEY_ESCAPE) mc.displayGuiScreen(parent);
@@ -397,18 +409,7 @@ public class PlayGameScreen extends GuiScreen {
         LegacyRenderUtil.renderPanelRecess(panelX + 9, panelY + 9, panelWidth - 18, panelHeight - 18, sd);
         super.drawScreen(mouseX, mouseY, partialTicks);
         LegacyRenderUtil.renderScrollArrows(panelX + 15, panelY + 15, panelWidth - 30, panelHeight - 30, scroll[tabList.getSelected()] > 0, canScrollDown);
-        String hint = getControlHint();
-        if (!hint.isEmpty()) fontRenderer.drawStringWithShadow(hint, 16, height - 20, 0xFFFFFF);
         if (tooltip != null) drawHoveringText(Arrays.asList(tooltip.split("\n")), mouseX, mouseY);
-    }
-
-    private String getControlHint() {
-        List<String> hints = new ArrayList<>();
-        LegacyListButton button = getSelectedButton();
-        if (button instanceof SaveButton) hints.add("[O] " + I18n.format("legacy.menu.save_options"));
-        else if (button instanceof ServerButton) hints.add("[O] " + I18n.format("legacy.menu.server_options"));
-        if (tabList.getSelected() == JOIN) hints.add("[X] " + I18n.format("selectServer.direct"));
-        return String.join("   ", hints);
     }
 
     private static void drawSheetIcon(int x, int y, int size, float u, float v) {

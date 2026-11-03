@@ -1,5 +1,7 @@
 package wily.legacy.client.screen;
 
+import java.util.List;
+import wily.legacy.client.control.ControlTooltips;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -34,7 +36,7 @@ import wily.legacy.client.gui.LegacyPanelButton;
 import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.LegacyWidget;
 
-public class LoadSaveScreen extends GuiScreen {
+public class LoadSaveScreen extends GuiScreen implements ControlTooltips.Provider {
     private static final ResourceLocation ICON_PANEL = new ResourceLocation("legacy", "textures/gui/tiles/square_entity_panel.png");
     private static final String[] GAME_MODES = {"survival", "creative", "adventure", "spectator"};
     private final GuiScreen parent;
@@ -163,6 +165,13 @@ public class LoadSaveScreen extends GuiScreen {
 
     private void drawLine(String text, int x, int y, int maxX) {
         LegacyRenderUtil.renderScrollingString(fontRenderer, text, x, y - 1, maxX, y + 8, LegacyRenderUtil.GRAY_TEXT, false);
+    }
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        ControlTooltips.addSelect(tooltips, buttonList);
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_RETURN, "legacy.menu.load_save.load"));
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "gui.back"));
     }
 
     @Override

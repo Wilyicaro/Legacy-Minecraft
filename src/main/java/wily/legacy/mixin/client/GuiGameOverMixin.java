@@ -1,5 +1,7 @@
 package wily.legacy.mixin.client;
 
+import java.util.List;
+import wily.legacy.client.control.ControlTooltips;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiGameOver;
@@ -19,7 +21,7 @@ import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.screen.ExitConfirmationScreen;
 
 @Mixin(GuiGameOver.class)
-public abstract class GuiGameOverMixin extends GuiScreen {
+public abstract class GuiGameOverMixin extends GuiScreen implements ControlTooltips.Provider {
     @Shadow
     private int enableButtonsTimer;
     @Shadow
@@ -69,5 +71,10 @@ public abstract class GuiGameOverMixin extends GuiScreen {
             }
         }
         super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        ControlTooltips.addSelect(tooltips, buttonList);
     }
 }

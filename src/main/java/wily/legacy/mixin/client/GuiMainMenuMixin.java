@@ -1,5 +1,6 @@
 package wily.legacy.mixin.client;
 
+import wily.legacy.client.control.ControlTooltips;
 import wily.legacy.client.LegacyFont;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
@@ -25,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(GuiMainMenu.class)
-public abstract class GuiMainMenuMixin extends GuiScreen {
+public abstract class GuiMainMenuMixin extends GuiScreen implements ControlTooltips.Provider {
     @Shadow(remap = false)
     private GuiButton modButton;
     @Shadow(remap = false)
@@ -121,5 +122,10 @@ public abstract class GuiMainMenuMixin extends GuiScreen {
     @Inject(method = "areRealmsNotificationsEnabled", at = @At("HEAD"), cancellable = true)
     private void legacy$disableRealmsNotifications(CallbackInfoReturnable<Boolean> cir) {
         cir.setReturnValue(false);
+    }
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        ControlTooltips.addSelect(tooltips, buttonList);
     }
 }

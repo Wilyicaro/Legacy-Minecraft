@@ -1,5 +1,7 @@
 package wily.legacy.client.screen;
 
+import java.util.List;
+import wily.legacy.client.control.ControlTooltips;
 import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -26,7 +28,7 @@ import wily.legacy.client.gui.LegacyPanelButton;
 import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.LegacyWidget;
 
-public class CreateWorldScreen extends GuiScreen {
+public class CreateWorldScreen extends GuiScreen implements ControlTooltips.Provider {
     private static final String[] GAME_MODES = {"survival", "hardcore", "creative"};
     private final GuiScreen parent;
     private final WorldOptions options = new WorldOptions();
@@ -142,6 +144,13 @@ public class CreateWorldScreen extends GuiScreen {
     @Override
     public void onGuiClosed() {
         Keyboard.enableRepeatEvents(false);
+    }
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        ControlTooltips.addSelect(tooltips, buttonList);
+        if (createButton.enabled) tooltips.add(ControlTooltips.of(Keyboard.KEY_RETURN, "selectWorld.create"));
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "gui.back"));
     }
 
     @Override

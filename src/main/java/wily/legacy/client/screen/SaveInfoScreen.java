@@ -1,5 +1,6 @@
 package wily.legacy.client.screen;
 
+import wily.legacy.client.control.ControlTooltips;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiScreen;
@@ -10,7 +11,7 @@ import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyPanelButton;
 
-public class SaveInfoScreen extends GuiScreen {
+public class SaveInfoScreen extends GuiScreen implements ControlTooltips.Provider {
     private final GuiScreen next;
     private final LegacyPanelButton okButton;
     private List<String> lines = new ArrayList<>();
@@ -38,6 +39,12 @@ public class SaveInfoScreen extends GuiScreen {
         okButton.setWidth(listWidth);
         okButton.setHeight(sd ? 18 : 20);
         buttonList.add(okButton);
+    }
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        ControlTooltips.addSelect(tooltips, buttonList);
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_RETURN, "gui.ok"));
     }
 
     @Override
