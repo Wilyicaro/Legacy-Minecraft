@@ -8,8 +8,10 @@ import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 
 public class LegacyTip {
+    private static final ResourceLocation ICON_HOLDER = new ResourceLocation("legacy", "textures/gui/container/icon_holder.png");
     private final Minecraft minecraft = Minecraft.getMinecraft();
     private final GuiScreen screen = minecraft.currentScreen;
     private final String title;
@@ -60,15 +62,19 @@ public class LegacyTip {
         int textY = getTextY();
         for (int i = 0; i < lines.size(); i++) font.drawString(lines.get(i), margin, textY + i * lineHeight, 0xFFFFFF);
         if (!stack.isEmpty()) {
+            int holderX = (width - 32) / 2;
+            int holderY = textY + lines.size() * lineHeight;
+            LegacyRenderUtil.blit(ICON_HOLDER, holderX, holderY, 32, 32);
             GlStateManager.pushMatrix();
-            GlStateManager.translate((width - 32) / 2.0f, textY + lines.size() * lineHeight, 0.0f);
-            GlStateManager.scale(2.0f, 2.0f, 1.0f);
+            GlStateManager.translate(holderX + 32 / 18.0f, holderY + 32 / 18.0f, 0.0f);
+            GlStateManager.scale(32 / 18.0f, 32 / 18.0f, 1.0f);
             RenderHelper.enableGUIStandardItemLighting();
             GlStateManager.enableRescaleNormal();
             GlStateManager.enableDepth();
             OpenGlHelper.setLightmapTextureCoords(OpenGlHelper.lightmapTexUnit, 240.0f, 240.0f);
-            minecraft.getRenderItem().renderItemAndEffectIntoGUI(stack, 0, 0);
+            LegacyRenderUtil.renderSlotItem(minecraft.getRenderItem(), minecraft.player, stack, 0, 0);
             RenderHelper.disableStandardItemLighting();
+            GlStateManager.disableRescaleNormal();
             GlStateManager.disableDepth();
             GlStateManager.popMatrix();
         }
