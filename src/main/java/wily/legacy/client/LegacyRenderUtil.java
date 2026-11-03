@@ -184,7 +184,7 @@ public final class LegacyRenderUtil {
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
         Minecraft.getMinecraft().getTextureManager().bindTexture(SAVE_CHEST);
         Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0f, 0.0f, 24, 24, 24.0f, 24.0f);
-        float bounce = (Minecraft.getSystemTime() / 50.0f) % 11.0f;
+        float bounce = Minecraft.getSystemTime() % 550L / 50.0f;
         GlStateManager.pushMatrix();
         float scale = new ScaledResolution(Minecraft.getMinecraft()).getScaleFactor();
         GlStateManager.translate(Math.round((x + 5.5f) * scale) / scale, Math.round((y - 8.0f - (bounce > 5.0f ? 10.0f - bounce : bounce)) * scale) / scale, 0.0f);
@@ -194,7 +194,7 @@ public final class LegacyRenderUtil {
 
     public static void drawGenericLoading(int x, int y, int blockSize, int blockDistance) {
         int step = blockSize + blockDistance;
-        float time = (Minecraft.getSystemTime() / 4.0f) % 1000.0f;
+        float time = Minecraft.getSystemTime() % 4000L / 4.0f;
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
         Minecraft.getMinecraft().getTextureManager().bindTexture(LOADING_BLOCK);
