@@ -19,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.LegacyTips;
 import wily.legacy.client.control.ControlTooltips;
 import wily.legacy.client.gui.LegacySlotDisplay;
 
@@ -47,7 +48,7 @@ public abstract class GuiContainerMixin extends GuiScreen implements ControlTool
 
     @Override
     public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
-        int mouseX = Mouse.getX() * width / mc.displayWidth;
+        int mouseX = LegacyTips.getMouseX(this);
         int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
         ControlTooltips.addContainerTooltips(tooltips, inventorySlots, hoveredSlot, hoveredSlot == null && hasClickedOutside(mouseX, mouseY, guiLeft, guiTop), dragSplitting);
     }

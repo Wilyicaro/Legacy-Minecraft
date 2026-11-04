@@ -40,7 +40,7 @@ import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.control.ControlTooltips;
 
-public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.Provider, LegacyTips.HoveredItem {
+public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.Provider, LegacyTips.HoveredItem, LegacyTips.Slidable {
     private static final ResourceLocation ICON_HOLDER = sprite("container/icon_holder");
     private static final ResourceLocation RED_ICON_HOLDER = sprite("container/red_icon_holder");
     private static final ResourceLocation SIZEABLE_ICON_HOLDER = sprite("container/sizeable_icon_holder");
@@ -516,7 +516,7 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
         super.handleMouseInput();
         int wheel = Mouse.getEventDWheel();
         if (wheel == 0) return;
-        int mouseX = Mouse.getEventX() * width / mc.displayWidth;
+        int mouseX = LegacyTips.getEventMouseX(this);
         int mouseY = height - Mouse.getEventY() * height / mc.displayHeight - 1;
         List<RecipeEntry> group = group(selectedButton);
         if (!group.isEmpty() && focusedPositionAt(mouseX, mouseY) != 2) {
@@ -528,8 +528,13 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
     }
 
     @Override
+    public int getMenuLeft() {
+        return leftPos;
+    }
+
+    @Override
     public ItemStack getHoveredItem() {
-        int slot = playerSlotAt(Mouse.getX() * width / mc.displayWidth, height - Mouse.getY() * height / mc.displayHeight - 1);
+        int slot = playerSlotAt(LegacyTips.getMouseX(this), height - Mouse.getY() * height / mc.displayHeight - 1);
         return slot < 0 ? ItemStack.EMPTY : playerSlots[slot].getStack();
     }
 
@@ -537,7 +542,7 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
     public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
         RecipeEntry entry = selectedEntry();
         if (entry != null && canCraft(entry.ingredients(), null)) tooltips.add(ControlTooltips.of(Keyboard.KEY_RETURN, "legacy.action.create"));
-        int mouseX = Mouse.getX() * width / mc.displayWidth;
+        int mouseX = LegacyTips.getMouseX(this);
         int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
         int slot = playerSlotAt(mouseX, mouseY);
         ControlTooltips.addContainerTooltips(tooltips, container, slot >= 0 ? playerSlots[slot] : null, slot < 0 && !isOverPanel(mouseX, mouseY), false);
@@ -570,7 +575,7 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
             showIngredients = !showIngredients;
             playSound(FOCUS);
         } else {
-            int slot = playerSlotAt(Mouse.getX() * width / mc.displayWidth, height - Mouse.getY() * height / mc.displayHeight - 1);
+            int slot = playerSlotAt(LegacyTips.getMouseX(this), height - Mouse.getY() * height / mc.displayHeight - 1);
             if (slot < 0 || !mc.player.inventory.getItemStack().isEmpty()) return;
             if (mc.gameSettings.keyBindDrop.isActiveAndMatches(keyCode)) {
                 click(playerSlots[slot].slotNumber, isCtrlKeyDown() ? 1 : 0, ClickType.THROW);

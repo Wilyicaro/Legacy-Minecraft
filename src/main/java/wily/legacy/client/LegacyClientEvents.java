@@ -357,6 +357,9 @@ public class LegacyClientEvents {
 
     @SubscribeEvent
     public void onDrawScreen(GuiScreenEvent.DrawScreenEvent.Post event) {
+        float slide = LegacyTips.getSlideOffset(event.getGui());
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(-slide, 0.0f, 0.0f);
         if (event.getGui() instanceof ControlTooltips.Provider) {
             List<ControlTooltips.Entry> tooltips = new ArrayList<>();
             ((ControlTooltips.Provider) event.getGui()).addControlTooltips(tooltips);
@@ -364,11 +367,13 @@ public class LegacyClientEvents {
         }
         if (Minecraft.getMinecraft().world != null) LegacyAutosave.renderIndicator(event.getGui().width);
         LegacyTips.render(event.getGui().width);
+        GlStateManager.popMatrix();
     }
 
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         EntityPlayerSP player = Minecraft.getMinecraft().player;
+        if (event.phase == TickEvent.Phase.END) LegacyTips.tick();
         if (event.phase != TickEvent.Phase.START || player == null) return;
         elytraMotionX = player.motionX;
         elytraMotionZ = player.motionZ;

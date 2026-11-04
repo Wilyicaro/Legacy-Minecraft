@@ -9,6 +9,9 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.client.resources.IResource;
 import net.minecraft.client.resources.IResourceManager;
@@ -18,16 +21,31 @@ import net.minecraft.entity.EntityList;
 import net.minecraft.item.ItemMonsterPlacer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.MathHelper;
+import org.lwjgl.input.Mouse;
 import wily.legacy.Legacy4J;
 
 public final class LegacyTips implements IResourceManagerReloadListener {
     private static final ResourceLocation LOCATION = new ResourceLocation("legacy", "tips.json");
     private static Map<String, String> items = Collections.emptyMap();
     private static Map<String, String> entities = Collections.emptyMap();
+    private static final int SLIDE_TICKS = 15;
+    private static final int MAX_SLIDE_TICKS = SLIDE_TICKS * 2 + 10;
     private static LegacyTip current;
+    private static GuiScreen slideScreen;
+    private static boolean returning;
+    private static int slideTicks = -1;
 
     public interface HoveredItem {
         ItemStack getHoveredItem();
+    }
+
+    public interface Slidable {
+        int getMenuLeft();
+
+        default int getTipXOffset() {
+            return -132;
+        }
     }
 
     @Override
@@ -77,13 +95,61 @@ public final class LegacyTips implements IResourceManagerReloadListener {
     public static boolean show(LegacyTip tip) {
         if (tip == null) return false;
         current = tip;
+        if (slideTicks < 0) {
+            slideScreen = Minecraft.getMinecraft().currentScreen;
+            slideTicks = 0;
+            returning = false;
+        }
         return true;
+    }
+
+    private static void hide() {
+        current = null;
+        if (slideTicks >= 0) returning = true;
+    }
+
+    public static void tick() {
+        GuiScreen screen = Minecraft.getMinecraft().currentScreen;
+        if (current != null && current.isExpired(screen)) hide();
+        if (slideTicks < 0) return;
+        if (screen != slideScreen || slideTicks >= MAX_SLIDE_TICKS) slideTicks = -1;
+        else if (slideTicks < SLIDE_TICKS || returning) slideTicks++;
+    }
+
+    public static float getSlideOffset(GuiScreen screen) {
+        if (slideTicks < 0 || screen == null || screen != slideScreen) return 0.0f;
+        int offset;
+        int left;
+        if (screen instanceof Slidable) {
+            offset = ((Slidable) screen).getTipXOffset();
+            left = ((Slidable) screen).getMenuLeft();
+        } else if (screen instanceof GuiContainer) {
+            offset = screen instanceof GuiInventory ? -186 : -132;
+            left = ((GuiContainer) screen).getGuiLeft();
+        } else {
+            return 0.0f;
+        }
+        float ticks = slideTicks + Minecraft.getMinecraft().getRenderPartialTicks();
+        float progress = MathHelper.clamp(returning ? MAX_SLIDE_TICKS - ticks : ticks, 0.0f, SLIDE_TICKS) / SLIDE_TICKS;
+        return Math.min(0, Math.max(offset, 50 - left)) * progress;
+    }
+
+    public static int getSlideShift(GuiScreen screen) {
+        return Math.round(getSlideOffset(screen));
+    }
+
+    public static int getMouseX(GuiScreen screen) {
+        return Mouse.getX() * screen.width / Minecraft.getMinecraft().displayWidth - getSlideShift(screen);
+    }
+
+    public static int getEventMouseX(GuiScreen screen) {
+        return Mouse.getEventX() * screen.width / Minecraft.getMinecraft().displayWidth - getSlideShift(screen);
     }
 
     public static void render(int width) {
         LegacyTip tip = current;
         if (tip == null) return;
-        if (tip.isExpired(Minecraft.getMinecraft().currentScreen)) current = null;
+        if (tip.isExpired(Minecraft.getMinecraft().currentScreen)) hide();
         else tip.render(width - tip.getWidth() - 30, 25);
     }
 }

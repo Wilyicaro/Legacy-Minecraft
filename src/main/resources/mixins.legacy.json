@@ -33,6 +33,7 @@
     "client.GuiIngameMixin",
     "client.GuiInventoryMixin",
     "client.GuiMainMenuMixin",
+    "client.GuiScreenMixin",
     "client.GuiScreenWorkingMixin",
     "client.GuiTextFieldMixin",
     "client.IntegratedServerMixin",

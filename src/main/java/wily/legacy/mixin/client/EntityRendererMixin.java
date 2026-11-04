@@ -3,8 +3,11 @@ package wily.legacy.mixin.client;
 import wily.legacy.client.LegacyGamma;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacySaveCache;
+import wily.legacy.client.LegacyTips;
 import wily.legacy.client.LegacyWater;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.EntityRenderer;
+import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.server.integrated.IntegratedServer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,6 +22,22 @@ public abstract class EntityRendererMixin {
     private void legacy$renderGamma(float partialTicks, long nanoTime, CallbackInfo ci) {
         LegacyWater.init();
         LegacyGamma.render();
+    }
+
+    @Inject(method = "updateCameraAndRender", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/client/ForgeHooksClient;drawScreen(Lnet/minecraft/client/gui/GuiScreen;IIF)V", remap = false))
+    private void legacy$slideScreenForTip(float partialTicks, long nanoTime, CallbackInfo ci) {
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(LegacyTips.getSlideOffset(Minecraft.getMinecraft().currentScreen), 0.0f, 0.0f);
+    }
+
+    @ModifyArg(method = "updateCameraAndRender", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/client/ForgeHooksClient;drawScreen(Lnet/minecraft/client/gui/GuiScreen;IIF)V", remap = false), index = 1)
+    private int legacy$slideMouseForTip(int mouseX) {
+        return mouseX - LegacyTips.getSlideShift(Minecraft.getMinecraft().currentScreen);
+    }
+
+    @Inject(method = "updateCameraAndRender", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/client/ForgeHooksClient;drawScreen(Lnet/minecraft/client/gui/GuiScreen;IIF)V", shift = At.Shift.AFTER, remap = false))
+    private void legacy$endScreenSlide(float partialTicks, long nanoTime, CallbackInfo ci) {
+        GlStateManager.popMatrix();
     }
 
     @Redirect(method = {"updateCameraAndRender", "createWorldIcon"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/server/integrated/IntegratedServer;isWorldIconSet()Z"))

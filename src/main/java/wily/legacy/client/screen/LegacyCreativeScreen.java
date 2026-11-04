@@ -22,7 +22,7 @@ import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.control.ControlTooltips;
 
-public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.Provider, LegacyTips.HoveredItem {
+public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.Provider, LegacyTips.HoveredItem, LegacyTips.Slidable {
     private static final ResourceLocation SCROLL_UP = new ResourceLocation("legacy", "textures/gui/widget/scroll_up.png");
     private static final ResourceLocation SCROLL_DOWN = new ResourceLocation("legacy", "textures/gui/widget/scroll_down.png");
     private static final ResourceLocation SCROLLER_TRACK = new ResourceLocation("legacy", "textures/gui/tiles/square_recessed_panel.png");
@@ -223,14 +223,19 @@ public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.P
     }
 
     @Override
+    public int getMenuLeft() {
+        return panelX;
+    }
+
+    @Override
     public ItemStack getHoveredItem() {
-        int slot = slotAt(Mouse.getX() * width / mc.displayWidth, height - Mouse.getY() * height / mc.displayHeight - 1);
+        int slot = slotAt(LegacyTips.getMouseX(this), height - Mouse.getY() * height / mc.displayHeight - 1);
         return slot < 0 ? ItemStack.EMPTY : getStack(slot);
     }
 
     @Override
     public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
-        int mouseX = Mouse.getX() * width / mc.displayWidth;
+        int mouseX = LegacyTips.getMouseX(this);
         int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
         int slot = slotAt(mouseX, mouseY);
         ItemStack carried = mc.player.inventory.getItemStack();
@@ -278,7 +283,7 @@ public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.P
         } else if (keyCode == Keyboard.KEY_X) {
             for (int i = 0; i < 9; i++) setHotbar(i, ItemStack.EMPTY);
         } else {
-            int slot = slotAt(Mouse.getX() * width / mc.displayWidth, height - Mouse.getY() * height / mc.displayHeight - 1);
+            int slot = slotAt(LegacyTips.getMouseX(this), height - Mouse.getY() * height / mc.displayHeight - 1);
             for (int i = 0; i < 9 && slot >= 0; i++) {
                 if (keyCode != mc.gameSettings.keyBindsHotbar[i].getKeyCode()) continue;
                 ItemStack stack = getStack(slot);
