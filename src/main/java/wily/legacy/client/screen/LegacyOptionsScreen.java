@@ -35,6 +35,18 @@ public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTo
         return false;
     }
 
+    protected int getHeaderHeight() {
+        return 0;
+    }
+
+    protected int getPanelX() {
+        return panelX;
+    }
+
+    protected int getPanelY() {
+        return panelY;
+    }
+
     protected GuiScreen createAdvancedOptions() {
         return null;
     }
@@ -55,7 +67,7 @@ public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTo
         panelX = (width - panelWidth) / 2;
         panelY = sd ? 50 : (height - panelHeight) / 2 + 24;
         if (fitsContent()) {
-            panelHeight = 17;
+            panelHeight = 17 + getHeaderHeight();
             for (LegacyWidget option : options) panelHeight += option.getHeight() + 3;
             if (!sd) panelY = (height - 88) / 2 - 30;
         }
@@ -65,7 +77,7 @@ public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTo
     private void layoutOptions() {
         buttonList.clear();
         canScrollDown = false;
-        int listHeight = panelHeight - 20;
+        int listHeight = panelHeight - 20 - getHeaderHeight();
         int y = 0;
         for (int i = scroll; i < options.size(); i++) {
             LegacyWidget option = options.get(i);
@@ -74,7 +86,7 @@ public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTo
                 break;
             }
             option.x = panelX + 10;
-            option.y = panelY + 10 + y;
+            option.y = panelY + 10 + getHeaderHeight() + y;
             option.setWidth(panelWidth - 20);
             buttonList.add(option);
             y += option.getHeight() + 3;

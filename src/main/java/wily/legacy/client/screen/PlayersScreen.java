@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
@@ -28,17 +29,36 @@ public class PlayersScreen extends GuiScreen implements ControlTooltips.Provider
     private static final int ROW_HEIGHT = 30;
     private static final int VISIBLE_ROWS = (PANEL_HEIGHT - 26) / ROW_HEIGHT;
     private final List<PlayerButton> players = new ArrayList<>();
+    private final GuiScreen parent;
+    private final Consumer<String> onPick;
     private GuiButton hostOptions;
     private int panelX;
     private int panelY;
     private int scroll;
     private float alpha = 0.5f;
 
+    public PlayersScreen() {
+        this(null, null);
+    }
+
+    public PlayersScreen(GuiScreen parent, Consumer<String> onPick) {
+        this.parent = parent;
+        this.onPick = onPick;
+    }
+
+    public static void drawPlayerIcon(int x, int y, int size, int color) {
+        GlStateManager.color((color >> 16 & 255) / 255.0f, (color >> 8 & 255) / 255.0f, (color & 255) / 255.0f, 1.0f);
+        LegacyRenderUtil.blit(PLAYER_ICON, x, y, size, size);
+        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+
     private List<String> playerNames() {
         List<String> names = new ArrayList<>();
         IntegratedServer server = mc.getIntegratedServer();
         if (server != null) {
-            for (EntityPlayerMP player : server.getPlayerList().getPlayers()) names.add(player.getName());
+            for (EntityPlayerMP player : server.getPlayerList().getPlayers()) {
+                if (onPick == null || !player.getName().equals(mc.player.getName())) names.add(player.getName());
+            }
             return names;
         }
         for (NetworkPlayerInfo info : mc.getConnection().getPlayerInfoMap()) names.add(info.getGameProfile().getName());
@@ -61,7 +81,7 @@ public class PlayersScreen extends GuiScreen implements ControlTooltips.Provider
             button.width = PANEL_WIDTH - 20;
             if (button.visible) buttonList.add(button);
         }
-        if (isHost()) buttonList.add(hostOptions = new GuiButton(0, panelX, panelY - 36, PANEL_WIDTH, 20, I18n.format("legacy.menu.host_options")));
+        if (isHost() && onPick == null) buttonList.add(hostOptions = new GuiButton(0, panelX, panelY - 36, PANEL_WIDTH, 20, I18n.format("legacy.menu.host_options")));
     }
 
     @Override
@@ -92,7 +112,7 @@ public class PlayersScreen extends GuiScreen implements ControlTooltips.Provider
 
     @Override
     protected void keyTyped(char typedChar, int keyCode) throws IOException {
-        if (keyCode != 0 && keyCode == Legacy4JClient.keyHostOptions.getKeyCode()) mc.displayGuiScreen(null);
+        if (keyCode == Keyboard.KEY_ESCAPE || parent == null && keyCode != 0 && keyCode == Legacy4JClient.keyHostOptions.getKeyCode()) mc.displayGuiScreen(parent);
         else super.keyTyped(typedChar, keyCode);
     }
 
@@ -150,9 +170,7 @@ public class PlayersScreen extends GuiScreen implements ControlTooltips.Provider
 
         @Override
         protected void renderIcon(Minecraft minecraft, int iconX, int iconY, int size) {
-            GlStateManager.color((color >> 16 & 255) / 255.0f, (color >> 8 & 255) / 255.0f, (color & 255) / 255.0f, 1.0f);
-            LegacyRenderUtil.blit(PLAYER_ICON, iconX, iconY, size, size);
-            GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+            drawPlayerIcon(iconX, iconY, size, color);
         }
 
         @Override
@@ -162,6 +180,12 @@ public class PlayersScreen extends GuiScreen implements ControlTooltips.Provider
         @Override
         public void onClick(int mouseX, int mouseY) {
             for (PlayerButton button : players) button.selected = button == this;
+            if (onPick != null) {
+                onPick.accept(displayString);
+                mc.displayGuiScreen(parent);
+            } else if (isHost()) {
+                mc.displayGuiScreen(new PlayerHostOptionsScreen(PlayersScreen.this, displayString, color));
+            }
         }
 
         @Override

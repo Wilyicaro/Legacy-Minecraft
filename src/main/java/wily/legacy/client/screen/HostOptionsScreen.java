@@ -2,12 +2,14 @@ package wily.legacy.client.screen;
 
 import java.util.Arrays;
 import java.util.Random;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.network.play.server.SPacketSpawnPosition;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextComponentTranslation;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.GameType;
@@ -40,8 +42,8 @@ public class HostOptionsScreen extends LegacyOptionsScreen {
         options.add(gameRule(server, "keep_inventory", "keepInventory"));
         options.add(gameRule(server, "mob_spawning", "doMobSpawning"));
         options.add(gameRule(server, "mob_griefing", "mobGriefing"));
-        options.add(new LegacyPanelButton(I18n.format("legacy.menu.host_options.set_day"), () -> setTime(server, 1000)));
-        options.add(new LegacyPanelButton(I18n.format("legacy.menu.host_options.set_night"), () -> setTime(server, 13000)));
+        options.add(new LegacyPanelButton(I18n.format("legacy.menu.host_options.set_day"), () -> setTime(server, 1000, "legacy.menu.host_options.message.set_day")));
+        options.add(new LegacyPanelButton(I18n.format("legacy.menu.host_options.set_night"), () -> setTime(server, 13000, "legacy.menu.host_options.message.set_night")));
         options.add(LegacySlider.ofInt(0, () -> 3, () -> mc.world.getDifficulty().getId(), value -> {
             mc.gameSettings.difficulty = EnumDifficulty.byId(value);
             mc.world.getWorldInfo().setDifficulty(mc.gameSettings.difficulty);
@@ -57,27 +59,59 @@ public class HostOptionsScreen extends LegacyOptionsScreen {
         options.add(new LegacyPanelButton(I18n.format("legacy.menu.host_options.set_world_spawn"), () -> setWorldSpawn(server)));
         options.add(LegacySlider.ofInt(0, () -> WEATHERS.length - 1, () -> weather, value -> {
             weather = value;
-            server.addScheduledTask(() -> setWeather(server.getWorld(0).getWorldInfo(), WEATHERS[value]));
+            server.addScheduledTask(() -> {
+                setWeather(server.getWorld(0).getWorldInfo(), WEATHERS[value]);
+                message(server, "legacy.menu.host_options.message.weather." + WEATHERS[value]);
+            });
         }, () -> I18n.format("soundCategory.weather") + ": " + I18n.format("legacy.weather_state." + WEATHERS[weather])));
         options.add(gameRule(server, "weather_cycle", "doWeatherCycle"));
         options.add(gameRule(server, "mob_loot", "doMobLoot"));
         options.add(gameRule(server, "tile_drops", "doTileDrops"));
         options.add(gameRule(server, "natural_regeneration", "naturalRegeneration"));
+        options.add(new LegacyPanelButton(I18n.format("legacy.menu.host_options.teleport_player"), () -> pickPlayer(server, true)));
+        options.add(new LegacyPanelButton(I18n.format("legacy.menu.host_options.teleport_me"), () -> pickPlayer(server, false)));
     }
 
-    private void setTime(IntegratedServer server, int time) {
+    public static EntityPlayerMP getHost(IntegratedServer server) {
+        return server.getPlayerList().getPlayerByUUID(Minecraft.getMinecraft().player.getUniqueID());
+    }
+
+    private static void message(IntegratedServer server, String key, Object... args) {
+        EntityPlayerMP host = getHost(server);
+        if (host != null) host.sendMessage(new TextComponentTranslation(key, args));
+    }
+
+    private void pickPlayer(IntegratedServer server, boolean toPlayer) {
+        mc.displayGuiScreen(new PlayersScreen(this, name -> server.addScheduledTask(() -> {
+            EntityPlayerMP host = getHost(server);
+            EntityPlayerMP player = server.getPlayerList().getPlayerByUsername(name);
+            if (host == null || player == null || host == player) return;
+            if (toPlayer) teleport(host, player);
+            else teleport(player, host);
+            player.sendMessage(new TextComponentTranslation(toPlayer ? "legacy.menu.host_options.message.teleport.to_you" : "legacy.menu.host_options.message.teleport.to_them", host.getName()));
+        })));
+    }
+
+    private static void teleport(EntityPlayerMP mover, EntityPlayerMP target) {
+        if (mover.dimension != target.dimension) mover.changeDimension(target.dimension, (world, entity, yaw) -> entity.setLocationAndAngles(target.posX, target.posY, target.posZ, entity.rotationYaw, entity.rotationPitch));
+        else mover.connection.setPlayerLocation(target.posX, target.posY, target.posZ, mover.rotationYaw, mover.rotationPitch);
+    }
+
+    private void setTime(IntegratedServer server, int time, String message) {
         server.addScheduledTask(() -> {
             for (WorldServer world : server.worlds) world.setWorldTime(time);
+            message(server, message);
         });
     }
 
     private void setWorldSpawn(IntegratedServer server) {
         server.addScheduledTask(() -> {
-            EntityPlayerMP host = server.getPlayerList().getPlayerByUUID(mc.player.getUniqueID());
+            EntityPlayerMP host = getHost(server);
             if (host == null) return;
             BlockPos pos = host.getPosition();
             host.getEntityWorld().setSpawnPoint(pos);
             server.getPlayerList().sendPacketToAllPlayers(new SPacketSpawnPosition(pos));
+            host.sendMessage(new TextComponentTranslation("legacy.menu.host_options.message.world_spawn", pos.getX(), pos.getY(), pos.getZ()));
         });
     }
 
