@@ -8,6 +8,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.state.IBlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiContainer;
@@ -22,6 +24,7 @@ import net.minecraft.item.ItemMonsterPlacer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RayTraceResult;
 import org.lwjgl.input.Mouse;
 import wily.legacy.Legacy4J;
 
@@ -35,6 +38,8 @@ public final class LegacyTips implements IResourceManagerReloadListener {
     private static GuiScreen slideScreen;
     private static boolean returning;
     private static int slideTicks = -1;
+    private static KnownListing knownBlocks;
+    private static KnownListing knownEntities;
 
     public interface HoveredItem {
         ItemStack getHoveredItem();
@@ -111,13 +116,35 @@ public final class LegacyTips implements IResourceManagerReloadListener {
     public static void tick() {
         GuiScreen screen = Minecraft.getMinecraft().currentScreen;
         if (current != null && current.isExpired(screen)) hide();
+        if (screen == null) showLookedAtTip();
         if (slideTicks < 0) return;
         if (screen != slideScreen || slideTicks >= MAX_SLIDE_TICKS) slideTicks = -1;
         else if (slideTicks < SLIDE_TICKS || returning) slideTicks++;
     }
 
+    private static void showLookedAtTip() {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        RayTraceResult hit = minecraft.objectMouseOver;
+        if (!LegacyOptions.hints || current != null || minecraft.world == null || hit == null) return;
+        if (knownBlocks == null) {
+            knownBlocks = new KnownListing("block");
+            knownEntities = new KnownListing("entity_type");
+        }
+        if (hit.typeOfHit == RayTraceResult.Type.BLOCK) {
+            IBlockState state = minecraft.world.getBlockState(hit.getBlockPos());
+            if (state.getMaterial() == Material.AIR || state.getMaterial().isLiquid()) return;
+            ItemStack stack = state.getBlock().getPickBlock(state, hit, minecraft.world, hit.getBlockPos(), minecraft.player);
+            if (stack.isEmpty() || stack.getItem().getRegistryName() == null) return;
+            String id = stack.getItem().getRegistryName() + ":" + stack.getMetadata();
+            if (!knownBlocks.contains(id) && show(getTip(stack))) knownBlocks.add(id);
+        } else if (hit.typeOfHit == RayTraceResult.Type.ENTITY) {
+            ResourceLocation id = EntityList.getKey(hit.entityHit);
+            if (id != null && !knownEntities.contains(id.toString()) && show(getTip(hit.entityHit))) knownEntities.add(id.toString());
+        }
+    }
+
     public static float getSlideOffset(GuiScreen screen) {
-        if (slideTicks < 0 || screen == null || screen != slideScreen) return 0.0f;
+        if (!LegacyOptions.hints || slideTicks < 0 || screen == null || screen != slideScreen) return 0.0f;
         int offset;
         int left;
         if (screen instanceof Slidable) {

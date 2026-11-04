@@ -59,6 +59,7 @@ public final class LegacyOptions {
 	public static boolean mapsWithCoords = true;
 	public static boolean legacyFlight = true;
 	public static boolean flyingViewRolling = true;
+	public static boolean hints = true;
 	public static boolean legacyZombieAggressionAnimation = true;
 	public static boolean fastLeavesWhenBlocked = true;
 	public static boolean fastLeavesCustomModels = true;
@@ -164,6 +165,7 @@ public final class LegacyOptions {
 		mapsWithCoords = Boolean.parseBoolean(properties.getProperty("mapsWithCoords", "true"));
 		legacyFlight = Boolean.parseBoolean(properties.getProperty("legacyFlight", "true"));
 		flyingViewRolling = Boolean.parseBoolean(properties.getProperty("flyingViewRolling", "true"));
+		hints = Boolean.parseBoolean(properties.getProperty("hints", "true"));
 		legacyZombieAggressionAnimation = Boolean.parseBoolean(properties.getProperty("legacyZombieAggressionAnimation", "true"));
 		fastLeavesWhenBlocked = Boolean.parseBoolean(properties.getProperty("fastLeavesWhenBlocked", "true"));
 		fastLeavesCustomModels = Boolean.parseBoolean(properties.getProperty("fastLeavesCustomModels", "true"));
@@ -267,6 +269,7 @@ public final class LegacyOptions {
 		properties.setProperty("mapsWithCoords", Boolean.toString(mapsWithCoords));
 		properties.setProperty("legacyFlight", Boolean.toString(legacyFlight));
 		properties.setProperty("flyingViewRolling", Boolean.toString(flyingViewRolling));
+		properties.setProperty("hints", Boolean.toString(hints));
 		properties.setProperty("legacyZombieAggressionAnimation", Boolean.toString(legacyZombieAggressionAnimation));
 		properties.setProperty("fastLeavesWhenBlocked", Boolean.toString(fastLeavesWhenBlocked));
 		properties.setProperty("fastLeavesCustomModels", Boolean.toString(fastLeavesCustomModels));

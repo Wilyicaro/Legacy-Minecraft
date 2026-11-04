@@ -737,3 +737,4 @@ item.minecraft.writable_book.tip=A Book that can be written in.
 item.minecraft.written_book.tip=A book signed by the author (cannot be written in).
 item.minecraft.yellow_dye.tip=Used as a dye to create Yellow Wool.
 legacy.action.whats_this=What's This?
+legacy.options.hints=Hints

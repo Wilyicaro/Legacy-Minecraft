@@ -21,6 +21,7 @@ public class GameOptionsScreen extends LegacyOptionsScreen {
         options.add(TickBox.of(settings, Options.AUTO_JUMP));
         options.add(TickBox.of(settings, Options.VIEW_BOBBING));
         options.add(new TickBox(I18n.format("legacy.options.flyingViewRolling"), () -> LegacyOptions.flyingViewRolling, () -> LegacyOptions.flyingViewRolling = !LegacyOptions.flyingViewRolling));
+        options.add(new TickBox(I18n.format("legacy.options.hints"), () -> LegacyOptions.hints, () -> LegacyOptions.hints = !LegacyOptions.hints));
         options.add(new LegacyPanelButton(I18n.format("options.language"), () -> mc.displayGuiScreen(new LegacyLanguageScreen(this))));
         options.add(LegacySlider.ofInt(0, () -> 24, () -> LegacyOptions.autoSaveInterval, value -> LegacyOptions.autoSaveInterval = value, () -> LegacyOptions.autoSaveInterval == 0 ? I18n.format("legacy.options.autoSaveInterval") + ": " + I18n.format("options.off") : I18n.format("legacy.options.mins_value", I18n.format("legacy.options.autoSaveInterval"), LegacyOptions.autoSaveInterval * 5)));
         options.add(LegacySlider.of(settings, Options.SENSITIVITY));
