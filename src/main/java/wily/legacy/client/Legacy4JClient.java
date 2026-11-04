@@ -13,6 +13,7 @@ public final class Legacy4JClient {
 	public static final LegacyCraftingTabs craftingTabs = new LegacyCraftingTabs();
 	public static final LegacyTips tips = new LegacyTips();
 	public static final KeyBinding keyCrafting = new KeyBinding("legacy.key.crafting", KeyConflictContext.IN_GAME, Keyboard.KEY_E, "key.categories.inventory");
+	public static final KeyBinding keyHostOptions = new KeyBinding("legacy.key.host_options", KeyConflictContext.IN_GAME, Keyboard.KEY_H, "key.categories.misc");
 
 	private Legacy4JClient() {
 	}
@@ -20,6 +21,7 @@ public final class Legacy4JClient {
 	public static void preInit() {
 		MinecraftForge.EVENT_BUS.register(new LegacyClientEvents());
 		ClientRegistry.registerKeyBinding(keyCrafting);
+		ClientRegistry.registerKeyBinding(keyHostOptions);
 	}
 
 	public static void init() {

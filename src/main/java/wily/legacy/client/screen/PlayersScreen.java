@@ -1,0 +1,171 @@
+package wily.legacy.client.screen;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.network.NetworkPlayerInfo;
+import net.minecraft.client.renderer.GlStateManager;
+import net.minecraft.client.resources.I18n;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraft.util.ResourceLocation;
+import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
+import wily.legacy.client.Legacy4JClient;
+import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.control.ControlTooltips;
+import wily.legacy.client.gui.LegacyListButton;
+
+public class PlayersScreen extends GuiScreen implements ControlTooltips.Provider {
+    private static final ResourceLocation PLAYER_ICON = new ResourceLocation("legacy", "textures/gui/icon/map_player.png");
+    private static final int[] PLAYER_COLORS = {0xFFFFFF, 0x00FF4C, 0xFF2119, 0x6385FF, 0xFF63D9, 0xFF9C00, 0xFFFB19, 0x63FFE4, 0x1D64E4, 0xD5FF9D, 0x8F2DE2, 0xFDD703, 0xBD2B09, 0x348300, 0xF5B3F6, 0x8E4C22};
+    private static final int PANEL_WIDTH = 250;
+    private static final int PANEL_HEIGHT = 190;
+    private static final int ROW_HEIGHT = 30;
+    private static final int VISIBLE_ROWS = (PANEL_HEIGHT - 26) / ROW_HEIGHT;
+    private final List<PlayerButton> players = new ArrayList<>();
+    private GuiButton hostOptions;
+    private int panelX;
+    private int panelY;
+    private int scroll;
+    private float alpha = 0.5f;
+
+    private List<String> playerNames() {
+        List<String> names = new ArrayList<>();
+        IntegratedServer server = mc.getIntegratedServer();
+        if (server != null) {
+            for (EntityPlayerMP player : server.getPlayerList().getPlayers()) names.add(player.getName());
+            return names;
+        }
+        for (NetworkPlayerInfo info : mc.getConnection().getPlayerInfoMap()) names.add(info.getGameProfile().getName());
+        names.sort(Comparator.comparing((String name) -> !name.equals(mc.player.getName())).thenComparing(String.CASE_INSENSITIVE_ORDER));
+        return names;
+    }
+
+    private boolean isHost() {
+        return mc.isIntegratedServerRunning();
+    }
+
+    private void layout() {
+        buttonList.clear();
+        scroll = Math.max(0, Math.min(scroll, players.size() - VISIBLE_ROWS));
+        for (int i = 0; i < players.size(); i++) {
+            PlayerButton button = players.get(i);
+            button.visible = i >= scroll && i < scroll + VISIBLE_ROWS;
+            button.x = panelX + 10;
+            button.y = panelY + 22 + (i - scroll) * ROW_HEIGHT;
+            button.width = PANEL_WIDTH - 20;
+            if (button.visible) buttonList.add(button);
+        }
+        if (isHost()) buttonList.add(hostOptions = new GuiButton(0, panelX, panelY - 36, PANEL_WIDTH, 20, I18n.format("legacy.menu.host_options")));
+    }
+
+    @Override
+    public void initGui() {
+        panelX = (width - PANEL_WIDTH) / 2;
+        panelY = (height - PANEL_HEIGHT) / 2 + 20;
+        players.clear();
+        List<String> names = playerNames();
+        for (int i = 0; i < names.size(); i++) players.add(new PlayerButton(names.get(i), PLAYER_COLORS[i % PLAYER_COLORS.length]));
+        layout();
+    }
+
+    @Override
+    public void updateScreen() {
+        if (playerNames().size() != players.size()) initGui();
+    }
+
+    @Override
+    public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
+        ControlTooltips.addSelect(tooltips, buttonList);
+        tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "gui.back"));
+    }
+
+    @Override
+    public boolean doesGuiPauseGame() {
+        return false;
+    }
+
+    @Override
+    protected void keyTyped(char typedChar, int keyCode) throws IOException {
+        if (keyCode != 0 && keyCode == Legacy4JClient.keyHostOptions.getKeyCode()) mc.displayGuiScreen(null);
+        else super.keyTyped(typedChar, keyCode);
+    }
+
+    @Override
+    protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
+        if (mouseButton == 0) {
+            for (PlayerButton button : players) {
+                if (!button.visible || !button.mousePressed(mc, mouseX, mouseY)) continue;
+                button.onClick(mouseX, mouseY);
+                return;
+            }
+        }
+        super.mouseClicked(mouseX, mouseY, mouseButton);
+    }
+
+    @Override
+    protected void actionPerformed(GuiButton button) {
+        if (button == hostOptions) mc.displayGuiScreen(new HostOptionsScreen(this));
+    }
+
+    @Override
+    public void handleMouseInput() throws IOException {
+        super.handleMouseInput();
+        int wheel = Mouse.getEventDWheel();
+        if (wheel == 0) return;
+        scroll += wheel > 0 ? -1 : 1;
+        layout();
+    }
+
+    @Override
+    public void drawScreen(int mouseX, int mouseY, float partialTicks) {
+        boolean fade = false;
+        for (PlayerButton button : players) fade |= button.visible && button.isMouseOver(mouseX, mouseY);
+        alpha += ((fade ? 1.0f : 0.5f) - alpha) * Math.min(1.0f, partialTicks * 0.18f);
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.color(1.0f, 1.0f, 1.0f, alpha);
+        LegacyRenderUtil.renderPanel(panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT, true);
+        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+        fontRenderer.drawString(I18n.format("legacy.menu.players_invite"), panelX + 11, panelY + 8, LegacyRenderUtil.GRAY_TEXT);
+        super.drawScreen(mouseX, mouseY, partialTicks);
+    }
+
+    private class PlayerButton extends LegacyListButton {
+        private final int color;
+
+        private PlayerButton(String name, int color) {
+            super(name);
+            this.color = color;
+        }
+
+        private boolean isMouseOver(int mouseX, int mouseY) {
+            return mouseX >= x && mouseY >= y && mouseX < x + width && mouseY < y + height;
+        }
+
+        @Override
+        protected void renderIcon(Minecraft minecraft, int iconX, int iconY, int size) {
+            GlStateManager.color((color >> 16 & 255) / 255.0f, (color >> 8 & 255) / 255.0f, (color & 255) / 255.0f, 1.0f);
+            LegacyRenderUtil.blit(PLAYER_ICON, iconX, iconY, size, size);
+            GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+        }
+
+        @Override
+        protected void renderIconHighlight(Minecraft minecraft, int mouseX, int mouseY, int iconX, int iconY, int size) {
+        }
+
+        @Override
+        public void onClick(int mouseX, int mouseY) {
+            for (PlayerButton button : players) button.selected = button == this;
+        }
+
+        @Override
+        public void onPress() {
+        }
+    }
+}

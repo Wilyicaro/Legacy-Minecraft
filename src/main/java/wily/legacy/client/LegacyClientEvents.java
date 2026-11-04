@@ -44,6 +44,7 @@ import wily.legacy.client.screen.LegacyMerchantScreen;
 import wily.legacy.client.screen.LegacyPauseScreen;
 import wily.legacy.client.screen.ModsScreen;
 import wily.legacy.client.screen.PlayGameScreen;
+import wily.legacy.client.screen.PlayersScreen;
 import wily.legacy.client.screen.SaveInfoScreen;
 
 public class LegacyClientEvents {
@@ -314,6 +315,9 @@ public class LegacyClientEvents {
             } else {
                 minecraft.displayGuiScreen(LegacyCraftingScreen.playerCrafting(minecraft.player));
             }
+        }
+        while (Legacy4JClient.keyHostOptions.isPressed()) {
+            if (minecraft.player != null && minecraft.currentScreen == null) minecraft.displayGuiScreen(new PlayersScreen());
         }
     }
 
