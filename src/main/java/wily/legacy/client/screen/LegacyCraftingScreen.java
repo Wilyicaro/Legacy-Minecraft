@@ -38,6 +38,7 @@ import wily.legacy.client.LegacyClientEvents;
 import wily.legacy.client.LegacyCraftingTabs;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.LegacyTip;
 import wily.legacy.client.control.ControlTooltips;
 
 public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.Provider, LegacyTips.HoveredItem, LegacyTips.Slidable {
@@ -86,6 +87,7 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
     private int selectionOffset;
     private boolean onlyCraftable;
     private boolean showIngredients;
+    private boolean showedIngredientsHint;
     private ItemStack tooltip = ItemStack.EMPTY;
 
     public LegacyCraftingScreen(Container container) {
@@ -354,7 +356,15 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
     }
 
     private void craft(RecipeEntry entry, boolean all) {
-        if (!canCraft(entry.ingredients(), null) || !depositCursor()) {
+        if (!canCraft(entry.ingredients(), null)) {
+            if (LegacyOptions.hints && !showedIngredientsHint) {
+                showedIngredientsHint = true;
+                LegacyTips.show(new LegacyTip(null, I18n.format("legacy.hint.not_enough_ingredients"), ItemStack.EMPTY));
+            }
+            playSound(CRAFT_FAIL);
+            return;
+        }
+        if (!depositCursor()) {
             playSound(CRAFT_FAIL);
             return;
         }

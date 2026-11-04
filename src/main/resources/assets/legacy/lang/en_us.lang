@@ -738,3 +738,4 @@ item.minecraft.written_book.tip=A book signed by the author (cannot be written i
 item.minecraft.yellow_dye.tip=Used as a dye to create Yellow Wool.
 legacy.action.whats_this=What's This?
 legacy.options.hints=Hints
+legacy.hint.not_enough_ingredients=You do not have all the required ingredients to make this item. The box on the bottom left shows the ingredients required to craft this.
