@@ -739,3 +739,7 @@ item.minecraft.yellow_dye.tip=Used as a dye to create Yellow Wool.
 legacy.action.whats_this=What's This?
 legacy.options.hints=Hints
 legacy.hint.not_enough_ingredients=You do not have all the required ingredients to make this item. The box on the bottom left shows the ingredients required to craft this.
+legacy.menu.reset_known_blocks=Reset Known Blocks
+legacy.menu.reset_known_blocks_message=Are you sure you would like to remove all these known blocks?\nBy doing this, you will see the known block hints again if they are targeted.
+legacy.menu.reset_known_entities=Reset Known Entities
+legacy.menu.reset_known_entities_message=Are you sure you would like to remove all these known entities?\nBy doing this, you will see the known entity hints again if they are targeted.

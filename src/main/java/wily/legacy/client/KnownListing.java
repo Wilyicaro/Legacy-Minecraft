@@ -33,7 +33,15 @@ public final class KnownListing {
     }
 
     public void add(String id) {
-        if (!entries.add(id)) return;
+        if (entries.add(id)) save();
+    }
+
+    public void clear() {
+        entries.clear();
+        save();
+    }
+
+    private void save() {
         JsonArray array = new JsonArray();
         entries.forEach(array::add);
         try (Writer writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {

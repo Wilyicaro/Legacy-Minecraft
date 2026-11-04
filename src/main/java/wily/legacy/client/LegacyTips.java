@@ -122,24 +122,30 @@ public final class LegacyTips implements IResourceManagerReloadListener {
         else if (slideTicks < SLIDE_TICKS || returning) slideTicks++;
     }
 
+    public static KnownListing getKnownBlocks() {
+        if (knownBlocks == null) knownBlocks = new KnownListing("block");
+        return knownBlocks;
+    }
+
+    public static KnownListing getKnownEntities() {
+        if (knownEntities == null) knownEntities = new KnownListing("entity_type");
+        return knownEntities;
+    }
+
     private static void showLookedAtTip() {
         Minecraft minecraft = Minecraft.getMinecraft();
         RayTraceResult hit = minecraft.objectMouseOver;
         if (!LegacyOptions.hints || current != null || minecraft.world == null || hit == null) return;
-        if (knownBlocks == null) {
-            knownBlocks = new KnownListing("block");
-            knownEntities = new KnownListing("entity_type");
-        }
         if (hit.typeOfHit == RayTraceResult.Type.BLOCK) {
             IBlockState state = minecraft.world.getBlockState(hit.getBlockPos());
             if (state.getMaterial() == Material.AIR || state.getMaterial().isLiquid()) return;
             ItemStack stack = state.getBlock().getPickBlock(state, hit, minecraft.world, hit.getBlockPos(), minecraft.player);
             if (stack.isEmpty() || stack.getItem().getRegistryName() == null) return;
             String id = stack.getItem().getRegistryName() + ":" + stack.getMetadata();
-            if (!knownBlocks.contains(id) && show(getTip(stack))) knownBlocks.add(id);
+            if (!getKnownBlocks().contains(id) && show(getTip(stack))) getKnownBlocks().add(id);
         } else if (hit.typeOfHit == RayTraceResult.Type.ENTITY) {
             ResourceLocation id = EntityList.getKey(hit.entityHit);
-            if (id != null && !knownEntities.contains(id.toString()) && show(getTip(hit.entityHit))) knownEntities.add(id.toString());
+            if (id != null && !getKnownEntities().contains(id.toString()) && show(getTip(hit.entityHit))) getKnownEntities().add(id.toString());
         }
     }
 
