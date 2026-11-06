@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_8",
   "mixins": [
     "EntityMinecartMixin",
+    "EntityPlayerMixin",
     "EntityPlayerMPMixin",
     "EntityVillagerMixin"
   ],

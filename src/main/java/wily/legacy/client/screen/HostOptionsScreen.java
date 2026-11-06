@@ -18,6 +18,7 @@ import net.minecraft.world.storage.WorldInfo;
 import wily.legacy.client.gui.LegacyPanelButton;
 import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.TickBox;
+import wily.legacy.entity.LegacyTrust;
 
 public class HostOptionsScreen extends LegacyOptionsScreen {
     private static final String[] WEATHERS = {"clear", "rain", "thunder"};
@@ -36,6 +37,7 @@ public class HostOptionsScreen extends LegacyOptionsScreen {
         WorldInfo info = server.getWorld(0).getWorldInfo();
         weather = mc.world.isThundering() ? 2 : mc.world.isRaining() ? 1 : 0;
         gameType = Math.max(0, Arrays.asList(GAME_TYPES).indexOf(info.getGameType()));
+        options.add(new TickBox(I18n.format("legacy.menu.selectWorld.trust_players"), () -> LegacyTrust.isTrustEnabled(server), () -> server.addScheduledTask(() -> LegacyTrust.setTrustEnabled(server, !LegacyTrust.isTrustEnabled(server)))));
         options.add(new TickBox(I18n.format("legacy.gamerule.player_vs_player"), server::isPVPEnabled, () -> server.setAllowPvp(!server.isPVPEnabled())));
         options.add(gameRule(server, "fire_spreads", "doFireTick"));
         options.add(gameRule(server, "daylight_cycle", "doDaylightCycle"));

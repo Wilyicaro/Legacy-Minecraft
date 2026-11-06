@@ -14,6 +14,7 @@ import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyPanelButton;
 import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.TickBox;
+import wily.legacy.entity.LegacyTrust;
 
 public class PlayerHostOptionsScreen extends LegacyOptionsScreen {
     private static final GameType[] GAME_TYPES = {GameType.SURVIVAL, GameType.CREATIVE, GameType.ADVENTURE, GameType.SPECTATOR};
@@ -39,6 +40,19 @@ public class PlayerHostOptionsScreen extends LegacyOptionsScreen {
         if (server == null || target == null) return;
         boolean self = name.equals(mc.player.getName());
         gameType = Math.max(0, Arrays.asList(GAME_TYPES).indexOf(target.interactionManager.getGameType()));
+        if (!LegacyTrust.isTrustEnabled(server) && !LegacyTrust.isFullAuthority(target)) {
+            for (LegacyTrust.Permission permission : LegacyTrust.Permission.values()) {
+                options.add(new TickBox(I18n.format("legacy.menu.host_options.player." + permission.option), () -> LegacyTrust.get(target, permission), () -> server.addScheduledTask(() -> LegacyTrust.set(target, permission, !LegacyTrust.get(target, permission)))));
+            }
+        }
+        if (!self) options.add(new LegacyPanelButton(I18n.format("legacy.menu.host_options.player.kick"), () -> mc.displayGuiScreen(LegacyConfirmationScreen.confirm(this, I18n.format("legacy.menu.host_options.player.kick"), I18n.format("legacy.menu.host_options.player.kick.confirmation"), () -> {
+            server.addScheduledTask(() -> {
+                target.connection.disconnect(new TextComponentTranslation("multiplayer.disconnect.kicked"));
+                EntityPlayerMP host = HostOptionsScreen.getHost(server);
+                if (host != null) host.sendMessage(new TextComponentTranslation("legacy.menu.host_options.message.player_kicked", name));
+            });
+            mc.displayGuiScreen(parent);
+        }))));
         options.add(new TickBox(I18n.format("legacy.menu.host_options.player.invisible"), () -> target.isPotionActive(MobEffects.INVISIBILITY), () -> server.addScheduledTask(() -> {
             if (target.isPotionActive(MobEffects.INVISIBILITY)) target.removePotionEffect(MobEffects.INVISIBILITY);
             else target.addPotionEffect(new PotionEffect(MobEffects.INVISIBILITY, 1000000, 0, false, false));
@@ -48,6 +62,7 @@ public class PlayerHostOptionsScreen extends LegacyOptionsScreen {
             if (!target.capabilities.allowFlying) target.capabilities.isFlying = false;
             target.sendPlayerAbilities();
         })));
+        if (target.interactionManager.getGameType().isSurvivalOrAdventure()) options.add(new TickBox(I18n.format("legacy.menu.host_options.player.disableExhaustion"), () -> LegacyTrust.isExhaustionDisabled(target), () -> server.addScheduledTask(() -> LegacyTrust.setExhaustionDisabled(target, !LegacyTrust.isExhaustionDisabled(target)))));
         options.add(LegacySlider.ofInt(0, () -> GAME_TYPES.length - 1, () -> gameType, value -> {
             gameType = value;
             GameType type = GAME_TYPES[value];
@@ -64,19 +79,11 @@ public class PlayerHostOptionsScreen extends LegacyOptionsScreen {
             target.setSpawnPoint(pos, true);
             host.sendMessage(new TextComponentTranslation("legacy.menu.host_options.message.player_spawn", name, pos.getX(), pos.getY(), pos.getZ()));
         })).enabledWhen(() -> target.dimension == mc.player.dimension));
-        if (!self) options.add(new LegacyPanelButton(I18n.format("legacy.menu.host_options.player.kick"), () -> mc.displayGuiScreen(LegacyConfirmationScreen.confirm(this, I18n.format("legacy.menu.host_options.player.kick"), I18n.format("legacy.menu.host_options.player.kick.confirmation"), () -> {
-            server.addScheduledTask(() -> {
-                target.connection.disconnect(new TextComponentTranslation("multiplayer.disconnect.kicked"));
-                EntityPlayerMP host = HostOptionsScreen.getHost(server);
-                if (host != null) host.sendMessage(new TextComponentTranslation("legacy.menu.host_options.message.player_kicked", name));
-            });
-            mc.displayGuiScreen(parent);
-        }))));
     }
 
     @Override
     protected boolean fitsContent() {
-        return true;
+        return options.size() <= 7;
     }
 
     @Override
