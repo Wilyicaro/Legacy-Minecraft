@@ -4,8 +4,6 @@ import java.util.Arrays;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraft.init.MobEffects;
-import net.minecraft.potion.PotionEffect;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.TextComponentTranslation;
@@ -53,16 +51,23 @@ public class PlayerHostOptionsScreen extends LegacyOptionsScreen {
             });
             mc.displayGuiScreen(parent);
         }))));
-        options.add(new TickBox(I18n.format("legacy.menu.host_options.player.invisible"), () -> target.isPotionActive(MobEffects.INVISIBILITY), () -> server.addScheduledTask(() -> {
-            if (target.isPotionActive(MobEffects.INVISIBILITY)) target.removePotionEffect(MobEffects.INVISIBILITY);
-            else target.addPotionEffect(new PotionEffect(MobEffects.INVISIBILITY, 1000000, 0, false, false));
+        options.add(new TickBox(I18n.format("legacy.menu.host_options.player.invisible"), () -> LegacyTrust.isHostInvisible(target), () -> server.addScheduledTask(() -> {
+            boolean invisible = !LegacyTrust.isHostInvisible(target);
+            LegacyTrust.setHostInvisible(target, invisible);
+            notify(target, "invisible", invisible);
+            notify(target, "invulnerable", invisible);
         })));
         if (target.interactionManager.getGameType().isSurvivalOrAdventure()) options.add(new TickBox(I18n.format("legacy.menu.host_options.player.mayFly"), () -> target.capabilities.allowFlying, () -> server.addScheduledTask(() -> {
             target.capabilities.allowFlying = !target.capabilities.allowFlying;
             if (!target.capabilities.allowFlying) target.capabilities.isFlying = false;
             target.sendPlayerAbilities();
+            notify(target, "mayFly", target.capabilities.allowFlying);
         })));
-        if (target.interactionManager.getGameType().isSurvivalOrAdventure()) options.add(new TickBox(I18n.format("legacy.menu.host_options.player.disableExhaustion"), () -> LegacyTrust.isExhaustionDisabled(target), () -> server.addScheduledTask(() -> LegacyTrust.setExhaustionDisabled(target, !LegacyTrust.isExhaustionDisabled(target)))));
+        if (target.interactionManager.getGameType().isSurvivalOrAdventure()) options.add(new TickBox(I18n.format("legacy.menu.host_options.player.disableExhaustion"), () -> LegacyTrust.isExhaustionDisabled(target), () -> server.addScheduledTask(() -> {
+            boolean disabled = !LegacyTrust.isExhaustionDisabled(target);
+            LegacyTrust.setExhaustionDisabled(target, disabled);
+            notify(target, "disableExhaustion", disabled);
+        })));
         options.add(LegacySlider.ofInt(0, () -> GAME_TYPES.length - 1, () -> gameType, value -> {
             gameType = value;
             GameType type = GAME_TYPES[value];
@@ -79,6 +84,10 @@ public class PlayerHostOptionsScreen extends LegacyOptionsScreen {
             target.setSpawnPoint(pos, true);
             host.sendMessage(new TextComponentTranslation("legacy.menu.host_options.message.player_spawn", name, pos.getX(), pos.getY(), pos.getZ()));
         })).enabledWhen(() -> target.dimension == mc.player.dimension));
+    }
+
+    private static void notify(EntityPlayerMP target, String option, boolean enabled) {
+        target.sendMessage(new TextComponentTranslation("legacy.menu.host_options.player." + option + (enabled ? ".enabled" : ".disabled")));
     }
 
     @Override

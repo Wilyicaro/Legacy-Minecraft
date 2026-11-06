@@ -27,6 +27,8 @@ import net.minecraft.entity.item.EntityEnderCrystal;
 import net.minecraft.entity.item.EntityMinecart;
 import net.minecraft.entity.item.EntityMinecartContainer;
 import net.minecraft.entity.monster.EntityGolem;
+import net.minecraft.entity.monster.EntityIronGolem;
+import net.minecraft.entity.monster.EntitySnowman;
 import net.minecraft.entity.passive.AbstractHorse;
 import net.minecraft.entity.passive.EntityAmbientCreature;
 import net.minecraft.entity.passive.EntityAnimal;
@@ -103,9 +105,13 @@ public class LegacyTrustEvents {
         return LegacyTrust.has(player, LegacyTrust.Permission.BUILD_AND_MINE);
     }
 
+    private static boolean requiresAttackPlayers(Entity target) {
+        return target instanceof EntityPlayer || target instanceof EntitySnowman || target instanceof EntityIronGolem && ((EntityIronGolem) target).isPlayerCreated();
+    }
+
     private static boolean canAttack(EntityPlayer player, Entity target) {
         if (target == player) return true;
-        if (target instanceof EntityPlayer) return LegacyTrust.has(player, LegacyTrust.Permission.ATTACK_PLAYERS);
+        if (requiresAttackPlayers(target)) return !LegacyPlayerInfo.isHostInvisible(player) && LegacyTrust.has(player, LegacyTrust.Permission.ATTACK_PLAYERS);
         if (isAnimal(target)) return LegacyTrust.has(player, LegacyTrust.Permission.ATTACK_ANIMALS);
         return !isBuildEntity(target) || LegacyTrust.has(player, LegacyTrust.Permission.BUILD_AND_MINE);
     }
@@ -170,6 +176,10 @@ public class LegacyTrustEvents {
 
     @SubscribeEvent
     public void onLivingAttack(LivingAttackEvent event) {
+        if (LegacyPlayerInfo.isHostInvisible(event.getEntityLiving()) && !event.getSource().canHarmInCreative()) {
+            event.setCanceled(true);
+            return;
+        }
         Entity attacker = event.getSource().getTrueSource();
         if (attacker instanceof EntityPlayer && !canAttack((EntityPlayer) attacker, event.getEntityLiving())) event.setCanceled(true);
     }

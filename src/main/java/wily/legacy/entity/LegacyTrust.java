@@ -70,6 +70,16 @@ public final class LegacyTrust {
         setData(player, data);
     }
 
+    public static boolean isHostInvisible(EntityPlayer player) {
+        return getData(player).getBoolean("HostInvisible");
+    }
+
+    public static void setHostInvisible(EntityPlayer player, boolean invisible) {
+        NBTTagCompound data = getData(player);
+        data.setBoolean("HostInvisible", invisible);
+        setData(player, data);
+    }
+
     private static NBTTagCompound getData(EntityPlayer player) {
         return player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG).getCompoundTag(TAG);
     }

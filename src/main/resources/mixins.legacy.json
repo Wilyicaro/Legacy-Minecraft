@@ -5,8 +5,9 @@
   "compatibilityLevel": "JAVA_8",
   "mixins": [
     "EntityMinecartMixin",
-    "EntityPlayerMixin",
+    "EntityMixin",
     "EntityPlayerMPMixin",
+    "EntityPlayerMixin",
     "EntityVillagerMixin"
   ],
   "client": [
@@ -49,6 +50,7 @@
     "client.NetHandlerPlayClientMixin",
     "client.RenderGlobalMixin",
     "client.RenderItemMixin",
+    "client.RenderLivingBaseMixin",
     "client.ScaledResolutionMixin",
     "client.SoundHandlerMixin",
     "client.SoundManagerMixin",
