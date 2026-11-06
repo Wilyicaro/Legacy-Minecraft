@@ -8,7 +8,8 @@
     "EntityMixin",
     "EntityPlayerMPMixin",
     "EntityPlayerMixin",
-    "EntityVillagerMixin"
+    "EntityVillagerMixin",
+    "PlayerInteractionManagerMixin"
   ],
   "client": [
     "client.BlockFluidRendererMixin",

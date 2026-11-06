@@ -80,6 +80,20 @@ public final class LegacyTrust {
         setData(player, data);
     }
 
+    public static boolean mayFly(EntityPlayer player) {
+        return getData(player).getBoolean("MayFlySurvival");
+    }
+
+    public static void setMayFly(EntityPlayerMP player, boolean mayFly) {
+        NBTTagCompound data = getData(player);
+        data.setBoolean("MayFlySurvival", mayFly);
+        setData(player, data);
+        if (!player.interactionManager.getGameType().isSurvivalOrAdventure()) return;
+        player.capabilities.allowFlying = mayFly;
+        if (!mayFly) player.capabilities.isFlying = false;
+        player.sendPlayerAbilities();
+    }
+
     private static NBTTagCompound getData(EntityPlayer player) {
         return player.getEntityData().getCompoundTag(EntityPlayer.PERSISTED_NBT_TAG).getCompoundTag(TAG);
     }

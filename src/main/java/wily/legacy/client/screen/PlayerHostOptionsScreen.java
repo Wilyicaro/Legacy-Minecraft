@@ -57,11 +57,10 @@ public class PlayerHostOptionsScreen extends LegacyOptionsScreen {
             notify(target, "invisible", invisible);
             notify(target, "invulnerable", invisible);
         })));
-        if (target.interactionManager.getGameType().isSurvivalOrAdventure()) options.add(new TickBox(I18n.format("legacy.menu.host_options.player.mayFly"), () -> target.capabilities.allowFlying, () -> server.addScheduledTask(() -> {
-            target.capabilities.allowFlying = !target.capabilities.allowFlying;
-            if (!target.capabilities.allowFlying) target.capabilities.isFlying = false;
-            target.sendPlayerAbilities();
-            notify(target, "mayFly", target.capabilities.allowFlying);
+        if (target.interactionManager.getGameType().isSurvivalOrAdventure()) options.add(new TickBox(I18n.format("legacy.menu.host_options.player.mayFly"), () -> LegacyTrust.mayFly(target), () -> server.addScheduledTask(() -> {
+            boolean mayFly = !LegacyTrust.mayFly(target);
+            LegacyTrust.setMayFly(target, mayFly);
+            notify(target, "mayFly", mayFly);
         })));
         if (target.interactionManager.getGameType().isSurvivalOrAdventure()) options.add(new TickBox(I18n.format("legacy.menu.host_options.player.disableExhaustion"), () -> LegacyTrust.isExhaustionDisabled(target), () -> server.addScheduledTask(() -> {
             boolean disabled = !LegacyTrust.isExhaustionDisabled(target);
