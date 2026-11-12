@@ -8,6 +8,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import wily.legacy.client.Legacy4JClient;
 import wily.legacy.entity.LegacyTrustEvents;
+import wily.legacy.mobcaps.LegacyMobCaps;
 
 @Mod(modid = Legacy4J.MOD_ID, name = "Legacy4J", version = "0.1.0", acceptableRemoteVersions = "*")
 public class Legacy4J {
@@ -18,6 +19,7 @@ public class Legacy4J {
     public void preInit(FMLPreInitializationEvent event) {
         LOGGER.info("Initializing Legacy4J");
         MinecraftForge.EVENT_BUS.register(new LegacyTrustEvents());
+        MinecraftForge.EVENT_BUS.register(LegacyMobCaps.class);
         if (event.getSide().isClient()) Legacy4JClient.preInit();
     }
 

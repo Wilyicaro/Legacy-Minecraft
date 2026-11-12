@@ -9,7 +9,20 @@
     "EntityPlayerMPMixin",
     "EntityPlayerMixin",
     "EntityVillagerMixin",
-    "PlayerInteractionManagerMixin"
+    "PlayerInteractionManagerMixin",
+    "mobcaps.BlockPumpkinMixin",
+    "mobcaps.BlockSkullMixin",
+    "mobcaps.EntityAgeableMixin",
+    "mobcaps.EntityAnimalMixin",
+    "mobcaps.EntityEggMixin",
+    "mobcaps.ItemArmorStandMixin",
+    "mobcaps.ItemBoatMixin",
+    "mobcaps.ItemEndCrystalMixin",
+    "mobcaps.ItemHangingEntityMixin",
+    "mobcaps.ItemMonsterPlacerMixin",
+    "mobcaps.WorldEntitySpawnerMixin",
+    "mobcaps.WorldMixin",
+    "mobcaps.WorldServerMixin"
   ],
   "client": [
     "client.BlockFluidRendererMixin",
