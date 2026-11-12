@@ -7,6 +7,7 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import wily.legacy.client.Legacy4JClient;
+import wily.legacy.entity.LegacyOffhand;
 import wily.legacy.entity.LegacyTrustEvents;
 import wily.legacy.mobcaps.LegacyMobCaps;
 
@@ -20,6 +21,7 @@ public class Legacy4J {
         LOGGER.info("Initializing Legacy4J");
         MinecraftForge.EVENT_BUS.register(new LegacyTrustEvents());
         MinecraftForge.EVENT_BUS.register(LegacyMobCaps.class);
+        MinecraftForge.EVENT_BUS.register(LegacyOffhand.class);
         if (event.getSide().isClient()) Legacy4JClient.preInit();
     }
 

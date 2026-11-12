@@ -19,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import wily.legacy.client.LegacySaveCache;
 import wily.legacy.client.LegacyShieldControls;
+import wily.legacy.entity.LegacyOffhand;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
@@ -38,6 +39,14 @@ public abstract class MinecraftMixin {
     @Inject(method = "launchIntegratedServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/integrated/IntegratedServer;startServerThread()V"))
     private void legacy$startFromSaveCache(String folderName, String worldName, @Nullable WorldSettings settings, CallbackInfo ci) {
         if (LegacySaveCache.isActive()) ((MinecraftServerAccessor) integratedServer).legacy$setSaveFormat(LegacySaveCache.getSaveFormat());
+    }
+
+    @Inject(method = "processKeyBinds", at = @At("HEAD"))
+    private void legacy$limitOffhandSwap(CallbackInfo ci) {
+        Minecraft minecraft = (Minecraft) (Object) this;
+        if (minecraft.player == null || !LegacyOffhand.isBlocked(minecraft.player.getHeldItemMainhand(), minecraft.player)) return;
+        while (minecraft.gameSettings.keyBindSwapHands.isPressed()) {
+        }
     }
 
     @Inject(method = "processKeyBinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/EntityPlayerSP;isHandActive()Z", ordinal = 0))
