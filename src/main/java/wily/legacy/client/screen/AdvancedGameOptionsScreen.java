@@ -31,6 +31,7 @@ public class AdvancedGameOptionsScreen extends LegacyOptionsScreen {
         options.add(new TickBox(I18n.format("legacy.options.alwaysClearSaveCache"), () -> LegacyOptions.alwaysClearSaveCache, () -> LegacyOptions.alwaysClearSaveCache = !LegacyOptions.alwaysClearSaveCache).enabledWhen(() -> LegacyOptions.saveCache));
         options.add(new TickBox(I18n.format("legacy.options.mapsWithCoords"), () -> LegacyOptions.mapsWithCoords, () -> LegacyOptions.mapsWithCoords = !LegacyOptions.mapsWithCoords));
         options.add(new TickBox(I18n.format("legacy.options.legacyFlight"), () -> LegacyOptions.legacyFlight, () -> LegacyOptions.legacyFlight = !LegacyOptions.legacyFlight));
+        options.add(new TickBox(I18n.format("legacy.options.legacyShieldControls"), () -> LegacyOptions.legacyShieldControls, () -> LegacyOptions.legacyShieldControls = !LegacyOptions.legacyShieldControls));
         options.add(resetKnownButton("legacy.menu.reset_known_blocks", LegacyTips.getKnownBlocks()));
         options.add(resetKnownButton("legacy.menu.reset_known_entities", LegacyTips.getKnownEntities()));
     }

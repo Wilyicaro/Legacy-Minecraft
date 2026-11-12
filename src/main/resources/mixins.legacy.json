@@ -54,6 +54,7 @@
     "client.GuiTextFieldMixin",
     "client.IntegratedServerMixin",
     "client.ItemRendererMixin",
+    "client.KeyBindingAccessor",
     "client.LoadingScreenRendererMixin",
     "client.MinecraftMixin",
     "client.MinecraftServerAccessor",

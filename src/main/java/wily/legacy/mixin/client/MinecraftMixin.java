@@ -2,7 +2,12 @@ package wily.legacy.mixin.client;
 
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.PlayerControllerMP;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.server.integrated.IntegratedServer;
+import net.minecraft.util.EnumActionResult;
+import net.minecraft.util.EnumHand;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.storage.ISaveFormat;
 import org.objectweb.asm.Opcodes;
@@ -13,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import wily.legacy.client.LegacySaveCache;
+import wily.legacy.client.LegacyShieldControls;
 
 @Mixin(Minecraft.class)
 public abstract class MinecraftMixin {
@@ -32,5 +38,21 @@ public abstract class MinecraftMixin {
     @Inject(method = "launchIntegratedServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/integrated/IntegratedServer;startServerThread()V"))
     private void legacy$startFromSaveCache(String folderName, String worldName, @Nullable WorldSettings settings, CallbackInfo ci) {
         if (LegacySaveCache.isActive()) ((MinecraftServerAccessor) integratedServer).legacy$setSaveFormat(LegacySaveCache.getSaveFormat());
+    }
+
+    @Inject(method = "processKeyBinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/EntityPlayerSP;isHandActive()Z", ordinal = 0))
+    private void legacy$tickShieldControls(CallbackInfo ci) {
+        LegacyShieldControls.tick((Minecraft) (Object) this);
+    }
+
+    @Redirect(method = "rightClickMouse", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;processRightClick(Lnet/minecraft/entity/player/EntityPlayer;Lnet/minecraft/world/World;Lnet/minecraft/util/EnumHand;)Lnet/minecraft/util/EnumActionResult;"))
+    private EnumActionResult legacy$noShieldUseKey(PlayerControllerMP controller, EntityPlayer player, World world, EnumHand hand) {
+        if (LegacyShieldControls.isLegacyShield(player.getHeldItem(hand))) return EnumActionResult.PASS;
+        return controller.processRightClick(player, world, hand);
+    }
+
+    @Redirect(method = "processKeyBinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;onStoppedUsingItem(Lnet/minecraft/entity/player/EntityPlayer;)V"))
+    private void legacy$keepShieldBlocking(PlayerControllerMP controller, EntityPlayer player) {
+        if (!LegacyShieldControls.isUsingShield(player)) controller.onStoppedUsingItem(player);
     }
 }

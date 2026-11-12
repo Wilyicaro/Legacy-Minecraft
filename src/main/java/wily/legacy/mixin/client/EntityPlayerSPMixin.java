@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import wily.legacy.client.LegacyFlight;
 import wily.legacy.client.LegacyOptions;
+import wily.legacy.client.LegacyShieldControls;
 
 @Mixin(EntityPlayerSP.class)
 public abstract class EntityPlayerSPMixin extends AbstractClientPlayer {
@@ -75,6 +76,11 @@ public abstract class EntityPlayerSPMixin extends AbstractClientPlayer {
         double distance = movementInput.moveForward * boost * boost * (capabilities.getFlySpeed() / 0.05f);
         Vec3d look = getLookVec();
         move(MoverType.SELF, look.x * distance, look.y * distance, look.z * distance);
+    }
+
+    @Redirect(method = "onLivingUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/entity/EntityPlayerSP;isHandActive()Z", ordinal = 0))
+    private boolean legacy$noCrouchShieldSlowdown(EntityPlayerSP player) {
+        return player.isHandActive() && !(player.isSneaking() && LegacyShieldControls.isLegacyShield(player.getActiveItemStack()));
     }
 
     @Inject(method = "isSneaking", at = @At("RETURN"), cancellable = true)

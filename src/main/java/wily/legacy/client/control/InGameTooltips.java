@@ -120,6 +120,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.IPlantable;
 import org.lwjgl.input.Keyboard;
 import wily.legacy.client.Legacy4JClient;
+import wily.legacy.client.LegacyShieldControls;
 
 public final class InGameTooltips {
     private InGameTooltips() {
@@ -367,7 +368,7 @@ public final class InGameTooltips {
             IBlockState state = world.getBlockState(hit.getBlockPos());
             return state.getMaterial() == Material.WATER && state.getValue(BlockLiquid.LEVEL) == 0 && world.isAirBlock(hit.getBlockPos().up()) ? "legacy.action.place" : null;
         }
-        if (stack.getItemUseAction() == EnumAction.BLOCK) return "legacy.action.block";
+        if (stack.getItemUseAction() == EnumAction.BLOCK) return LegacyShieldControls.isLegacyShield(stack) ? null : "legacy.action.block";
         if (item instanceof ItemArmor || item instanceof ItemElytra) return player.getItemStackFromSlot(EntityLiving.getSlotForItemStack(stack)).isEmpty() ? "legacy.action.equip" : null;
         if (item instanceof ItemFirework) return player.isElytraFlying() ? "legacy.action.launch" : null;
         if (item instanceof ItemEgg || item instanceof ItemSnowball || item instanceof ItemEnderPearl || item instanceof ItemEnderEye || item instanceof ItemSplashPotion || item instanceof ItemLingeringPotion || item instanceof ItemExpBottle) return "legacy.action.throw";

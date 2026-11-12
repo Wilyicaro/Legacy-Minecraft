@@ -378,6 +378,7 @@ public class LegacyClientEvents {
     public void onClientTick(TickEvent.ClientTickEvent event) {
         EntityPlayerSP player = Minecraft.getMinecraft().player;
         if (event.phase == TickEvent.Phase.END) LegacyTips.tick();
+        if (event.phase == TickEvent.Phase.END && Minecraft.getMinecraft().currentScreen != null) LegacyShieldControls.tick(Minecraft.getMinecraft());
         if (event.phase != TickEvent.Phase.START || player == null) return;
         elytraMotionX = player.motionX;
         elytraMotionZ = player.motionZ;

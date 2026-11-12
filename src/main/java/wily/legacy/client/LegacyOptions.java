@@ -58,6 +58,7 @@ public final class LegacyOptions {
 	public static boolean nearestMipmapScaling = true;
 	public static boolean mapsWithCoords = true;
 	public static boolean legacyFlight = true;
+	public static boolean legacyShieldControls = true;
 	public static boolean flyingViewRolling = true;
 	public static boolean hints = true;
 	public static boolean legacyZombieAggressionAnimation = true;
@@ -164,6 +165,7 @@ public final class LegacyOptions {
 		nearestMipmapScaling = Boolean.parseBoolean(properties.getProperty("nearestMipmapScaling", "true"));
 		mapsWithCoords = Boolean.parseBoolean(properties.getProperty("mapsWithCoords", "true"));
 		legacyFlight = Boolean.parseBoolean(properties.getProperty("legacyFlight", "true"));
+		legacyShieldControls = Boolean.parseBoolean(properties.getProperty("legacyShieldControls", "true"));
 		flyingViewRolling = Boolean.parseBoolean(properties.getProperty("flyingViewRolling", "true"));
 		hints = Boolean.parseBoolean(properties.getProperty("hints", "true"));
 		legacyZombieAggressionAnimation = Boolean.parseBoolean(properties.getProperty("legacyZombieAggressionAnimation", "true"));
@@ -268,6 +270,7 @@ public final class LegacyOptions {
 		properties.setProperty("nearestMipmapScaling", Boolean.toString(nearestMipmapScaling));
 		properties.setProperty("mapsWithCoords", Boolean.toString(mapsWithCoords));
 		properties.setProperty("legacyFlight", Boolean.toString(legacyFlight));
+		properties.setProperty("legacyShieldControls", Boolean.toString(legacyShieldControls));
 		properties.setProperty("flyingViewRolling", Boolean.toString(flyingViewRolling));
 		properties.setProperty("hints", Boolean.toString(hints));
 		properties.setProperty("legacyZombieAggressionAnimation", Boolean.toString(legacyZombieAggressionAnimation));

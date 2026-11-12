@@ -155,6 +155,7 @@ legacy.options.showVanillaRecipeBook=Display Vanilla Recipe Book
 legacy.options.nearestMipmapScaling=Nearest Mipmap Scaling
 legacy.options.mapsWithCoords=Maps With Coordinates
 legacy.options.legacyFlight=Legacy Flight
+legacy.options.legacyShieldControls=Legacy Shield
 legacy.options.flyingViewRolling=Flying View Rolling
 legacy.options.legacyZombieAggressionAnimation=Legacy Zombie Aggression Animation
 legacy.map.coords=X:%s,Y:%s,Z:%s
