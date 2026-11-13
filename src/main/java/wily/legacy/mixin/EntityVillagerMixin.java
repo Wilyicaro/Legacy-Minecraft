@@ -4,7 +4,11 @@ import java.util.List;
 import net.minecraft.entity.EntityAgeable;
 import net.minecraft.entity.IMerchant;
 import net.minecraft.entity.passive.EntityVillager;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.network.datasync.DataParameter;
+import net.minecraft.network.datasync.DataSerializers;
+import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.village.MerchantRecipeList;
 import net.minecraft.world.World;
 import net.minecraftforge.fml.common.registry.VillagerRegistry;
@@ -18,6 +22,8 @@ import wily.legacy.entity.LegacyVillager;
 
 @Mixin(EntityVillager.class)
 public abstract class EntityVillagerMixin extends EntityAgeable implements LegacyVillager {
+    @Unique
+    private static final DataParameter<Boolean> LEGACY_TRADING = EntityDataManager.createKey(EntityVillager.class, DataSerializers.BOOLEAN);
     @Shadow
     private MerchantRecipeList buyingList;
     @Shadow
@@ -44,6 +50,21 @@ public abstract class EntityVillagerMixin extends EntityAgeable implements Legac
             }
         }
         return legacy$nextTier;
+    }
+
+    @Override
+    public boolean legacy$isTradingSynced() {
+        return dataManager.get(LEGACY_TRADING);
+    }
+
+    @Inject(method = "entityInit", at = @At("TAIL"))
+    private void legacy$registerTrading(CallbackInfo ci) {
+        dataManager.register(LEGACY_TRADING, false);
+    }
+
+    @Inject(method = "setCustomer", at = @At("RETURN"))
+    private void legacy$syncTrading(EntityPlayer player, CallbackInfo ci) {
+        if (!world.isRemote) dataManager.set(LEGACY_TRADING, player != null);
     }
 
     @Inject(method = "populateBuyingList", at = @At("HEAD"), cancellable = true)
