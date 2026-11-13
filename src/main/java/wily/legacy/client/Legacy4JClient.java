@@ -31,6 +31,7 @@ public final class Legacy4JClient {
 			resourceManager.registerReloadListener(creativeTabs);
 			resourceManager.registerReloadListener(craftingTabs);
 			resourceManager.registerReloadListener(tips);
+			resourceManager.registerReloadListener(LegacyTorchModel.RELOAD_LISTENER);
 		}
 	}
 }

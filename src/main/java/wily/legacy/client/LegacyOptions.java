@@ -64,6 +64,7 @@ public final class LegacyOptions {
 	public static boolean legacyZombieAggressionAnimation = true;
 	public static boolean fastLeavesWhenBlocked = true;
 	public static boolean fastLeavesCustomModels = true;
+	public static boolean legacyTorchModel = true;
 	public static boolean displayControlTooltips = true;
 	public static boolean inGameTooltips = true;
 	public static UIMode uiMode = UIMode.AUTO;
@@ -171,6 +172,7 @@ public final class LegacyOptions {
 		legacyZombieAggressionAnimation = Boolean.parseBoolean(properties.getProperty("legacyZombieAggressionAnimation", "true"));
 		fastLeavesWhenBlocked = Boolean.parseBoolean(properties.getProperty("fastLeavesWhenBlocked", "true"));
 		fastLeavesCustomModels = Boolean.parseBoolean(properties.getProperty("fastLeavesCustomModels", "true"));
+		legacyTorchModel = Boolean.parseBoolean(properties.getProperty("legacyTorchModel", "true"));
 		displayControlTooltips = Boolean.parseBoolean(properties.getProperty("displayControlTooltips", "true"));
 		inGameTooltips = Boolean.parseBoolean(properties.getProperty("inGameTooltips", "true"));
         globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
@@ -276,6 +278,7 @@ public final class LegacyOptions {
 		properties.setProperty("legacyZombieAggressionAnimation", Boolean.toString(legacyZombieAggressionAnimation));
 		properties.setProperty("fastLeavesWhenBlocked", Boolean.toString(fastLeavesWhenBlocked));
 		properties.setProperty("fastLeavesCustomModels", Boolean.toString(fastLeavesCustomModels));
+		properties.setProperty("legacyTorchModel", Boolean.toString(legacyTorchModel));
 		properties.setProperty("displayControlTooltips", Boolean.toString(displayControlTooltips));
 		properties.setProperty("inGameTooltips", Boolean.toString(inGameTooltips));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);

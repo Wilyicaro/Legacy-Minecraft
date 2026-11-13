@@ -34,6 +34,10 @@ public class AdvancedGraphicsScreen extends LegacyOptionsScreen {
             LegacyOptions.fastLeavesCustomModels = !LegacyOptions.fastLeavesCustomModels;
             mc.renderGlobal.loadRenderers();
         }));
+        options.add(new TickBox(I18n.format("legacy.options.legacyTorchModel"), () -> LegacyOptions.legacyTorchModel, () -> {
+            LegacyOptions.legacyTorchModel = !LegacyOptions.legacyTorchModel;
+            mc.renderGlobal.loadRenderers();
+        }));
         options.add(LegacySlider.ofCycle(settings, Options.PARTICLES, 3, () -> settings.particleSetting));
         options.add(LegacySlider.of(settings, Options.MIPMAP_LEVELS));
         options.add(new TickBox(I18n.format("legacy.options.nearestMipmapScaling"), () -> LegacyOptions.nearestMipmapScaling, () -> {
