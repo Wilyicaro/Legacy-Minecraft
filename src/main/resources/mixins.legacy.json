@@ -40,6 +40,7 @@
     "client.GameSettingsMixin",
     "client.GlStateManagerMixin",
     "client.GuiBossOverlayMixin",
+    "client.GuiBrewingStandMixin",
     "client.GuiButtonMixin",
     "client.GuiConnectingMixin",
     "client.GuiContainerMixin",

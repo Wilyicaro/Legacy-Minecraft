@@ -8,8 +8,11 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScaledResolution;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.RenderItem;
+import net.minecraft.client.renderer.Tessellator;
+import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBanner;
@@ -239,6 +242,18 @@ public final class LegacyRenderUtil {
     public static void blit(ResourceLocation texture, int x, int y, int width, int height) {
         Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
         Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0f, 0.0f, width, height, width, height);
+    }
+
+    public static void blit(ResourceLocation texture, float x, float y, float width, float height, float u0, float v0, float u1, float v1) {
+        Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder buffer = tessellator.getBuffer();
+        buffer.begin(7, DefaultVertexFormats.POSITION_TEX);
+        buffer.pos(x, y + height, 0.0).tex(u0, v1).endVertex();
+        buffer.pos(x + width, y + height, 0.0).tex(u1, v1).endVertex();
+        buffer.pos(x + width, y, 0.0).tex(u1, v0).endVertex();
+        buffer.pos(x, y, 0.0).tex(u0, v0).endVertex();
+        tessellator.draw();
     }
 
     public static void blitNineSlice(ResourceLocation texture, int x, int y, int width, int height, int textureWidth, int textureHeight, int left, int top, int right, int bottom, float textureScale) {

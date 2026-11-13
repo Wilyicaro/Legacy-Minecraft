@@ -18,13 +18,19 @@ public final class LegacySlotDisplay {
     public final float offsetY;
     public final boolean visible;
     public final ResourceLocation icon;
+    public final boolean holder;
 
-    public LegacySlotDisplay(int size, float offsetX, float offsetY, boolean visible, ResourceLocation icon) {
+    public LegacySlotDisplay(int size, float offsetX, float offsetY, boolean visible, ResourceLocation icon, boolean holder) {
         this.size = size;
         this.offsetX = offsetX;
         this.offsetY = offsetY;
         this.visible = visible;
         this.icon = icon;
+        this.holder = holder;
+    }
+
+    public LegacySlotDisplay(int size, float offsetX, float offsetY, boolean visible, ResourceLocation icon) {
+        this(size, offsetX, offsetY, visible, icon, true);
     }
 
     public LegacySlotDisplay(int size) {
@@ -70,11 +76,13 @@ public final class LegacySlotDisplay {
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(770, 771);
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(getX(slot) - inset, getY(slot) - inset, 0.0f);
-        if (isSizeable()) LegacyRenderUtil.blitNineSlice(SIZEABLE_ICON_HOLDER, 0, 0, size, size, 16, 16, 1, 1, 1, 1, 1.0f);
-        else LegacyRenderUtil.blit(ICON_HOLDER, 0, 0, size, size);
-        GlStateManager.popMatrix();
+        if (holder) {
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(getX(slot) - inset, getY(slot) - inset, 0.0f);
+            if (isSizeable()) LegacyRenderUtil.blitNineSlice(SIZEABLE_ICON_HOLDER, 0, 0, size, size, 16, 16, 1, 1, 1, 1, 1.0f);
+            else LegacyRenderUtil.blit(ICON_HOLDER, 0, 0, size, size);
+            GlStateManager.popMatrix();
+        }
         if (icon != null && slot.getStack().isEmpty()) {
             float selectable = size - 2 * inset;
             GlStateManager.pushMatrix();
