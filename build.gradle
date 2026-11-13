@@ -46,7 +46,13 @@ repositories {
     mavenCentral()
 }
 
+configurations {
+    shade
+    implementation.extendsFrom shade
+}
+
 dependencies {
+    shade "com.badlogicgames.jamepad:jamepad:${jamepad_version}"
     implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
     implementation("zone.rong:mixinbooter:${mixin_booter_version}") {
         transitive = false
@@ -78,4 +84,8 @@ jar {
     from('LICENSE') {
         rename { "LICENSE_${base.archivesName.get()}" }
     }
+    from({ configurations.shade.collect { it.isDirectory() ? it : zipTree(it) } }) {
+        exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA', 'META-INF/MANIFEST.MF', 'META-INF/maven/**'
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }

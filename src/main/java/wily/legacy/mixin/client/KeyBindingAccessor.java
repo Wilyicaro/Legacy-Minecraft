@@ -8,4 +8,10 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface KeyBindingAccessor {
     @Accessor("pressTime")
     int legacy$getPressTime();
+
+    @Accessor("pressTime")
+    void legacy$setPressTime(int pressTime);
+
+    @Accessor("pressed")
+    void legacy$setPressed(boolean pressed);
 }

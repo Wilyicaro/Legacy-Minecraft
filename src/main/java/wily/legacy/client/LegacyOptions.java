@@ -14,6 +14,7 @@ import java.util.function.IntSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.entity.item.EntityBoat;
 import net.minecraft.util.EnumHandSide;
 import net.minecraft.util.SoundCategory;
 
@@ -66,6 +67,16 @@ public final class LegacyOptions {
 	public static boolean fastLeavesCustomModels = true;
 	public static boolean legacyTorchModel = true;
 	public static boolean merchantTradingIndicator = true;
+	public static boolean controllerSupport = true;
+	public static int selectedController = 0;
+	public static float controllerSensitivity = 0.5f;
+	public static boolean invertYController = false;
+	public static boolean linearCameraMovement = false;
+	public static boolean invertControllerButtons = false;
+	public static float leftStickDeadZone = 0.25f;
+	public static float rightStickDeadZone = 0.34f;
+	public static float leftTriggerDeadZone = 0.2f;
+	public static float rightTriggerDeadZone = 0.2f;
 	public static boolean displayControlTooltips = true;
 	public static boolean inGameTooltips = true;
 	public static UIMode uiMode = UIMode.AUTO;
@@ -115,6 +126,15 @@ public final class LegacyOptions {
 		}
 		return uiMode;
 	}
+
+    private static float clampUnit(float value) {
+        return Math.max(0.0f, Math.min(0.99f, value));
+    }
+
+    public static float getLeftStickDeadZone() {
+        Minecraft minecraft = Minecraft.getMinecraft();
+        return minecraft.currentScreen == null && minecraft.player != null && minecraft.player.getRidingEntity() instanceof EntityBoat ? 0.5f + leftStickDeadZone / 2 : leftStickDeadZone;
+    }
 
     private static void load() {
         if (!Files.exists(FILE)) return;
@@ -175,6 +195,16 @@ public final class LegacyOptions {
 		fastLeavesCustomModels = Boolean.parseBoolean(properties.getProperty("fastLeavesCustomModels", "true"));
 		legacyTorchModel = Boolean.parseBoolean(properties.getProperty("legacyTorchModel", "true"));
 		merchantTradingIndicator = Boolean.parseBoolean(properties.getProperty("merchantTradingIndicator", "true"));
+		controllerSupport = Boolean.parseBoolean(properties.getProperty("controllerSupport", "true"));
+		selectedController = Math.max(0, Integer.parseInt(properties.getProperty("selectedController", "0")));
+		controllerSensitivity = clampUnit(Float.parseFloat(properties.getProperty("controllerSensitivity", "0.5")));
+		invertYController = Boolean.parseBoolean(properties.getProperty("invertYController", "false"));
+		linearCameraMovement = Boolean.parseBoolean(properties.getProperty("linearCameraMovement", "false"));
+		invertControllerButtons = Boolean.parseBoolean(properties.getProperty("invertControllerButtons", "false"));
+		leftStickDeadZone = clampUnit(Float.parseFloat(properties.getProperty("leftStickDeadZone", "0.25")));
+		rightStickDeadZone = clampUnit(Float.parseFloat(properties.getProperty("rightStickDeadZone", "0.34")));
+		leftTriggerDeadZone = clampUnit(Float.parseFloat(properties.getProperty("leftTriggerDeadZone", "0.2")));
+		rightTriggerDeadZone = clampUnit(Float.parseFloat(properties.getProperty("rightTriggerDeadZone", "0.2")));
 		displayControlTooltips = Boolean.parseBoolean(properties.getProperty("displayControlTooltips", "true"));
 		inGameTooltips = Boolean.parseBoolean(properties.getProperty("inGameTooltips", "true"));
         globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
@@ -282,6 +312,16 @@ public final class LegacyOptions {
 		properties.setProperty("fastLeavesCustomModels", Boolean.toString(fastLeavesCustomModels));
 		properties.setProperty("legacyTorchModel", Boolean.toString(legacyTorchModel));
 		properties.setProperty("merchantTradingIndicator", Boolean.toString(merchantTradingIndicator));
+		properties.setProperty("controllerSupport", Boolean.toString(controllerSupport));
+		properties.setProperty("selectedController", Integer.toString(selectedController));
+		properties.setProperty("controllerSensitivity", Float.toString(controllerSensitivity));
+		properties.setProperty("invertYController", Boolean.toString(invertYController));
+		properties.setProperty("linearCameraMovement", Boolean.toString(linearCameraMovement));
+		properties.setProperty("invertControllerButtons", Boolean.toString(invertControllerButtons));
+		properties.setProperty("leftStickDeadZone", Float.toString(leftStickDeadZone));
+		properties.setProperty("rightStickDeadZone", Float.toString(rightStickDeadZone));
+		properties.setProperty("leftTriggerDeadZone", Float.toString(leftTriggerDeadZone));
+		properties.setProperty("rightTriggerDeadZone", Float.toString(rightTriggerDeadZone));
 		properties.setProperty("displayControlTooltips", Boolean.toString(displayControlTooltips));
 		properties.setProperty("inGameTooltips", Boolean.toString(inGameTooltips));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);

@@ -46,6 +46,7 @@ import wily.legacy.client.screen.ModsScreen;
 import wily.legacy.client.screen.PlayGameScreen;
 import wily.legacy.client.screen.PlayersScreen;
 import wily.legacy.client.screen.SaveInfoScreen;
+import wily.legacy.client.control.ControllerManager;
 
 public class LegacyClientEvents {
     public static float hudAlpha = 1.0f;
@@ -301,7 +302,21 @@ public class LegacyClientEvents {
 
     @SubscribeEvent
     public void onKeyInput(InputEvent.KeyInputEvent event) {
-        Minecraft minecraft = Minecraft.getMinecraft();
+        handleLegacyKeys(Minecraft.getMinecraft());
+    }
+
+    @SubscribeEvent
+    public void onRenderTick(TickEvent.RenderTickEvent event) {
+        if (event.phase == TickEvent.Phase.START) ControllerManager.getInstance().update();
+    }
+
+    public static void handleLegacyKeys(Minecraft minecraft) {
+        while (Legacy4JClient.keyCycleHeldLeft.isPressed()) {
+            if (minecraft.player != null && minecraft.currentScreen == null && !minecraft.player.isSpectator()) minecraft.player.inventory.changeCurrentItem(1);
+        }
+        while (Legacy4JClient.keyCycleHeldRight.isPressed()) {
+            if (minecraft.player != null && minecraft.currentScreen == null && !minecraft.player.isSpectator()) minecraft.player.inventory.changeCurrentItem(-1);
+        }
         while (Legacy4JClient.keyCrafting.isPressed()) {
             if (minecraft.player == null || minecraft.currentScreen != null || minecraft.player.isSpectator()) continue;
             RayTraceResult hit = minecraft.objectMouseOver;
