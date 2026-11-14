@@ -27,6 +27,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
 import org.lwjgl.input.Mouse;
 import wily.legacy.Legacy4J;
+import wily.legacy.client.control.ControllerManager;
 
 public final class LegacyTips implements IResourceManagerReloadListener {
     private static final ResourceLocation LOCATION = new ResourceLocation("legacy", "tips.json");
@@ -172,7 +173,13 @@ public final class LegacyTips implements IResourceManagerReloadListener {
     }
 
     public static int getMouseX(GuiScreen screen) {
-        return Mouse.getX() * screen.width / Minecraft.getMinecraft().displayWidth - getSlideShift(screen);
+        int[] virtualMouse = ControllerManager.getInstance().getVirtualMouse(screen);
+        return virtualMouse != null ? virtualMouse[0] : Mouse.getX() * screen.width / Minecraft.getMinecraft().displayWidth - getSlideShift(screen);
+    }
+
+    public static int getMouseY(GuiScreen screen) {
+        int[] virtualMouse = ControllerManager.getInstance().getVirtualMouse(screen);
+        return virtualMouse != null ? virtualMouse[1] : screen.height - Mouse.getY() * screen.height / Minecraft.getMinecraft().displayHeight - 1;
     }
 
     public static int getEventMouseX(GuiScreen screen) {

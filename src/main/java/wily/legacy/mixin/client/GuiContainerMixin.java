@@ -9,7 +9,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.inventory.Container;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
-import org.lwjgl.input.Mouse;
+import org.lwjgl.input.Keyboard;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.LegacyTips;
 import wily.legacy.client.control.ControlTooltips;
+import wily.legacy.client.control.ControllerManager;
 import wily.legacy.client.gui.LegacySlotDisplay;
 
 import java.util.List;
@@ -49,7 +50,7 @@ public abstract class GuiContainerMixin extends GuiScreen implements ControlTool
     @Override
     public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
         int mouseX = LegacyTips.getMouseX(this);
-        int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
+        int mouseY = LegacyTips.getMouseY(this);
         ControlTooltips.addContainerTooltips(tooltips, inventorySlots, hoveredSlot, hoveredSlot == null && hasClickedOutside(mouseX, mouseY, guiLeft, guiTop), dragSplitting);
     }
 
@@ -98,5 +99,10 @@ public abstract class GuiContainerMixin extends GuiScreen implements ControlTool
         LegacySlotDisplay display = hoveredSlot == null ? null : LegacySlotDisplay.of(hoveredSlot);
         if (display == null) drawGradientRect(left, top, right, bottom, startColor, endColor);
         else display.renderHighlight(hoveredSlot, startColor);
+    }
+
+    @Redirect(method = {"mouseClicked", "mouseReleased"}, at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Keyboard;isKeyDown(I)Z", remap = false))
+    private boolean legacy$controllerQuickMove(int key) {
+        return Keyboard.isKeyDown(key) || ControllerManager.isQuickMoving() && (key == Keyboard.KEY_LSHIFT || key == Keyboard.KEY_RSHIFT);
     }
 }

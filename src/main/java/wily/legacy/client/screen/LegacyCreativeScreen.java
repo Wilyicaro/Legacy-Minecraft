@@ -2,6 +2,7 @@ package wily.legacy.client.screen;
 
 import wily.legacy.client.LegacyTips;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.minecraft.client.gui.Gui;
@@ -21,8 +22,9 @@ import wily.legacy.client.LegacyCreativeTabs;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.control.ControlTooltips;
+import wily.legacy.client.control.ControllerScreen;
 
-public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.Provider, LegacyTips.HoveredItem, LegacyTips.Slidable {
+public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.Provider, LegacyTips.HoveredItem, LegacyTips.Slidable, ControllerScreen {
     private static final ResourceLocation SCROLL_UP = new ResourceLocation("legacy", "textures/gui/widget/scroll_up.png");
     private static final ResourceLocation SCROLL_DOWN = new ResourceLocation("legacy", "textures/gui/widget/scroll_down.png");
     private static final ResourceLocation SCROLLER_TRACK = new ResourceLocation("legacy", "textures/gui/tiles/square_recessed_panel.png");
@@ -229,14 +231,14 @@ public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.P
 
     @Override
     public ItemStack getHoveredItem() {
-        int slot = slotAt(LegacyTips.getMouseX(this), height - Mouse.getY() * height / mc.displayHeight - 1);
+        int slot = slotAt(LegacyTips.getMouseX(this), LegacyTips.getMouseY(this));
         return slot < 0 ? ItemStack.EMPTY : getStack(slot);
     }
 
     @Override
     public void addControlTooltips(List<ControlTooltips.Entry> tooltips) {
         int mouseX = LegacyTips.getMouseX(this);
-        int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
+        int mouseY = LegacyTips.getMouseY(this);
         int slot = slotAt(mouseX, mouseY);
         ItemStack carried = mc.player.inventory.getItemStack();
         String main = null;
@@ -277,13 +279,13 @@ public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.P
     protected void keyTyped(char character, int keyCode) {
         if (keyCode == Keyboard.KEY_ESCAPE || keyCode == mc.gameSettings.keyBindInventory.getKeyCode() || keyCode != 0 && keyCode == Legacy4JClient.keyCrafting.getKeyCode()) {
             mc.displayGuiScreen(null);
-        } else if (keyCode == Keyboard.KEY_TAB && !tabs.isEmpty()) {
-            selectedTab = (selectedTab + (isShiftKeyDown() ? tabs.size() - 1 : 1)) % tabs.size();
+        } else if ((keyCode == Keyboard.KEY_TAB || keyCode == Keyboard.KEY_LBRACKET || keyCode == Keyboard.KEY_RBRACKET) && !tabs.isEmpty()) {
+            selectedTab = (selectedTab + (keyCode == Keyboard.KEY_LBRACKET || keyCode == Keyboard.KEY_TAB && isShiftKeyDown() ? tabs.size() - 1 : 1)) % tabs.size();
             fillGrid();
         } else if (keyCode == Keyboard.KEY_X) {
             for (int i = 0; i < 9; i++) setHotbar(i, ItemStack.EMPTY);
         } else {
-            int slot = slotAt(LegacyTips.getMouseX(this), height - Mouse.getY() * height / mc.displayHeight - 1);
+            int slot = slotAt(LegacyTips.getMouseX(this), LegacyTips.getMouseY(this));
             for (int i = 0; i < 9 && slot >= 0; i++) {
                 if (keyCode != mc.gameSettings.keyBindsHotbar[i].getKeyCode()) continue;
                 ItemStack stack = getStack(slot);
@@ -490,5 +492,20 @@ public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.P
             this.scrollerWidth = scrollerWidth;
             this.scrollerHeight = scrollerHeight;
         }
+    }
+
+    @Override
+    public List<int[]> pointerTargets() {
+        List<int[]> targets = new ArrayList<>();
+        for (int slot = 0; slot < 59; slot++) targets.add(new int[]{slotX(slot), slotY(slot), layout.slotSize, layout.slotSize});
+        return targets;
+    }
+
+    @Override
+    public boolean scrollList(int direction) {
+        if (tabs.isEmpty()) return false;
+        int page = pages[selectedTab];
+        setPage(page + direction);
+        return pages[selectedTab] != page;
     }
 }

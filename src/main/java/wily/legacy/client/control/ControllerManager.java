@@ -26,6 +26,7 @@ import wily.legacy.mixin.client.KeyBindingAccessor;
 public final class ControllerManager {
     private static final ControllerManager INSTANCE = new ControllerManager();
     private static final int MAX_INPUT_TICKS = 32;
+    private static boolean quickMoving;
     private final Minecraft minecraft = Minecraft.getMinecraft();
     private com.studiohartman.jamepad.ControllerManager jamepad;
     private boolean initFailed;
@@ -40,6 +41,18 @@ public final class ControllerManager {
 
     public static ControllerManager getInstance() {
         return INSTANCE;
+    }
+
+    public static boolean isQuickMoving() {
+        return quickMoving;
+    }
+
+    static void setQuickMoving(boolean moving) {
+        quickMoving = moving;
+    }
+
+    public float[] getPointer(GuiScreen screen) {
+        return navigation.getPointer(screen);
     }
 
     public int[] getVirtualMouse(GuiScreen screen) {

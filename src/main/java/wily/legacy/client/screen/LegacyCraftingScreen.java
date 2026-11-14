@@ -545,7 +545,7 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
 
     @Override
     public ItemStack getHoveredItem() {
-        int slot = playerSlotAt(LegacyTips.getMouseX(this), height - Mouse.getY() * height / mc.displayHeight - 1);
+        int slot = playerSlotAt(LegacyTips.getMouseX(this), LegacyTips.getMouseY(this));
         return slot < 0 ? ItemStack.EMPTY : playerSlots[slot].getStack();
     }
 
@@ -554,7 +554,7 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
         RecipeEntry entry = selectedEntry();
         if (entry != null && canCraft(entry.ingredients(), null)) tooltips.add(ControlTooltips.of(Keyboard.KEY_RETURN, "legacy.action.create"));
         int mouseX = LegacyTips.getMouseX(this);
-        int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
+        int mouseY = LegacyTips.getMouseY(this);
         int slot = playerSlotAt(mouseX, mouseY);
         ControlTooltips.addContainerTooltips(tooltips, container, slot >= 0 ? playerSlots[slot] : null, slot < 0 && !isOverPanel(mouseX, mouseY), false);
         tooltips.add(ControlTooltips.of(Keyboard.KEY_X, "legacy.action.info"));
@@ -586,7 +586,7 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
             showIngredients = !showIngredients;
             playSound(FOCUS);
         } else {
-            int slot = playerSlotAt(LegacyTips.getMouseX(this), height - Mouse.getY() * height / mc.displayHeight - 1);
+            int slot = playerSlotAt(LegacyTips.getMouseX(this), LegacyTips.getMouseY(this));
             if (slot < 0 || !mc.player.inventory.getItemStack().isEmpty()) return;
             if (mc.gameSettings.keyBindDrop.isActiveAndMatches(keyCode)) {
                 click(playerSlots[slot].slotNumber, isCtrlKeyDown() ? 1 : 0, ClickType.THROW);

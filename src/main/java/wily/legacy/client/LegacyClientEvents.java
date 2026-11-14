@@ -340,7 +340,7 @@ public class LegacyClientEvents {
     public void onGuiKeyInput(GuiScreenEvent.KeyboardInputEvent.Pre event) {
         if (event.getGui() instanceof GuiRepair || !Keyboard.getEventKeyState()) return;
         int key = Keyboard.getEventKey();
-        if (key == Keyboard.KEY_W && LegacyTips.show(LegacyTips.getTip(getHoveredItem(event.getGui())))) Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+        if (key == Keyboard.KEY_W) showWhatsThis(event.getGui());
         if (!(event.getGui() instanceof GuiContainer) || key == 0 || key != Legacy4JClient.keyCrafting.getKeyCode()) return;
         Minecraft.getMinecraft().player.closeScreen();
         event.setCanceled(true);
@@ -368,6 +368,10 @@ public class LegacyClientEvents {
         ControlTooltips.render(tooltips, event.getResolution().getScaledHeight());
     }
 
+    public static void showWhatsThis(GuiScreen gui) {
+        if (LegacyTips.show(LegacyTips.getTip(getHoveredItem(gui)))) Minecraft.getMinecraft().getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SoundEvents.UI_BUTTON_CLICK, 1.0f));
+    }
+
     private static ItemStack getHoveredItem(GuiScreen gui) {
         if (gui instanceof LegacyTips.HoveredItem) return ((LegacyTips.HoveredItem) gui).getHoveredItem().copy();
         Slot slot = gui instanceof GuiContainer ? ((GuiContainer) gui).getSlotUnderMouse() : null;
@@ -387,6 +391,8 @@ public class LegacyClientEvents {
         if (Minecraft.getMinecraft().world != null) LegacyAutosave.renderIndicator(event.getGui().width);
         LegacyTips.render(event.getGui().width);
         GlStateManager.popMatrix();
+        float[] pointer = ControllerManager.getInstance().getPointer(event.getGui());
+        if (pointer != null) LegacyRenderUtil.renderControllerPointer(pointer[0], pointer[1]);
     }
 
     @SubscribeEvent

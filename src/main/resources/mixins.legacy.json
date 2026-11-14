@@ -43,6 +43,7 @@
     "client.GuiBrewingStandMixin",
     "client.GuiButtonMixin",
     "client.GuiConnectingMixin",
+    "client.GuiContainerAccessor",
     "client.GuiContainerMixin",
     "client.GuiCraftingMixin",
     "client.GuiCustomizeSkinMixin",

@@ -19,6 +19,9 @@ public interface GuiScreenAccessor {
     @Invoker("mouseClicked")
     void legacy$mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException;
 
+    @Invoker("mouseClickMove")
+    void legacy$mouseClickMove(int mouseX, int mouseY, int button, long timeSinceLastClick);
+
     @Invoker("mouseReleased")
     void legacy$mouseReleased(int mouseX, int mouseY, int state);
 }

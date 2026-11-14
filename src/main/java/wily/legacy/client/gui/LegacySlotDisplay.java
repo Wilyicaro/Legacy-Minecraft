@@ -43,6 +43,13 @@ public final class LegacySlotDisplay {
         DISPLAYS.put(slot, display);
     }
 
+    public static float[] bounds(Slot slot) {
+        LegacySlotDisplay display = DISPLAYS.get(slot);
+        if (display == null) return new float[]{slot.xPos - 1, slot.yPos - 1, 18};
+        float inset = display.getInset();
+        return new float[]{display.getX(slot) - inset, display.getY(slot) - inset, display.size};
+    }
+
     public static LegacySlotDisplay of(Slot slot) {
         return DISPLAYS.get(slot);
     }

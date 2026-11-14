@@ -340,7 +340,7 @@ public class LegacyMerchantScreen extends GuiMerchant implements ControlTooltips
 
     @Override
     public ItemStack getHoveredItem() {
-        int slot = playerSlotAt(LegacyTips.getMouseX(this), height - Mouse.getY() * height / mc.displayHeight - 1);
+        int slot = playerSlotAt(LegacyTips.getMouseX(this), LegacyTips.getMouseY(this));
         return slot < 0 ? ItemStack.EMPTY : playerSlots[slot].getStack();
     }
 
@@ -349,7 +349,7 @@ public class LegacyMerchantScreen extends GuiMerchant implements ControlTooltips
         MerchantRecipe recipe = selectedRecipe();
         if (recipe != null && !isLocked(buttonsOffset + selectedButton) && !recipe.isRecipeDisabled() && canAfford(recipe, null)) tooltips.add(ControlTooltips.of(Keyboard.KEY_RETURN, "legacy.action.trade"));
         int mouseX = LegacyTips.getMouseX(this);
-        int mouseY = height - Mouse.getY() * height / mc.displayHeight - 1;
+        int mouseY = LegacyTips.getMouseY(this);
         int slot = playerSlotAt(mouseX, mouseY);
         ControlTooltips.addContainerTooltips(tooltips, container, slot >= 0 ? playerSlots[slot] : null, slot < 0 && !isOverPanel(mouseX, mouseY), false);
     }
@@ -363,7 +363,7 @@ public class LegacyMerchantScreen extends GuiMerchant implements ControlTooltips
         } else if (keyCode == Keyboard.KEY_RETURN || keyCode == Keyboard.KEY_NUMPADENTER || keyCode == Keyboard.KEY_SPACE) {
             trade(isShiftKeyDown());
         } else {
-            int slot = playerSlotAt(LegacyTips.getMouseX(this), height - Mouse.getY() * height / mc.displayHeight - 1);
+            int slot = playerSlotAt(LegacyTips.getMouseX(this), LegacyTips.getMouseY(this));
             if (slot < 0 || !mc.player.inventory.getItemStack().isEmpty()) return;
             if (mc.gameSettings.keyBindDrop.isActiveAndMatches(keyCode)) {
                 click(playerSlots[slot].slotNumber, isCtrlKeyDown() ? 1 : 0, ClickType.THROW);

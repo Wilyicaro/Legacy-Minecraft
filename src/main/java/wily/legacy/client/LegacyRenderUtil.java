@@ -44,6 +44,8 @@ public final class LegacyRenderUtil {
     public static final ResourceLocation SMALL_PANEL = new ResourceLocation("legacy", "textures/gui/tiles/small_panel.png");
     public static final ResourceLocation SAVE_CHEST = new ResourceLocation("legacy", "textures/gui/hud/save_chest.png");
     public static final ResourceLocation SAVE_ARROW = new ResourceLocation("legacy", "textures/gui/hud/save_arrow.png");
+    public static final ResourceLocation POINTER = new ResourceLocation("legacy", "textures/gui/container/pointer.png");
+    public static final ResourceLocation SMALL_POINTER = new ResourceLocation("legacy", "textures/gui/container/small_pointer.png");
     public static final ResourceLocation POINTER_PANEL = new ResourceLocation("legacy", "textures/gui/tiles/pointer_panel.png");
     public static final ResourceLocation PANEL_RECESS = new ResourceLocation("legacy", "textures/gui/tiles/panel_recess.png");
     public static final ResourceLocation SQUARE_RECESSED_PANEL = new ResourceLocation("legacy", "textures/gui/tiles/square_recessed_panel.png");
@@ -242,6 +244,19 @@ public final class LegacyRenderUtil {
     public static void blit(ResourceLocation texture, int x, int y, int width, int height) {
         Minecraft.getMinecraft().getTextureManager().bindTexture(texture);
         Gui.drawModalRectWithCustomSizedTexture(x, y, 0.0f, 0.0f, width, height, width, height);
+    }
+
+    public static void renderControllerPointer(float x, float y) {
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(x, y, 500.0f);
+        GlStateManager.disableDepth();
+        GlStateManager.disableLighting();
+        GlStateManager.enableBlend();
+        GlStateManager.blendFunc(770, 771);
+        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+        blit(LegacyOptions.getUIMode().isFHD() ? POINTER : SMALL_POINTER, -8.0f, -8.0f, 16.0f, 16.0f, 0.0f, 0.0f, 1.0f, 1.0f);
+        GlStateManager.enableDepth();
+        GlStateManager.popMatrix();
     }
 
     public static void blit(ResourceLocation texture, float x, float y, float width, float height, float u0, float v0, float u1, float v1) {
