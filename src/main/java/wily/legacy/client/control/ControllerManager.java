@@ -15,7 +15,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.text.TextComponentString;
 import net.minecraft.util.text.TextComponentTranslation;
-import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.Display;
 import wily.legacy.Legacy4J;
 import wily.legacy.client.LegacyClientEvents;
@@ -34,12 +33,17 @@ public final class ControllerManager {
     private long lastUpdateMillis;
     private int inputTicks = 1;
     private boolean controllerTheLastInput;
+    private final ScreenNavigation navigation = new ScreenNavigation(minecraft);
 
     private ControllerManager() {
     }
 
     public static ControllerManager getInstance() {
         return INSTANCE;
+    }
+
+    public int[] getVirtualMouse(GuiScreen screen) {
+        return navigation.getVirtualMouse(screen);
     }
 
     public int getInputTicks() {
@@ -142,10 +146,8 @@ public final class ControllerManager {
             }
             screen = minecraft.currentScreen;
         }
-        if (screen != null) {
-            if (ControllerBinding.RIGHT_BUTTON.state().justPressed) simulateScreenKey(screen, Keyboard.KEY_ESCAPE);
-            return;
-        }
+        navigation.update(screen);
+        if (screen != null) return;
         if (minecraft.player == null) return;
         updateCamera();
         if (ControllerBinding.CAPTURE.state().justPressed) minecraft.ingameGUI.getChatGUI().printChatMessage(ScreenShotHelper.saveScreenshot(minecraft.gameDir, minecraft.displayWidth, minecraft.displayHeight, minecraft.getFramebuffer()));

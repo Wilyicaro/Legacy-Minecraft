@@ -20,8 +20,9 @@ import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyWidget;
 import wily.legacy.client.gui.TickBox;
+import wily.legacy.client.control.ControllerScreen;
 
-public class LegacyLanguageScreen extends GuiScreen implements ControlTooltips.Provider {
+public class LegacyLanguageScreen extends GuiScreen implements ControlTooltips.Provider, ControllerScreen {
     private final GuiScreen parent;
     private final List<LanguageButton> languages = new ArrayList<>();
     private TickBox forceUnicodeFont;
@@ -156,5 +157,13 @@ public class LegacyLanguageScreen extends GuiScreen implements ControlTooltips.P
             selected = this;
             return true;
         }
+    }
+
+    @Override
+    public boolean scrollList(int direction) {
+        if (direction > 0 ? !canScrollDown : scroll <= 0) return false;
+        scroll += direction;
+        layoutList();
+        return true;
     }
 }

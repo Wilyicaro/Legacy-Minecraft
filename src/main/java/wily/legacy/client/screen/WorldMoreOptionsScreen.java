@@ -20,8 +20,9 @@ import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.LegacyTabList;
 import wily.legacy.client.gui.LegacyWidget;
 import wily.legacy.client.gui.TickBox;
+import wily.legacy.client.control.ControllerScreen;
 
-public class WorldMoreOptionsScreen extends GuiScreen implements ControlTooltips.Provider {
+public class WorldMoreOptionsScreen extends GuiScreen implements ControlTooltips.Provider, ControllerScreen {
     private final GuiScreen parent;
     private final WorldOptions options;
     private final boolean creating;
@@ -222,5 +223,14 @@ public class WorldMoreOptionsScreen extends GuiScreen implements ControlTooltips
             }
             return false;
         }
+    }
+
+    @Override
+    public boolean scrollList(int direction) {
+        int tab = tabList.getSelected();
+        if (direction > 0 ? !canScrollDown : scroll[tab] <= 0) return false;
+        scroll[tab] += direction;
+        layoutList();
+        return true;
     }
 }

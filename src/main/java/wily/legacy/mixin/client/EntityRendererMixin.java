@@ -5,7 +5,9 @@ import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacySaveCache;
 import wily.legacy.client.LegacyTips;
 import wily.legacy.client.LegacyWater;
+import wily.legacy.client.control.ControllerManager;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.server.integrated.IntegratedServer;
@@ -32,7 +34,15 @@ public abstract class EntityRendererMixin {
 
     @ModifyArg(method = "updateCameraAndRender", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/client/ForgeHooksClient;drawScreen(Lnet/minecraft/client/gui/GuiScreen;IIF)V", remap = false), index = 1)
     private int legacy$slideMouseForTip(int mouseX) {
-        return mouseX - LegacyTips.getSlideShift(Minecraft.getMinecraft().currentScreen);
+        GuiScreen screen = Minecraft.getMinecraft().currentScreen;
+        int[] virtualMouse = ControllerManager.getInstance().getVirtualMouse(screen);
+        return virtualMouse != null ? virtualMouse[0] : mouseX - LegacyTips.getSlideShift(screen);
+    }
+
+    @ModifyArg(method = "updateCameraAndRender", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/client/ForgeHooksClient;drawScreen(Lnet/minecraft/client/gui/GuiScreen;IIF)V", remap = false), index = 2)
+    private int legacy$controllerMouseY(int mouseY) {
+        int[] virtualMouse = ControllerManager.getInstance().getVirtualMouse(Minecraft.getMinecraft().currentScreen);
+        return virtualMouse != null ? virtualMouse[1] : mouseY;
     }
 
     @Inject(method = "updateCameraAndRender", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/client/ForgeHooksClient;drawScreen(Lnet/minecraft/client/gui/GuiScreen;IIF)V", shift = At.Shift.AFTER, remap = false))

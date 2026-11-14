@@ -70,6 +70,7 @@ public final class LegacyOptions {
 	public static boolean controllerSupport = true;
 	public static int selectedController = 0;
 	public static float controllerSensitivity = 0.5f;
+	public static float interfaceSensitivity = 0.5f;
 	public static boolean invertYController = false;
 	public static boolean linearCameraMovement = false;
 	public static boolean invertControllerButtons = false;
@@ -198,6 +199,7 @@ public final class LegacyOptions {
 		controllerSupport = Boolean.parseBoolean(properties.getProperty("controllerSupport", "true"));
 		selectedController = Math.max(0, Integer.parseInt(properties.getProperty("selectedController", "0")));
 		controllerSensitivity = clampUnit(Float.parseFloat(properties.getProperty("controllerSensitivity", "0.5")));
+		interfaceSensitivity = clampUnit(Float.parseFloat(properties.getProperty("interfaceSensitivity", "0.5")));
 		invertYController = Boolean.parseBoolean(properties.getProperty("invertYController", "false"));
 		linearCameraMovement = Boolean.parseBoolean(properties.getProperty("linearCameraMovement", "false"));
 		invertControllerButtons = Boolean.parseBoolean(properties.getProperty("invertControllerButtons", "false"));
@@ -315,6 +317,7 @@ public final class LegacyOptions {
 		properties.setProperty("controllerSupport", Boolean.toString(controllerSupport));
 		properties.setProperty("selectedController", Integer.toString(selectedController));
 		properties.setProperty("controllerSensitivity", Float.toString(controllerSensitivity));
+		properties.setProperty("interfaceSensitivity", Float.toString(interfaceSensitivity));
 		properties.setProperty("invertYController", Boolean.toString(invertYController));
 		properties.setProperty("linearCameraMovement", Boolean.toString(linearCameraMovement));
 		properties.setProperty("invertControllerButtons", Boolean.toString(invertControllerButtons));

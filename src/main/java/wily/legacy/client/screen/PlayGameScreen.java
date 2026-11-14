@@ -44,8 +44,9 @@ import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyListButton;
 import wily.legacy.client.gui.LegacyTabList;
+import wily.legacy.client.control.ControllerScreen;
 
-public class PlayGameScreen extends GuiScreen implements ControlTooltips.Provider {
+public class PlayGameScreen extends GuiScreen implements ControlTooltips.Provider, ControllerScreen {
     private static final ResourceLocation CREATE_WORLD = new ResourceLocation("legacy", "textures/gui/creation_list/create_world.png");
     private static final ResourceLocation ADD_SERVER = new ResourceLocation("legacy", "textures/gui/creation_list/add_server.png");
     private static final ResourceLocation WORLD_SELECTION = new ResourceLocation("textures/gui/world_selection.png");
@@ -701,5 +702,10 @@ public class PlayGameScreen extends GuiScreen implements ControlTooltips.Provide
         @Override
         public void onPress() {
         }
+    }
+
+    @Override
+    public boolean usesKeyNavigation() {
+        return true;
     }
 }

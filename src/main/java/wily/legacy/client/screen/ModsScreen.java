@@ -32,8 +32,9 @@ import org.lwjgl.input.Mouse;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacyListButton;
+import wily.legacy.client.control.ControllerScreen;
 
-public class ModsScreen extends GuiScreen implements ControlTooltips.Provider {
+public class ModsScreen extends GuiScreen implements ControlTooltips.Provider, ControllerScreen {
     private static final ResourceLocation UNKNOWN_PACK = new ResourceLocation("textures/misc/unknown_pack.png");
     private static final Map<String, Logo> LOGOS = new HashMap<>();
     private static final int INFO_WIDTH = 176;
@@ -313,5 +314,10 @@ public class ModsScreen extends GuiScreen implements ControlTooltips.Provider {
             IModGuiFactory factory = FMLClientHandler.instance().getGuiFactoryFor(mod);
             if (factory != null && factory.hasConfigGui()) mc.displayGuiScreen(factory.createConfigGui(ModsScreen.this));
         }
+    }
+
+    @Override
+    public boolean usesKeyNavigation() {
+        return true;
     }
 }

@@ -40,8 +40,9 @@ import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.LegacyTip;
 import wily.legacy.client.control.ControlTooltips;
+import wily.legacy.client.control.ControllerScreen;
 
-public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.Provider, LegacyTips.HoveredItem, LegacyTips.Slidable {
+public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.Provider, LegacyTips.HoveredItem, LegacyTips.Slidable, ControllerScreen {
     private static final ResourceLocation ICON_HOLDER = sprite("container/icon_holder");
     private static final ResourceLocation RED_ICON_HOLDER = sprite("container/red_icon_holder");
     private static final ResourceLocation SIZEABLE_ICON_HOLDER = sprite("container/sizeable_icon_holder");
@@ -990,5 +991,10 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
             layout.ingredientTextX = 2;
             return layout;
         }
+    }
+
+    @Override
+    public boolean usesKeyNavigation() {
+        return true;
     }
 }

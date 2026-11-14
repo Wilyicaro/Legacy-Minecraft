@@ -35,8 +35,9 @@ import wily.legacy.client.LegacyClientEvents;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.control.ControlTooltips;
+import wily.legacy.client.control.ControllerScreen;
 
-public class LegacyMerchantScreen extends GuiMerchant implements ControlTooltips.Provider, LegacyTips.HoveredItem {
+public class LegacyMerchantScreen extends GuiMerchant implements ControlTooltips.Provider, LegacyTips.HoveredItem, ControllerScreen {
     private static final ResourceLocation ICON_HOLDER = sprite("container/icon_holder");
     private static final ResourceLocation RED_ICON_HOLDER = sprite("container/red_icon_holder");
     private static final ResourceLocation GRAY_ICON_HOLDER = sprite("container/gray_icon_holder");
@@ -622,5 +623,10 @@ public class LegacyMerchantScreen extends GuiMerchant implements ControlTooltips
             layout.hotbarY = 53;
             return layout;
         }
+    }
+
+    @Override
+    public boolean usesKeyNavigation() {
+        return true;
     }
 }

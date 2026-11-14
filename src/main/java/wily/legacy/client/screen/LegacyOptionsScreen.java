@@ -12,8 +12,9 @@ import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
+import wily.legacy.client.control.ControllerScreen;
 
-public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTooltips.Provider {
+public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTooltips.Provider, ControllerScreen {
     protected final GuiScreen parent;
     protected final List<LegacyWidget> options = new ArrayList<>();
     private int scroll;
@@ -139,5 +140,13 @@ public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTo
         LegacyRenderUtil.renderPanel(panelX, panelY, panelWidth, panelHeight, LegacyOptions.getUIMode().isSD() || LegacyOptions.getUIMode().isFHD());
         super.drawScreen(mouseX, mouseY, delta);
         LegacyRenderUtil.renderScrollArrows(panelX + 10, panelY + 10, panelWidth - 20, panelHeight - 20, scroll > 0, canScrollDown);
+    }
+
+    @Override
+    public boolean scrollList(int direction) {
+        if (direction > 0 ? !canScrollDown : scroll <= 0) return false;
+        scroll += direction;
+        layoutOptions();
+        return true;
     }
 }

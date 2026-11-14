@@ -9,8 +9,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
+import wily.legacy.client.control.ControllerAdjustable;
 
-public class LegacySlider extends LegacyWidget {
+public class LegacySlider extends LegacyWidget implements ControllerAdjustable {
     private static final ResourceLocation SLIDER = new ResourceLocation("legacy", "textures/gui/widget/slider.png");
     private static final ResourceLocation SLIDER_HIGHLIGHTED = new ResourceLocation("legacy", "textures/gui/widget/slider_highlighted.png");
     private static final ResourceLocation HANDLE = new ResourceLocation("legacy", "textures/gui/widget/slider_handle.png");
@@ -78,5 +79,18 @@ public class LegacySlider extends LegacyWidget {
     @Override
     public void mouseReleased(int mouseX, int mouseY) {
         dragging = false;
+    }
+
+    @Override
+    public boolean adjust(int direction) {
+        if (!enabled) return false;
+        double previous = value;
+        for (int step = 1; step <= 100; step++) {
+            double target = MathHelper.clamp(previous + direction * step * 0.01, 0.0, 1.0);
+            value = onChange.applyAsDouble(target);
+            if (value != previous || target <= 0.0 || target >= 1.0) break;
+        }
+        displayString = label.get();
+        return true;
     }
 }

@@ -21,8 +21,9 @@ import wily.legacy.client.LegacyLeaderboards.Listing;
 import wily.legacy.client.LegacyLeaderboards.Row;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.control.ControllerScreen;
 
-public class GlobalLeaderboardsScreen extends GuiScreen implements ControlTooltips.Provider {
+public class GlobalLeaderboardsScreen extends GuiScreen implements ControlTooltips.Provider, ControllerScreen {
     private static final ResourceLocation ROW = new ResourceLocation("legacy", "textures/gui/widget/leaderboard_button.png");
     private static final ResourceLocation ROW_HIGHLIGHTED = new ResourceLocation("legacy", "textures/gui/widget/leaderboard_button_highlighted.png");
     private static final ResourceLocation ICON_HOLDER = new ResourceLocation("legacy", "textures/gui/container/icon_holder.png");
@@ -253,5 +254,10 @@ public class GlobalLeaderboardsScreen extends GuiScreen implements ControlToolti
 
     private void drawCentered(String text, float centerX, float y, float scale, int color, boolean shadow) {
         drawScaled(text, centerX - fontRenderer.getStringWidth(text) * scale / 2.0f, y, scale, color, shadow);
+    }
+
+    @Override
+    public boolean usesKeyNavigation() {
+        return true;
     }
 }

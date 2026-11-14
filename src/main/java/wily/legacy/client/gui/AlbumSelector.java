@@ -10,8 +10,9 @@ import wily.legacy.client.LegacyAlbums;
 import wily.legacy.client.LegacyAlbums.Album;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.control.ControllerAdjustable;
 
-public class AlbumSelector extends LegacyWidget {
+public class AlbumSelector extends LegacyWidget implements ControllerAdjustable {
     private static final ResourceLocation PACK_HIGHLIGHTED = new ResourceLocation("legacy", "textures/gui/widget/pack_highlighted.png");
     private static final ResourceLocation SCROLL_LEFT = new ResourceLocation("legacy", "textures/gui/widget/scroll_left.png");
     private static final ResourceLocation SCROLL_RIGHT = new ResourceLocation("legacy", "textures/gui/widget/scroll_right.png");
@@ -104,5 +105,11 @@ public class AlbumSelector extends LegacyWidget {
         for (int i = 0; i < lines.size() && i < (boxHeight - 50 - backgroundHeight) / lineHeight; i++) font.drawStringWithShadow(lines.get(i), boxX + (sd ? 5 : 8), boxY + 40 + i * lineHeight, 0xFFFFFF);
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
         if (album.background != null) LegacyRenderUtil.blit(album.background, boxX + (sd ? 5 : 8), boxY + boxHeight - backgroundHeight, sd ? 95 : 145, sd ? 47 : 72);
+    }
+
+    @Override
+    public boolean adjust(int direction) {
+        scroll(direction);
+        return true;
     }
 }
