@@ -338,6 +338,10 @@ public class LegacyClientEvents {
 
     @SubscribeEvent
     public void onGuiKeyInput(GuiScreenEvent.KeyboardInputEvent.Pre event) {
+        if (ControllerManager.getInstance().getKeyboard().handleKeyboard(event.getGui())) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.getGui() instanceof GuiRepair || !Keyboard.getEventKeyState()) return;
         int key = Keyboard.getEventKey();
         if (key == Keyboard.KEY_W) showWhatsThis(event.getGui());
@@ -393,6 +397,15 @@ public class LegacyClientEvents {
         GlStateManager.popMatrix();
         float[] pointer = ControllerManager.getInstance().getPointer(event.getGui());
         if (pointer != null) LegacyRenderUtil.renderControllerPointer(pointer[0], pointer[1]);
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(-slide, 0.0f, 0.0f);
+        ControllerManager.getInstance().getKeyboard().render(event.getGui());
+        GlStateManager.popMatrix();
+    }
+
+    @SubscribeEvent
+    public void onGuiMouseInput(GuiScreenEvent.MouseInputEvent.Pre event) {
+        if (ControllerManager.getInstance().getKeyboard().handleMouse(event.getGui())) event.setCanceled(true);
     }
 
     @SubscribeEvent

@@ -7,6 +7,7 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.inventory.Slot;
 import net.minecraft.util.math.MathHelper;
@@ -32,7 +33,7 @@ final class ScreenNavigation {
     private static final double ANGLE16 = Math.toRadians(22.5);
     private final Minecraft minecraft;
     private GuiScreen screen;
-    private GuiButton focused;
+    private Object focused;
     private boolean cursorDisabled;
     private boolean cursorHidden;
     private Cursor blankCursor;
@@ -91,6 +92,17 @@ final class ScreenNavigation {
             pointerVirtual = false;
             ControllerManager.getInstance().setControllerTheLastInput(false);
         }
+        KeyboardOverlay keyboard = ControllerManager.getInstance().getKeyboard();
+        boolean controllerInput = ControllerManager.getInstance().isControllerTheLastInput();
+        if (keyboard.isOpen(screen) || justOpened && controllerInput && keyboard.autoOpen(screen)) {
+            if (keyboard.isOpen(screen) && !justOpened) keyboard.handleController();
+            justOpened = false;
+            setCursorHidden(controllerInput);
+            virtualMouse = new int[]{-1, -1};
+            lastMouseX = Mouse.getX();
+            lastMouseY = Mouse.getY();
+            return;
+        }
         ControllerScreen controllerScreen = screen instanceof ControllerScreen ? (ControllerScreen) screen : null;
         boolean keyNavigation = controllerScreen != null && controllerScreen.usesKeyNavigation();
         List<int[]> pointerTargets = keyNavigation ? null : getPointerTargets(controllerScreen);
@@ -102,7 +114,7 @@ final class ScreenNavigation {
             return;
         }
         justOpened = false;
-        List<GuiButton> targets = keyNavigation || screen instanceof GuiContainer ? Collections.<GuiButton>emptyList() : getTargets();
+        List<Object> targets = keyNavigation || screen instanceof GuiContainer ? Collections.emptyList() : getTargets();
         boolean navigable = keyNavigation || !targets.isEmpty();
         if (!navigable) cursorDisabled = false;
         else if (anyJustPressed()) cursorDisabled = true;
@@ -110,7 +122,7 @@ final class ScreenNavigation {
 
         if (ControllerBinding.RIGHT_BUTTON.state().justPressed && key(Keyboard.KEY_ESCAPE)) return;
         if (ControllerBinding.LEFT_BUTTON.state().justPressed && key(Keyboard.KEY_X)) return;
-        if (ControllerBinding.UP_BUTTON.state().justPressed && key(Keyboard.KEY_O)) return;
+        if (ControllerBinding.UP_BUTTON.state().justPressed && (keyboard.autoOpen(screen) || key(Keyboard.KEY_O))) return;
         if (ControllerBinding.LEFT_BUMPER.state().canClick() && key(Keyboard.KEY_LBRACKET)) return;
         if (ControllerBinding.RIGHT_BUMPER.state().canClick() && key(Keyboard.KEY_RBRACKET)) return;
 
@@ -130,7 +142,7 @@ final class ScreenNavigation {
         if (handleConfirm(keyNavigation)) return;
         if (!cursorDisabled) movePointer();
         setCursorHidden(cursorDisabled || pointerVirtual);
-        if (cursorDisabled) virtualMouse = keyNavigation ? new int[]{-1, -1} : focused == null ? null : new int[]{focused.x + focused.width / 2, focused.y + focused.height / 2};
+        if (cursorDisabled) virtualMouse = keyNavigation ? new int[]{-1, -1} : focused == null ? null : center(bounds(focused));
         else if (pointerVirtual) virtualMouse = new int[]{(int) pointerX, (int) pointerY};
         lastMouseX = Mouse.getX();
         lastMouseY = Mouse.getY();
@@ -147,7 +159,7 @@ final class ScreenNavigation {
             float[] bounds = LegacySlotDisplay.bounds(slot);
             targets.add(new int[]{container.getGuiLeft() + Math.round(bounds[0]), container.getGuiTop() + Math.round(bounds[1]), Math.round(bounds[2]), Math.round(bounds[2])});
         }
-        for (GuiButton button : getTargets()) targets.add(new int[]{button.x, button.y, button.width, button.height});
+        for (Object target : getTargets()) targets.add(bounds(target));
         return targets;
     }
 
@@ -181,7 +193,7 @@ final class ScreenNavigation {
     }
 
     float[] getPointer(GuiScreen current) {
-        return current == screen && pointerVirtual && !cursorDisabled ? new float[]{(float) pointerX, (float) pointerY} : null;
+        return current == screen && pointerVirtual && !cursorDisabled && !ControllerManager.getInstance().getKeyboard().isOpen(current) ? new float[]{(float) pointerX, (float) pointerY} : null;
     }
 
     private boolean anyPressed() {
@@ -267,6 +279,7 @@ final class ScreenNavigation {
             accessor.legacy$mouseClicked(position[0], position[1], button);
             if (screen instanceof GuiContainer) ((GuiContainerAccessor) screen).legacy$setDoubleClick(false);
             if (minecraft.currentScreen == screen) accessor.legacy$mouseReleased(position[0], position[1], button);
+            if (minecraft.currentScreen == screen && button == 0) ControllerManager.getInstance().getKeyboard().openForClickedField(screen, position[0], position[1]);
         } catch (IOException exception) {
             Legacy4J.LOGGER.warn("Failed to simulate a click", exception);
         } finally {
@@ -310,14 +323,14 @@ final class ScreenNavigation {
         return stick.x < 0 ? Direction.LEFT : Direction.RIGHT;
     }
 
-    private boolean navigate(Direction direction, boolean keyNavigation, ControllerScreen controllerScreen, List<GuiButton> targets) {
+    private boolean navigate(Direction direction, boolean keyNavigation, ControllerScreen controllerScreen, List<Object> targets) {
         if (keyNavigation || targets.isEmpty()) return key(direction.key);
         if (focused == null) {
             focused = targets.get(0);
             return false;
         }
         if (direction.dx != 0 && focused instanceof ControllerAdjustable && ((ControllerAdjustable) focused).adjust(direction.dx)) return false;
-        GuiButton next = find(focused, direction, targets);
+        Object next = find(focused, direction, targets);
         if (next == null && direction.dy != 0 && controllerScreen != null && controllerScreen.scrollList(direction.dy)) next = find(focused, direction, getTargets());
         if (next != null) {
             focused = next;
@@ -326,23 +339,38 @@ final class ScreenNavigation {
         return key(direction.key);
     }
 
-    private GuiButton find(GuiButton from, Direction direction, List<GuiButton> targets) {
-        double fromX = from.x + from.width / 2.0;
-        double fromY = from.y + from.height / 2.0;
-        GuiButton best = null;
+    private Object find(Object fromTarget, Direction direction, List<Object> targets) {
+        int[] from = bounds(fromTarget);
+        double fromX = from[0] + from[2] / 2.0;
+        double fromY = from[1] + from[3] / 2.0;
+        Object best = null;
         double bestScore = Double.MAX_VALUE;
-        for (GuiButton target : targets) {
-            if (target == from) continue;
-            double primary = direction.dx != 0 ? (target.x + target.width / 2.0 - fromX) * direction.dx : (target.y + target.height / 2.0 - fromY) * direction.dy;
+        for (Object candidate : targets) {
+            if (candidate == fromTarget) continue;
+            int[] target = bounds(candidate);
+            double primary = direction.dx != 0 ? (target[0] + target[2] / 2.0 - fromX) * direction.dx : (target[1] + target[3] / 2.0 - fromY) * direction.dy;
             if (primary <= 0) continue;
-            double perpendicular = direction.dx != 0 ? gap(target.y, target.y + target.height, from.y, from.y + from.height) : gap(target.x, target.x + target.width, from.x, from.x + from.width);
+            double perpendicular = direction.dx != 0 ? gap(target[1], target[1] + target[3], from[1], from[1] + from[3]) : gap(target[0], target[0] + target[2], from[0], from[0] + from[2]);
             double score = primary + perpendicular * 2;
             if (score < bestScore) {
                 bestScore = score;
-                best = target;
+                best = candidate;
             }
         }
         return best;
+    }
+
+    private static int[] bounds(Object target) {
+        if (target instanceof GuiTextField) {
+            GuiTextField field = (GuiTextField) target;
+            return new int[]{field.x, field.y, field.width, field.height};
+        }
+        GuiButton button = (GuiButton) target;
+        return new int[]{button.x, button.y, button.width, button.height};
+    }
+
+    private static int[] center(int[] bounds) {
+        return new int[]{bounds[0] + bounds[2] / 2, bounds[1] + bounds[3] / 2};
     }
 
     private static double gap(int min, int max, int otherMin, int otherMax) {
@@ -351,10 +379,13 @@ final class ScreenNavigation {
         return 0;
     }
 
-    private List<GuiButton> getTargets() {
-        List<GuiButton> targets = new ArrayList<>();
+    private List<Object> getTargets() {
+        List<Object> targets = new ArrayList<>();
         for (GuiButton button : ((GuiScreenAccessor) screen).legacy$getButtonList()) {
             if (button.visible && button.enabled && button.width > 0 && button.height > 0) targets.add(button);
+        }
+        for (GuiTextField field : KeyboardOverlay.getTextFields(screen)) {
+            if (field.width > 0 && field.height > 0) targets.add(field);
         }
         return targets;
     }
@@ -363,13 +394,14 @@ final class ScreenNavigation {
         BindingState confirm = ControllerBinding.DOWN_BUTTON.state();
         if (confirm.justPressed) {
             if (keyNavigation || cursorDisabled && focused == null) return key(Keyboard.KEY_RETURN);
-            int[] position = cursorDisabled ? new int[]{focused.x + focused.width / 2, focused.y + focused.height / 2} : getMousePosition();
+            int[] position = cursorDisabled ? center(bounds(focused)) : getMousePosition();
             try {
                 ((GuiScreenAccessor) screen).legacy$mouseClicked(position[0], position[1], 0);
             } catch (IOException exception) {
                 Legacy4J.LOGGER.warn("Failed to simulate a click", exception);
             }
             heldClick = position;
+            if (minecraft.currentScreen == screen) ControllerManager.getInstance().getKeyboard().openForClickedField(screen, position[0], position[1]);
             return minecraft.currentScreen != screen;
         }
         if (confirm.released) releaseClick();

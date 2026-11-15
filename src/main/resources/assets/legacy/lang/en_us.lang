@@ -178,6 +178,7 @@ legacy.key.cycleHeldLeft=Cycle Held Item Left
 legacy.key.cycleHeldRight=Cycle Held Item Right
 legacy.controller.detected=Controller Detected
 legacy.controller.disconnected=Controller Disconnected
+legacy.menu.keyboard=Keyboard
 legacy.key.inventory=Inventory
 legacy.connect.initializing=Initializing server
 legacy.loading_spawn_area=Loading spawn area

@@ -35,6 +35,7 @@ public final class ControllerManager {
     private int inputTicks = 1;
     private boolean controllerTheLastInput;
     private final ScreenNavigation navigation = new ScreenNavigation(minecraft);
+    private final KeyboardOverlay keyboard = new KeyboardOverlay(minecraft);
 
     private ControllerManager() {
     }
@@ -49,6 +50,10 @@ public final class ControllerManager {
 
     static void setQuickMoving(boolean moving) {
         quickMoving = moving;
+    }
+
+    public KeyboardOverlay getKeyboard() {
+        return keyboard;
     }
 
     public float[] getPointer(GuiScreen screen) {
@@ -148,7 +153,8 @@ public final class ControllerManager {
 
     private void handleBindings() {
         GuiScreen screen = minecraft.currentScreen;
-        if (ControllerBinding.START.state().justPressed) {
+        if (!keyboard.isOpen(screen)) keyboard.close();
+        if (ControllerBinding.START.state().justPressed && !keyboard.isOpen(screen)) {
             if (screen == null) {
                 if (minecraft.player != null) minecraft.displayInGameMenu();
             } else if (screen instanceof GuiContainer) {
