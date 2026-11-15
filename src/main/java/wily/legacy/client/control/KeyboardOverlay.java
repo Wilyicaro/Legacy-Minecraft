@@ -79,6 +79,7 @@ public final class KeyboardOverlay {
         final int iconWidth;
         final int iconHeight;
         final SoundEvent sound;
+        ControllerBinding binding;
 
         Key(int x, int y, int width, int height, String chars, String shiftChars, int action, ResourceLocation icon, int iconWidth, int iconHeight, SoundEvent sound) {
             this.x = x;
@@ -219,7 +220,9 @@ public final class KeyboardOverlay {
                     x = 0;
                     y += 21;
                 }
-                keys.add(new Key(63 + x, 28 + y, width, 20, chars, shiftChars, 0, icon, 20, 11, keySound));
+                Key key = new Key(63 + x, 28 + y, width, 20, chars, shiftChars, 0, icon, 20, 11, keySound);
+                if (chars.startsWith(" ")) key.binding = ControllerBinding.UP_BUTTON;
+                keys.add(key);
                 x += width + 1;
             }
         } catch (Exception exception) {
@@ -227,13 +230,19 @@ public final class KeyboardOverlay {
             keys.clear();
             return;
         }
-        keys.add(new Key(6, 27, 50, 40, null, null, Keyboard.KEY_LEFT, texture("legacy:widget/scroll_left"), 6, 11, null));
-        keys.add(new Key(6, 67, 50, 20, null, null, Keyboard.KEY_UP, texture("legacy:widget/scroll_up"), 13, 7, null));
-        keys.add(new Key(6, 87, 50, 20, null, null, Keyboard.KEY_DOWN, texture("legacy:widget/scroll_down"), 13, 7, null));
-        keys.add(new Key(6, 107, 50, 40, null, null, Keyboard.KEY_LSHIFT, texture("legacy:widget/shift"), 14, 14, null));
-        keys.add(new Key(WIDTH - 56, 27, 50, 40, null, null, Keyboard.KEY_RIGHT, texture("legacy:widget/scroll_right"), 6, 11, null));
-        keys.add(new Key(WIDTH - 56, 67, 50, 40, null, null, Keyboard.KEY_BACK, texture("legacy:widget/back"), 18, 16, BACKSPACE));
-        keys.add(new Key(WIDTH - 56, 107, 50, 40, null, null, Keyboard.KEY_RETURN, texture("legacy:widget/tick"), 28, 24, null));
+        addActionKey(6, 27, 40, Keyboard.KEY_LEFT, "scroll_left", 6, 11, null, ControllerBinding.LEFT_BUMPER);
+        addActionKey(6, 67, 20, Keyboard.KEY_UP, "scroll_up", 13, 7, null, null);
+        addActionKey(6, 87, 20, Keyboard.KEY_DOWN, "scroll_down", 13, 7, null, null);
+        addActionKey(6, 107, 40, Keyboard.KEY_LSHIFT, "shift", 14, 14, null, ControllerBinding.LEFT_STICK_BUTTON);
+        addActionKey(WIDTH - 56, 27, 40, Keyboard.KEY_RIGHT, "scroll_right", 6, 11, null, ControllerBinding.RIGHT_BUMPER);
+        addActionKey(WIDTH - 56, 67, 40, Keyboard.KEY_BACK, "back", 18, 16, BACKSPACE, ControllerBinding.LEFT_BUTTON);
+        addActionKey(WIDTH - 56, 107, 40, Keyboard.KEY_RETURN, "tick", 28, 24, null, ControllerBinding.START);
+    }
+
+    private void addActionKey(int x, int y, int height, int action, String icon, int iconWidth, int iconHeight, SoundEvent sound, ControllerBinding binding) {
+        Key key = new Key(x, y, 50, height, null, null, action, texture("legacy:widget/" + icon), iconWidth, iconHeight, sound);
+        key.binding = binding;
+        keys.add(key);
     }
 
     private static ResourceLocation texture(String sprite) {
@@ -487,8 +496,14 @@ public final class KeyboardOverlay {
             LegacyRenderUtil.blitNineSlice(slot, key.x, key.y, key.width, key.height, 18, 18, 1, 1, 1, 1, 1.0f);
         }
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+        int bindingOffset = 0;
+        if (key.binding != null && ControllerManager.getInstance().isConnected()) {
+            LegacyRenderUtil.blit(ControlTooltips.glyph(key.binding), key.x + 2, key.y + (key.height - 13) / 2, 13, 13);
+            bindingOffset = 15;
+        }
         if (key.icon != null) {
-            LegacyRenderUtil.blit(key.icon, key.x + (key.width - key.iconWidth) / 2, key.y + (key.height - key.iconHeight) / 2, key.iconWidth, key.iconHeight);
+            int centered = (key.width - key.iconWidth) / 2;
+            LegacyRenderUtil.blit(key.icon, key.x + centered + Math.max(0, 2 + bindingOffset - centered), key.y + (key.height - key.iconHeight) / 2, key.iconWidth, key.iconHeight);
             return;
         }
         String label = String.valueOf(getChars(key).charAt(0));

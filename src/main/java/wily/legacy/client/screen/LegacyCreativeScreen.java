@@ -22,6 +22,7 @@ import wily.legacy.client.LegacyCreativeTabs;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.control.ControlTooltips;
+import wily.legacy.client.control.ControllerBinding;
 import wily.legacy.client.control.ControllerScreen;
 
 public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.Provider, LegacyTips.HoveredItem, LegacyTips.Slidable, ControllerScreen {
@@ -265,7 +266,7 @@ public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.P
         ControlTooltips.add(tooltips, ControlTooltips.LEFT_MOUSE, main);
         tooltips.add(ControlTooltips.of(Keyboard.KEY_ESCAPE, "legacy.action.exit"));
         ControlTooltips.add(tooltips, ControlTooltips.RIGHT_MOUSE, off);
-        if (quick != null) tooltips.add(ControlTooltips.of(ControlTooltips.LEFT_MOUSE, Keyboard.KEY_LSHIFT, quick));
+        if (quick != null) tooltips.add(ControlTooltips.of(ControlTooltips.LEFT_MOUSE, Keyboard.KEY_LSHIFT, quick).pad(ControllerBinding.UP_BUTTON));
         if (slot >= 0 && LegacyTips.hasTip(getStack(slot))) tooltips.add(ControlTooltips.of(Keyboard.KEY_W, "legacy.action.whats_this"));
         if (maxPage() > 0) tooltips.add(ControlTooltips.of(ControlTooltips.MOUSE_SCROLL, "legacy.action.page"));
         for (int i = 0; i < 9; i++) {

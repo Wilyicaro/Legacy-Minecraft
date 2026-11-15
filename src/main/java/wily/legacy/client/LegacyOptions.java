@@ -69,6 +69,7 @@ public final class LegacyOptions {
 	public static boolean merchantTradingIndicator = true;
 	public static boolean controllerSupport = true;
 	public static int selectedController = 0;
+	public static String controllerIcons = "auto";
 	public static float controllerSensitivity = 0.5f;
 	public static float interfaceSensitivity = 0.5f;
 	public static boolean invertYController = false;
@@ -198,6 +199,7 @@ public final class LegacyOptions {
 		merchantTradingIndicator = Boolean.parseBoolean(properties.getProperty("merchantTradingIndicator", "true"));
 		controllerSupport = Boolean.parseBoolean(properties.getProperty("controllerSupport", "true"));
 		selectedController = Math.max(0, Integer.parseInt(properties.getProperty("selectedController", "0")));
+		controllerIcons = properties.getProperty("controllerIcons", "auto");
 		controllerSensitivity = clampUnit(Float.parseFloat(properties.getProperty("controllerSensitivity", "0.5")));
 		interfaceSensitivity = clampUnit(Float.parseFloat(properties.getProperty("interfaceSensitivity", "0.5")));
 		invertYController = Boolean.parseBoolean(properties.getProperty("invertYController", "false"));
@@ -316,6 +318,7 @@ public final class LegacyOptions {
 		properties.setProperty("merchantTradingIndicator", Boolean.toString(merchantTradingIndicator));
 		properties.setProperty("controllerSupport", Boolean.toString(controllerSupport));
 		properties.setProperty("selectedController", Integer.toString(selectedController));
+		properties.setProperty("controllerIcons", controllerIcons);
 		properties.setProperty("controllerSensitivity", Float.toString(controllerSensitivity));
 		properties.setProperty("interfaceSensitivity", Float.toString(interfaceSensitivity));
 		properties.setProperty("invertYController", Boolean.toString(invertYController));

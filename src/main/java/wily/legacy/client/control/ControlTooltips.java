@@ -86,6 +86,51 @@ public final class ControlTooltips {
         KEY_SPRITES.put(MOUSE_SCROLL, "mouse_scroll");
     }
 
+    private static final Map<Integer, ControllerBinding> SCREEN_KEYS = new HashMap<>();
+    private static final Map<ControllerBinding, String> GLYPHS = new HashMap<>();
+    private static final Map<ResourceLocation, Boolean> EXISTING_GLYPHS = new HashMap<>();
+
+    static {
+        SCREEN_KEYS.put(Keyboard.KEY_ESCAPE, ControllerBinding.RIGHT_BUTTON);
+        SCREEN_KEYS.put(Keyboard.KEY_RETURN, ControllerBinding.DOWN_BUTTON);
+        SCREEN_KEYS.put(Keyboard.KEY_NUMPADENTER, ControllerBinding.DOWN_BUTTON);
+        SCREEN_KEYS.put(Keyboard.KEY_SPACE, ControllerBinding.DOWN_BUTTON);
+        SCREEN_KEYS.put(Keyboard.KEY_X, ControllerBinding.LEFT_BUTTON);
+        SCREEN_KEYS.put(Keyboard.KEY_O, ControllerBinding.UP_BUTTON);
+        SCREEN_KEYS.put(Keyboard.KEY_LBRACKET, ControllerBinding.LEFT_BUMPER);
+        SCREEN_KEYS.put(Keyboard.KEY_RBRACKET, ControllerBinding.RIGHT_BUMPER);
+        SCREEN_KEYS.put(Keyboard.KEY_TAB, ControllerBinding.RIGHT_BUMPER);
+        SCREEN_KEYS.put(Keyboard.KEY_W, ControllerBinding.RIGHT_TRIGGER);
+        SCREEN_KEYS.put(Keyboard.KEY_UP, ControllerBinding.DPAD_UP);
+        SCREEN_KEYS.put(Keyboard.KEY_DOWN, ControllerBinding.DPAD_DOWN);
+        SCREEN_KEYS.put(Keyboard.KEY_LEFT, ControllerBinding.DPAD_LEFT);
+        SCREEN_KEYS.put(Keyboard.KEY_RIGHT, ControllerBinding.DPAD_RIGHT);
+        SCREEN_KEYS.put(LEFT_MOUSE, ControllerBinding.DOWN_BUTTON);
+        SCREEN_KEYS.put(RIGHT_MOUSE, ControllerBinding.LEFT_BUTTON);
+        SCREEN_KEYS.put(MOUSE_SCROLL, ControllerBinding.RIGHT_STICK);
+        GLYPHS.put(ControllerBinding.DOWN_BUTTON, "down_button");
+        GLYPHS.put(ControllerBinding.RIGHT_BUTTON, "right_button");
+        GLYPHS.put(ControllerBinding.LEFT_BUTTON, "left_button");
+        GLYPHS.put(ControllerBinding.UP_BUTTON, "up_button");
+        GLYPHS.put(ControllerBinding.BACK, "back_button");
+        GLYPHS.put(ControllerBinding.START, "start_button");
+        GLYPHS.put(ControllerBinding.GUIDE, "guide_button");
+        GLYPHS.put(ControllerBinding.LEFT_STICK_BUTTON, "left_stick_button");
+        GLYPHS.put(ControllerBinding.RIGHT_STICK_BUTTON, "right_stick_button");
+        GLYPHS.put(ControllerBinding.LEFT_BUMPER, "left_bumper");
+        GLYPHS.put(ControllerBinding.RIGHT_BUMPER, "right_bumper");
+        GLYPHS.put(ControllerBinding.LEFT_TRIGGER, "left_trigger");
+        GLYPHS.put(ControllerBinding.RIGHT_TRIGGER, "right_trigger");
+        GLYPHS.put(ControllerBinding.DPAD_UP, "dpad_up");
+        GLYPHS.put(ControllerBinding.DPAD_DOWN, "dpad_down");
+        GLYPHS.put(ControllerBinding.DPAD_LEFT, "dpad_left");
+        GLYPHS.put(ControllerBinding.DPAD_RIGHT, "dpad_right");
+        GLYPHS.put(ControllerBinding.TOUCHPAD_BUTTON, "touchpad");
+        GLYPHS.put(ControllerBinding.CAPTURE, "capture_button");
+        for (ControllerBinding binding : new ControllerBinding[]{ControllerBinding.LEFT_STICK, ControllerBinding.LEFT_STICK_UP, ControllerBinding.LEFT_STICK_DOWN, ControllerBinding.LEFT_STICK_LEFT, ControllerBinding.LEFT_STICK_RIGHT}) GLYPHS.put(binding, "left_stick");
+        for (ControllerBinding binding : new ControllerBinding[]{ControllerBinding.RIGHT_STICK, ControllerBinding.RIGHT_STICK_UP, ControllerBinding.RIGHT_STICK_DOWN, ControllerBinding.RIGHT_STICK_LEFT, ControllerBinding.RIGHT_STICK_RIGHT}) GLYPHS.put(binding, "right_stick");
+    }
+
     private ControlTooltips() {
     }
 
@@ -97,11 +142,17 @@ public final class ControlTooltips {
         private final int[] keys;
         private final String separator;
         private final String action;
+        private ControllerBinding[] pad;
 
         private Entry(int[] keys, String separator, String action) {
             this.keys = keys;
             this.separator = separator;
             this.action = action;
+        }
+
+        public Entry pad(ControllerBinding... bindings) {
+            this.pad = bindings;
+            return this;
         }
     }
 
@@ -139,9 +190,9 @@ public final class ControlTooltips {
         add(tooltips, LEFT_MOUSE, drop ? carried.getCount() > 1 ? "legacy.action.drop_all" : "legacy.action.drop" : dragging ? null : mainAction(slot, carried));
         tooltips.add(of(Keyboard.KEY_ESCAPE, "legacy.action.exit"));
         add(tooltips, RIGHT_MOUSE, drop ? carried.getCount() > 1 ? "legacy.action.drop_one" : "legacy.action.drop" : dragging ? null : offAction(slot, carried));
-        if (slot != null && slot.getHasStack()) tooltips.add(of(LEFT_MOUSE, Keyboard.KEY_LSHIFT, quickMoveAction(container, slot)));
+        if (slot != null && slot.getHasStack()) tooltips.add(of(LEFT_MOUSE, Keyboard.KEY_LSHIFT, quickMoveAction(container, slot)).pad(ControllerBinding.UP_BUTTON));
         if (slot != null && !dragging && LegacyTips.hasTip(slot.getStack())) tooltips.add(of(Keyboard.KEY_W, "legacy.action.whats_this"));
-        if (carried.getCount() > 1 && !outside) tooltips.add(of(LEFT_MOUSE, "legacy.action.distribute"));
+        if (carried.getCount() > 1 && !outside) tooltips.add(of(LEFT_MOUSE, "legacy.action.distribute").pad(ControllerBinding.LEFT_TRIGGER));
     }
 
     public static String mainAction(Slot slot, ItemStack carried) {
@@ -198,6 +249,67 @@ public final class ControlTooltips {
         return key > 0 && Keyboard.isKeyDown(key);
     }
 
+    private static ResourceLocation[] padSprites(Entry entry, boolean inScreen) {
+        ControllerBinding[] bindings = entry.pad;
+        if (bindings == null) {
+            bindings = new ControllerBinding[entry.keys.length];
+            for (int i = 0; i < entry.keys.length; i++) {
+                bindings[i] = inScreen ? SCREEN_KEYS.get(entry.keys[i]) : null;
+                if (bindings[i] == null) bindings[i] = findBinding(entry.keys[i]);
+                if (bindings[i] == null) return null;
+            }
+        }
+        ResourceLocation[] sprites = new ResourceLocation[bindings.length];
+        for (int i = 0; i < bindings.length; i++) sprites[i] = glyph(bindings[i]);
+        return sprites;
+    }
+
+    private static ControllerBinding findBinding(int key) {
+        if (key == Keyboard.KEY_NONE) return null;
+        for (ControllerBinding binding : ControllerBinding.ALL) {
+            KeyBinding keyBinding = binding.getKeyBinding();
+            if (keyBinding != null && keyBinding.getKeyCode() == key) return binding;
+        }
+        return null;
+    }
+
+    public static ResourceLocation glyph(ControllerBinding binding) {
+        String name = GLYPHS.get(binding);
+        String set = ControllerManager.getInstance().getGlyphSet();
+        String folder = LegacyOptions.getUIMode().isSD() ? "sd/" : LegacyOptions.getUIMode().isFHD() ? "" : "hd/";
+        if (name == null) return glyphPath(set, "", "unknown");
+        boolean stick = name.endsWith("_stick");
+        if (!stick && binding.state().pressed) {
+            ResourceLocation pressed = findGlyph(set, folder, name + "_pressed");
+            if (pressed != null) return pressed;
+        }
+        ResourceLocation normal = findGlyph(set, folder, name);
+        return normal != null ? normal : glyphPath(set, "", "unknown");
+    }
+
+    private static ResourceLocation findGlyph(String set, String folder, String name) {
+        ResourceLocation location = glyphPath(set, folder, name);
+        if (glyphExists(location)) return location;
+        if (folder.isEmpty()) return null;
+        location = glyphPath(set, "", name);
+        return glyphExists(location) ? location : null;
+    }
+
+    private static ResourceLocation glyphPath(String set, String folder, String name) {
+        return new ResourceLocation("legacy", "textures/gui/control/" + set + "/" + folder + name + ".png");
+    }
+
+    private static boolean glyphExists(ResourceLocation location) {
+        return EXISTING_GLYPHS.computeIfAbsent(location, l -> {
+            try {
+                Minecraft.getMinecraft().getResourceManager().getResource(l).close();
+                return true;
+            } catch (Exception exception) {
+                return false;
+            }
+        });
+    }
+
     private static ResourceLocation sprite(int key, boolean pressed) {
         String name = KEY_SPRITES.get(key);
         if (name == null) name = key < 0 ? "mouse_base" : "unrecognized_key";
@@ -225,16 +337,19 @@ public final class ControlTooltips {
         GlStateManager.disableDepth();
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+        boolean controller = ControllerManager.getInstance().isConnected() && ControllerManager.getInstance().isControllerTheLastInput();
         for (Entry entry : entries) {
-            if (!rendered.add(entry.action)) continue;
+            ResourceLocation[] sprites = controller ? padSprites(entry, inScreen) : null;
+            if (controller && sprites == null || !rendered.add(entry.action)) continue;
+            int count = sprites != null ? sprites.length : entry.keys.length;
             int x = 0;
-            for (int i = 0; i < entry.keys.length; i++) {
+            for (int i = 0; i < count; i++) {
                 if (i > 0) {
                     font.drawStringWithShadow(entry.separator, x, 0, textColor);
                     x += font.getStringWidth(entry.separator);
                 }
                 GlStateManager.color(1.0f, 1.0f, 1.0f, alpha);
-                minecraft.getTextureManager().bindTexture(sprite(entry.keys[i], inScreen && isDown(entry.keys[i])));
+                minecraft.getTextureManager().bindTexture(sprites != null ? sprites[i] : sprite(entry.keys[i], inScreen && isDown(entry.keys[i])));
                 Gui.drawModalRectWithCustomSizedTexture(x, sd ? -2 : -4, 0.0f, 0.0f, iconSize, iconSize, iconSize, iconSize);
                 x += iconSize;
             }

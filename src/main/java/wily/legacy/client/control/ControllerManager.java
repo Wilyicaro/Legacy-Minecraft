@@ -4,6 +4,7 @@ import com.studiohartman.jamepad.Configuration;
 import com.studiohartman.jamepad.ControllerIndex;
 import com.studiohartman.jamepad.ControllerState;
 import java.io.IOException;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.gui.GuiScreen;
@@ -70,6 +71,22 @@ public final class ControllerManager {
 
     public boolean isConnected() {
         return connectedName != null;
+    }
+
+    public String getGlyphSet() {
+        if (LegacyOptions.controllerIcons != null && !"auto".equals(LegacyOptions.controllerIcons)) return LegacyOptions.controllerIcons;
+        String name = connectedName == null ? "" : connectedName.toLowerCase(Locale.ROOT);
+        if (name.contains("ps5") || name.contains("dualsense")) return "ps5";
+        if (name.contains("ps4") || name.contains("dualshock 4")) return "ps4";
+        if (name.contains("ps3") || name.contains("dualshock 3") || name.contains("playstation 3")) return "ps3";
+        if (name.contains("vita")) return "psvita";
+        if (name.contains("xbox 360")) return "x360";
+        if (name.contains("xbox")) return "xone";
+        if (name.contains("wii u")) return "wii_u";
+        if (name.contains("switch") || name.contains("joy-con") || name.contains("nintendo")) return "switch";
+        if (name.contains("stadia")) return "stadia";
+        if (name.contains("steam")) return "steam";
+        return "x360";
     }
 
     public boolean isControllerTheLastInput() {
