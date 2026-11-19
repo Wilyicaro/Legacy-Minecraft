@@ -57,6 +57,7 @@
     "client.GuiMainMenuMixin",
     "client.GuiScreenAccessor",
     "client.GuiScreenBookAccessor",
+    "client.GuiScreenBookMixin",
     "client.GuiScreenMixin",
     "client.GuiScreenWorkingMixin",
     "client.GuiTextFieldMixin",
