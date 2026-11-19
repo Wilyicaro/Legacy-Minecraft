@@ -47,6 +47,7 @@
     "client.GuiContainerAccessor",
     "client.GuiContainerMixin",
     "client.GuiCraftingMixin",
+    "client.GuiFurnaceMixin",
     "client.GuiCustomizeSkinMixin",
     "client.GuiDownloadTerrainMixin",
     "client.GuiGameOverMixin",
