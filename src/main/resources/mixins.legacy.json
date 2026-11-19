@@ -42,6 +42,7 @@
     "client.GuiBossOverlayMixin",
     "client.GuiBrewingStandMixin",
     "client.GuiButtonMixin",
+    "client.GuiChestMixin",
     "client.GuiConnectingMixin",
     "client.GuiContainerAccessor",
     "client.GuiContainerMixin",
