@@ -48,6 +48,46 @@ public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTo
         return panelY;
     }
 
+    protected int getPanelWidth() {
+        return panelWidth;
+    }
+
+    protected int getPanelHeight() {
+        return panelHeight;
+    }
+
+    protected int getSpacing() {
+        return 3;
+    }
+
+    protected int getHDPanelWidth() {
+        return 250;
+    }
+
+    protected int getHDPanelHeight() {
+        return 222;
+    }
+
+    protected int getHDPanelYOffset() {
+        return 24;
+    }
+
+    protected void renderBehindPanel(int mouseX, int mouseY, float delta) {
+    }
+
+    protected void scrollTo(LegacyWidget widget) {
+        int index = options.indexOf(widget);
+        if (index < 0) return;
+        if (index < scroll) {
+            scroll = index;
+            layoutOptions();
+        }
+        while (!buttonList.contains(widget) && canScrollDown) {
+            scroll++;
+            layoutOptions();
+        }
+    }
+
     protected GuiScreen createAdvancedOptions() {
         return null;
     }
@@ -63,13 +103,13 @@ public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTo
         guiScale = mc.gameSettings.guiScale;
         if (advancedOptions == null) advancedOptions = createAdvancedOptions();
         boolean sd = LegacyOptions.getUIMode().isSD();;
-        panelWidth = sd ? 180 : 250;
-        panelHeight = sd ? height - 56 : 222;
+        panelWidth = sd ? 180 : getHDPanelWidth();
+        panelHeight = sd ? height - 56 : getHDPanelHeight();
         panelX = (width - panelWidth) / 2;
-        panelY = sd ? 50 : (height - panelHeight) / 2 + 24;
+        panelY = sd ? 50 : (height - panelHeight) / 2 + getHDPanelYOffset();
         if (fitsContent()) {
             panelHeight = 17 + getHeaderHeight();
-            for (LegacyWidget option : options) panelHeight += option.getHeight() + 3;
+            for (LegacyWidget option : options) panelHeight += option.getHeight() + getSpacing();
             if (!sd) panelY = (height - 88) / 2 - 30;
         }
         layoutOptions();
@@ -90,7 +130,7 @@ public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTo
             option.y = panelY + 10 + getHeaderHeight() + y;
             option.setWidth(panelWidth - 20);
             buttonList.add(option);
-            y += option.getHeight() + 3;
+            y += option.getHeight() + getSpacing();
         }
     }
 
@@ -136,6 +176,7 @@ public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTo
     @Override
     public void drawScreen(int mouseX, int mouseY, float delta) {
         LegacyRenderUtil.renderDefaultBackground(this);
+        renderBehindPanel(mouseX, mouseY, delta);
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
         LegacyRenderUtil.renderPanel(panelX, panelY, panelWidth, panelHeight, LegacyOptions.getUIMode().isSD() || LegacyOptions.getUIMode().isFHD());
         super.drawScreen(mouseX, mouseY, delta);

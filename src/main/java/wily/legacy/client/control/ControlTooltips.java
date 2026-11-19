@@ -266,9 +266,10 @@ public final class ControlTooltips {
 
     private static ControllerBinding findBinding(int key) {
         if (key == Keyboard.KEY_NONE) return null;
-        for (ControllerBinding binding : ControllerBinding.ALL) {
-            KeyBinding keyBinding = binding.getKeyBinding();
-            if (keyBinding != null && keyBinding.getKeyCode() == key) return binding;
+        for (KeyBinding keyBinding : Minecraft.getMinecraft().gameSettings.keyBindings) {
+            if (keyBinding.getKeyCode() != key) continue;
+            ControllerBinding binding = ControllerMappings.get(keyBinding);
+            if (binding != null) return binding;
         }
         return null;
     }
@@ -308,6 +309,10 @@ public final class ControlTooltips {
                 return false;
             }
         });
+    }
+
+    public static ResourceLocation keySprite(int key) {
+        return key != MOUSE_SCROLL && KEY_SPRITES.containsKey(key) ? sprite(key, false) : null;
     }
 
     private static ResourceLocation sprite(int key, boolean pressed) {

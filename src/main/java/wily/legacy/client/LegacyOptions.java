@@ -3,6 +3,7 @@ package wily.legacy.client;
 import net.minecraft.client.resources.I18n;
 import net.minecraft.util.IStringSerializable;
 import wily.legacy.Legacy4J;
+import wily.legacy.client.control.ControllerMappings;
 import wily.legacy.mixin.client.GameSettingsAccessor;
 import java.io.IOException;
 import java.io.Reader;
@@ -79,6 +80,14 @@ public final class LegacyOptions {
 	public static float rightStickDeadZone = 0.34f;
 	public static float leftTriggerDeadZone = 0.2f;
 	public static float rightTriggerDeadZone = 0.2f;
+	public static boolean controllerToasts = true;
+	public static boolean smoothMovement = true;
+	public static boolean controllerToggleCrouch = false;
+	public static boolean controllerToggleSprint = false;
+	public static boolean controllerToggleUse = false;
+	public static boolean controllerToggleAttack = false;
+	public static boolean unbindConflictingKeys = true;
+	public static boolean unbindConflictingButtons = true;
 	public static boolean displayControlTooltips = true;
 	public static boolean inGameTooltips = true;
 	public static UIMode uiMode = UIMode.AUTO;
@@ -144,6 +153,7 @@ public final class LegacyOptions {
         try (Reader reader = Files.newBufferedReader(FILE)) {
             properties.load(reader);
             read(properties);
+            ControllerMappings.read(properties);
         } catch (IOException | NumberFormatException exception) {
             Legacy4J.LOGGER.warn("Failed to load {}", FILE, exception);
         }
@@ -209,6 +219,14 @@ public final class LegacyOptions {
 		rightStickDeadZone = clampUnit(Float.parseFloat(properties.getProperty("rightStickDeadZone", "0.34")));
 		leftTriggerDeadZone = clampUnit(Float.parseFloat(properties.getProperty("leftTriggerDeadZone", "0.2")));
 		rightTriggerDeadZone = clampUnit(Float.parseFloat(properties.getProperty("rightTriggerDeadZone", "0.2")));
+		controllerToasts = Boolean.parseBoolean(properties.getProperty("controllerToasts", "true"));
+		smoothMovement = Boolean.parseBoolean(properties.getProperty("smoothMovement", "true"));
+		controllerToggleCrouch = Boolean.parseBoolean(properties.getProperty("controllerToggleCrouch", "false"));
+		controllerToggleSprint = Boolean.parseBoolean(properties.getProperty("controllerToggleSprint", "false"));
+		controllerToggleUse = Boolean.parseBoolean(properties.getProperty("controllerToggleUse", "false"));
+		controllerToggleAttack = Boolean.parseBoolean(properties.getProperty("controllerToggleAttack", "false"));
+		unbindConflictingKeys = Boolean.parseBoolean(properties.getProperty("unbindConflictingKeys", "true"));
+		unbindConflictingButtons = Boolean.parseBoolean(properties.getProperty("unbindConflictingButtons", "true"));
 		displayControlTooltips = Boolean.parseBoolean(properties.getProperty("displayControlTooltips", "true"));
 		inGameTooltips = Boolean.parseBoolean(properties.getProperty("inGameTooltips", "true"));
         globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
@@ -328,9 +346,18 @@ public final class LegacyOptions {
 		properties.setProperty("rightStickDeadZone", Float.toString(rightStickDeadZone));
 		properties.setProperty("leftTriggerDeadZone", Float.toString(leftTriggerDeadZone));
 		properties.setProperty("rightTriggerDeadZone", Float.toString(rightTriggerDeadZone));
+		properties.setProperty("controllerToasts", Boolean.toString(controllerToasts));
+		properties.setProperty("smoothMovement", Boolean.toString(smoothMovement));
+		properties.setProperty("controllerToggleCrouch", Boolean.toString(controllerToggleCrouch));
+		properties.setProperty("controllerToggleSprint", Boolean.toString(controllerToggleSprint));
+		properties.setProperty("controllerToggleUse", Boolean.toString(controllerToggleUse));
+		properties.setProperty("controllerToggleAttack", Boolean.toString(controllerToggleAttack));
+		properties.setProperty("unbindConflictingKeys", Boolean.toString(unbindConflictingKeys));
+		properties.setProperty("unbindConflictingButtons", Boolean.toString(unbindConflictingButtons));
 		properties.setProperty("displayControlTooltips", Boolean.toString(displayControlTooltips));
 		properties.setProperty("inGameTooltips", Boolean.toString(inGameTooltips));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
+        ControllerMappings.write(properties);
         try {
             Files.createDirectories(FILE.getParent());
             try (Writer writer = Files.newBufferedWriter(FILE)) {

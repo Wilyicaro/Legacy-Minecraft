@@ -14,4 +14,8 @@ public interface ControllerScreen {
     default List<int[]> pointerTargets() {
         return null;
     }
+
+    default boolean captureControllerInput() {
+        return false;
+    }
 }

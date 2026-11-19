@@ -6,11 +6,21 @@ import net.minecraft.client.resources.I18n;
 import net.minecraft.client.settings.GameSettings.Options;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.gui.LegacyPanelButton;
+import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.TickBox;
 
 public class AdvancedUserInterfaceScreen extends LegacyOptionsScreen {
+    private static final String[] CONTROLLER_ICONS = {"auto", "ps3", "ps4", "ps5", "psvita", "stadia", "steam", "switch", "wii_u", "wii_u_edition", "x360", "xone"};
+
     public AdvancedUserInterfaceScreen(GuiScreen parent) {
         super(parent);
+    }
+
+    private static int indexOf(String icons) {
+        for (int i = 0; i < CONTROLLER_ICONS.length; i++) {
+            if (CONTROLLER_ICONS[i].equals(icons)) return i;
+        }
+        return 0;
     }
 
     @Override
@@ -31,6 +41,10 @@ public class AdvancedUserInterfaceScreen extends LegacyOptionsScreen {
         options.add(new TickBox(I18n.format("legacy.options.smoothAnimatedCharacter"), () -> LegacyOptions.smoothAnimatedCharacter, () -> LegacyOptions.smoothAnimatedCharacter = !LegacyOptions.smoothAnimatedCharacter));
         options.add(new TickBox(I18n.format("legacy.options.autoSaveCountdown"), () -> LegacyOptions.autoSaveCountdown, () -> LegacyOptions.autoSaveCountdown = !LegacyOptions.autoSaveCountdown));
         options.add(new TickBox(I18n.format("legacy.options.displayControlTooltips"), () -> LegacyOptions.displayControlTooltips, () -> LegacyOptions.displayControlTooltips = !LegacyOptions.displayControlTooltips));
+        options.add(new LegacySlider(indexOf(LegacyOptions.controllerIcons) / (CONTROLLER_ICONS.length - 1.0), value -> {
+            LegacyOptions.controllerIcons = CONTROLLER_ICONS[(int) Math.round(value * (CONTROLLER_ICONS.length - 1))];
+            return indexOf(LegacyOptions.controllerIcons) / (CONTROLLER_ICONS.length - 1.0);
+        }, () -> I18n.format("legacy.options.controllerIcons") + ": " + I18n.format("legacy.options.controllerIcons." + LegacyOptions.controllerIcons)));
         options.add(new TickBox(I18n.format("legacy.options.showVanillaRecipeBook"), () -> LegacyOptions.showVanillaRecipeBook, () -> LegacyOptions.showVanillaRecipeBook = !LegacyOptions.showVanillaRecipeBook));
         options.add(new TickBox(I18n.format("legacy.options.classicTrading"), () -> LegacyOptions.classicTrading, () -> LegacyOptions.classicTrading = !LegacyOptions.classicTrading));
         options.add(new LegacyPanelButton(I18n.format("options.chat.title"), () -> mc.displayGuiScreen(new ScreenChatOptions(this, mc.gameSettings))));

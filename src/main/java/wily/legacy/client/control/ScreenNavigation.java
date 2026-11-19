@@ -73,6 +73,10 @@ final class ScreenNavigation {
         }
     }
 
+    void setFocused(Object target) {
+        focused = target;
+    }
+
     void update(GuiScreen current) {
         if (current != screen) {
             releaseClick();
@@ -331,7 +335,7 @@ final class ScreenNavigation {
         }
         if (direction.dx != 0 && focused instanceof ControllerAdjustable && ((ControllerAdjustable) focused).adjust(direction.dx)) return false;
         Object next = find(focused, direction, targets);
-        if (next == null && direction.dy != 0 && controllerScreen != null && controllerScreen.scrollList(direction.dy)) next = find(focused, direction, getTargets());
+        while (next == null && direction.dy != 0 && controllerScreen != null && controllerScreen.scrollList(direction.dy)) next = find(focused, direction, getTargets());
         if (next != null) {
             focused = next;
             return false;

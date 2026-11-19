@@ -4,12 +4,16 @@ import com.studiohartman.jamepad.Configuration;
 import com.studiohartman.jamepad.ControllerIndex;
 import com.studiohartman.jamepad.ControllerState;
 import java.io.IOException;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Locale;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.gui.toasts.SystemToast;
+import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.util.ScreenShotHelper;
 import net.minecraft.util.math.MathHelper;
@@ -37,6 +41,7 @@ public final class ControllerManager {
     private boolean controllerTheLastInput;
     private final ScreenNavigation navigation = new ScreenNavigation(minecraft);
     private final KeyboardOverlay keyboard = new KeyboardOverlay(minecraft);
+    private final Set<KeyBinding> toggledKeys = Collections.newSetFromMap(new IdentityHashMap<>());
 
     private ControllerManager() {
     }
@@ -61,6 +66,10 @@ public final class ControllerManager {
         return navigation.getPointer(screen);
     }
 
+    public void focus(Object target) {
+        navigation.setFocused(target);
+    }
+
     public int[] getVirtualMouse(GuiScreen screen) {
         return navigation.getVirtualMouse(screen);
     }
@@ -71,6 +80,25 @@ public final class ControllerManager {
 
     public boolean isConnected() {
         return connectedName != null;
+    }
+
+    public String getConnectedName() {
+        return connectedName;
+    }
+
+    public String getControllerName(int index) {
+        if (jamepad == null || index < 0 || index >= jamepad.getNumControllers()) return null;
+        try {
+            return jamepad.getControllerIndex(index).getName();
+        } catch (Throwable throwable) {
+            return null;
+        }
+    }
+
+    public void selectController(int index) {
+        if (LegacyOptions.selectedController == index) return;
+        LegacyOptions.selectedController = index;
+        connectedName = null;
     }
 
     public String getGlyphSet() {
@@ -159,12 +187,12 @@ public final class ControllerManager {
             connectedName = "";
         }
         Legacy4J.LOGGER.info("Controller connected: {}", connectedName);
-        SystemToast.addOrUpdate(minecraft.getToastGui(), SystemToast.Type.TUTORIAL_HINT, new TextComponentTranslation("legacy.controller.detected"), new TextComponentString(connectedName));
+        if (LegacyOptions.controllerToasts) SystemToast.addOrUpdate(minecraft.getToastGui(), SystemToast.Type.TUTORIAL_HINT, new TextComponentTranslation("legacy.controller.detected"), new TextComponentString(connectedName));
     }
 
     private void onDisconnected() {
         Legacy4J.LOGGER.info("Controller disconnected: {}", connectedName);
-        SystemToast.addOrUpdate(minecraft.getToastGui(), SystemToast.Type.TUTORIAL_HINT, new TextComponentTranslation("legacy.controller.disconnected"), new TextComponentString(connectedName));
+        if (LegacyOptions.controllerToasts) SystemToast.addOrUpdate(minecraft.getToastGui(), SystemToast.Type.TUTORIAL_HINT, new TextComponentTranslation("legacy.controller.disconnected"), new TextComponentString(connectedName));
         connectedName = null;
     }
 
@@ -182,20 +210,37 @@ public final class ControllerManager {
             }
             screen = minecraft.currentScreen;
         }
+        if (screen instanceof ControllerScreen && ((ControllerScreen) screen).captureControllerInput()) return;
         navigation.update(screen);
         if (screen != null) return;
-        if (minecraft.player == null) return;
+        if (minecraft.player == null) {
+            toggledKeys.clear();
+            return;
+        }
         updateCamera();
         if (ControllerBinding.CAPTURE.state().justPressed) minecraft.ingameGUI.getChatGUI().printChatMessage(ScreenShotHelper.saveScreenshot(minecraft.gameDir, minecraft.displayWidth, minecraft.displayHeight, minecraft.getFramebuffer()));
-        for (ControllerBinding binding : ControllerBinding.ALL) {
-            KeyBinding keyBinding = binding.getKeyBinding();
-            if (keyBinding != null) applyKeyBinding(binding.state(), keyBinding);
+        for (KeyBinding keyBinding : minecraft.gameSettings.keyBindings) {
+            ControllerBinding binding = ControllerMappings.get(keyBinding);
+            if (binding != null) applyKeyBinding(binding.state(), keyBinding);
         }
         LegacyClientEvents.handleLegacyKeys(minecraft);
     }
 
     private void applyKeyBinding(BindingState state, KeyBinding keyBinding) {
         KeyBindingAccessor accessor = (KeyBindingAccessor) keyBinding;
+        if (isToggle(keyBinding)) {
+            if (state.justPressed) {
+                if (toggledKeys.add(keyBinding)) {
+                    accessor.legacy$setPressTime(accessor.legacy$getPressTime() + 1);
+                } else {
+                    toggledKeys.remove(keyBinding);
+                    accessor.legacy$setPressed(false);
+                }
+            }
+            if (toggledKeys.contains(keyBinding)) accessor.legacy$setPressed(true);
+            return;
+        }
+        if (toggledKeys.remove(keyBinding)) accessor.legacy$setPressed(false);
         boolean attack = keyBinding == minecraft.gameSettings.keyBindAttack;
         boolean creativeBlock = attack && minecraft.player.capabilities.isCreativeMode && minecraft.objectMouseOver != null && minecraft.objectMouseOver.typeOfHit == RayTraceResult.Type.BLOCK;
         if (state.canClick() && (!creativeBlock || state.justPressed)) accessor.legacy$setPressTime(accessor.legacy$getPressTime() + 1);
@@ -204,6 +249,15 @@ public final class ControllerManager {
         if (!state.pressed) return;
         if (keyBinding == minecraft.gameSettings.keyBindTogglePerspective || keyBinding == minecraft.gameSettings.keyBindUseItem) state.block();
         else if (attack) state.onceClick(-state.getDefaultDelay() * (minecraft.player.capabilities.disableDamage ? 3 : 5));
+    }
+
+    private boolean isToggle(KeyBinding keyBinding) {
+        GameSettings settings = minecraft.gameSettings;
+        if (keyBinding == settings.keyBindSneak) return LegacyOptions.controllerToggleCrouch;
+        if (keyBinding == settings.keyBindSprint) return LegacyOptions.controllerToggleSprint;
+        if (keyBinding == settings.keyBindUseItem) return LegacyOptions.controllerToggleUse;
+        if (keyBinding == settings.keyBindAttack) return LegacyOptions.controllerToggleAttack;
+        return false;
     }
 
     private void updateCamera() {

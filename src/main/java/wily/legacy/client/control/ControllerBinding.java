@@ -87,8 +87,19 @@ public final class ControllerBinding {
         return (BindingState.Axis) state;
     }
 
-    public KeyBinding getKeyBinding() {
+    public KeyBinding getDefaultKeyBinding() {
         return defaultKey == null ? null : defaultKey.apply(Minecraft.getMinecraft().gameSettings);
+    }
+
+    public boolean isBindable() {
+        return this != LEFT_STICK && this != RIGHT_STICK && this != START && this != GUIDE && this != CAPTURE;
+    }
+
+    public static ControllerBinding byKey(String key) {
+        for (ControllerBinding binding : BINDINGS) {
+            if (binding.key.equals(key)) return binding;
+        }
+        return null;
     }
 
     void update(ControllerState controllerState) {

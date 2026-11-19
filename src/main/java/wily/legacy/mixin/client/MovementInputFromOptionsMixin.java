@@ -1,6 +1,7 @@
 package wily.legacy.mixin.client;
 
 import net.minecraft.client.Minecraft;
+import wily.legacy.client.LegacyOptions;
 import net.minecraft.util.MovementInput;
 import net.minecraft.util.MovementInputFromOptions;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,7 +16,7 @@ public abstract class MovementInputFromOptionsMixin extends MovementInput {
     @Inject(method = "updatePlayerMoveState", at = @At("TAIL"))
     private void legacy$analogMovement(CallbackInfo ci) {
         BindingState.Axis stick = ControllerBinding.LEFT_STICK.axis();
-        if (!stick.pressed || Minecraft.getMinecraft().currentScreen != null) return;
+        if (!LegacyOptions.smoothMovement || !stick.pressed || Minecraft.getMinecraft().currentScreen != null) return;
         float scale = sneak ? 0.3f : 1.0f;
         if (forwardKeyDown != backKeyDown) moveForward = -stick.getSmoothY() * scale;
         if (leftKeyDown != rightKeyDown) moveStrafe = -stick.getSmoothX() * scale;
