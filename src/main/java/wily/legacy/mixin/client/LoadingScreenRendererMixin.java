@@ -7,7 +7,10 @@ import net.minecraftforge.fml.client.FMLClientHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import wily.legacy.client.LegacyGamma;
 import wily.legacy.client.LegacyLoading;
 import wily.legacy.client.LegacyOptions;
 
@@ -24,5 +27,10 @@ public abstract class LoadingScreenRendererMixin {
         if (!LegacyOptions.legacyLoadingAndConnecting) return false;
         LegacyLoading.renderWorldLoading(resolution.getScaledWidth(), resolution.getScaledHeight(), currentlyDisplayedText, message, progress);
         return true;
+    }
+
+    @Inject(method = "setLoadingProgress", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;updateDisplay()V"))
+    private void legacy$renderGamma(int progress, CallbackInfo ci) {
+        LegacyGamma.render();
     }
 }
