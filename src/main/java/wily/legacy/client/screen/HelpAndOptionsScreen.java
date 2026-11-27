@@ -12,7 +12,7 @@ public class HelpAndOptionsScreen extends LegacyMenuScreen {
     @Override
     protected void addMenuButtons() {
         addMenuButton("legacy.menu.change_skin", () -> new GuiCustomizeSkin(this));
-        addMenuButton("legacy.menu.how_to_play", null);
+        addMenuButton("legacy.menu.how_to_play", () -> new HowToPlayScreen(this));
         addMenuButton("controls.title", () -> new ControlsScreen(this));
         addMenuButton("legacy.menu.settings", () -> new SettingsScreen(this));
         addMenuButton("legacy.menu.credits", () -> new GuiWinGame(false, () -> mc.displayGuiScreen(this)));

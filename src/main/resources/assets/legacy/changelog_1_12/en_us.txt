@@ -1,0 +1,27 @@
+- Added Concrete Powder Blocks – 16 Different colors!
+- Added Concrete Blocks – 16 Different colors!
+- Added Glazed Terracotta Block – 16 Different patterns!
+- Changed the color of Dyes, Wool and Banners
+- Added dyeable beds
+- Added Parrots. Try letting them ride your shoulder, but be careful what you feed them!
+- Added new Note Block sounds
+- Added Llamas, new mobs that can be tamed and ridden, and will form caravans when led.
+- Added Woodland Mansions, and the mobs that inhabit them: Vindicators, Evokers, and the annoying Vexes that they summon.
+- Added Explorer Maps to help you find Ocean Temples and the new Woodland Mansions, and the new Cartographer Villager to sell them to you.
+- Added Observer Blocks.
+- Added Totem of Undying item.
+- Added Curses of Binding and Vanishing.
+- Added Shulker Box item.
+- Added Shulker Shell item.
+- Added Iron Nugget item. You can now smelt Iron and Gold armour into nuggets.
+- More items can now be used as fuel in a furnace.
+- Added some new sound effects for filling Cauldrons, paddling Boats, using a Fishing Rod, and End Portals.
+- Using a Firework while gliding with Elytra will now give you a boost. Don't try this at home!
+- Added Spawn Eggs to the Creative Menu for Skeleton Horses, Zombie Horses, Elder Guardians, Strays, Wither Skeletons, Husks, and Zombie Villagers.
+- Updated Textures for Mule and Donkey Spawn Eggs.
+- Added display of status effects on the HUD.
+- Reduced the amount of Food Bar drain player many actions cause, but increased the drain caused by health regeneration.
+- Torches can now be placed on the full-block side of Stairs
+- Iron bars, glass panes and fences adjacent to the full-block side of a stair will now visually connect.
+- Carpet and snow layers can now be placed on top of upside-down stairs.
+- Beds are now bouncy, though they do not completely reduce all fall damage.

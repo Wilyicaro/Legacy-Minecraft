@@ -1,0 +1,460 @@
+{
+  "container/beacon/button": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/container/beacon/button.png",
+    "nineSlice": {
+      "width": 22,
+      "height": 22,
+      "border": [
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "container/beacon/button_disabled": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/container/beacon/button_disabled.png",
+    "nineSlice": {
+      "width": 22,
+      "height": 22,
+      "border": [
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "container/beacon/button_selected": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/container/beacon/button_selected.png",
+    "nineSlice": {
+      "width": 22,
+      "height": 22,
+      "border": [
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "hud/air": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/air.png"
+  },
+  "hud/air_bursting": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/air_bursting.png"
+  },
+  "hud/armor_empty": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/armor_empty.png"
+  },
+  "hud/armor_full": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/armor_full.png"
+  },
+  "hud/armor_half": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/armor_half.png"
+  },
+  "hud/experience_bar_background": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/experience_bar_background.png"
+  },
+  "hud/food_empty": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/food_empty.png"
+  },
+  "hud/food_full": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/food_full.png"
+  },
+  "hud/food_half": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/food_half.png"
+  },
+  "hud/heart/container": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/heart/container.png"
+  },
+  "hud/heart/full": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/heart/full.png"
+  },
+  "hud/heart/half": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/heart/half.png"
+  },
+  "hud/hotbar": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/hotbar.png"
+  },
+  "hud/hotbar_offhand_left": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/hotbar_offhand_left.png"
+  },
+  "legacy:container/anvil_hammer": {
+    "texture": "legacy:textures/gui/container/anvil_hammer.png"
+  },
+  "legacy:container/arrow": {
+    "texture": "legacy:textures/gui/container/arrow.png"
+  },
+  "legacy:container/beacon_1": {
+    "texture": "legacy:textures/gui/container/beacon_1.png"
+  },
+  "legacy:container/beacon_2": {
+    "texture": "legacy:textures/gui/container/beacon_2.png"
+  },
+  "legacy:container/beacon_3": {
+    "texture": "legacy:textures/gui/container/beacon_3.png"
+  },
+  "legacy:container/beacon_4": {
+    "texture": "legacy:textures/gui/container/beacon_4.png"
+  },
+  "legacy:container/beacon_check": {
+    "texture": "legacy:textures/gui/container/beacon_check.png"
+  },
+  "legacy:container/brewing_coil_flame": {
+    "texture": "legacy:textures/gui/container/brewing_coil_flame.png"
+  },
+  "legacy:container/brewing_fuel_slot": {
+    "texture": "legacy:textures/gui/container/brewing_fuel_slot.png"
+  },
+  "legacy:container/brewing_slots": {
+    "texture": "legacy:textures/gui/container/brewing_slots.png"
+  },
+  "legacy:container/combiner_plus": {
+    "texture": "legacy:textures/gui/container/combiner_plus.png"
+  },
+  "legacy:container/enchantment_button_active": {
+    "texture": "legacy:textures/gui/container/enchantment_button_active.png"
+  },
+  "legacy:container/enchantment_button_empty": {
+    "texture": "legacy:textures/gui/container/enchantment_button_empty.png"
+  },
+  "legacy:container/enchantment_button_selected": {
+    "texture": "legacy:textures/gui/container/enchantment_button_selected.png"
+  },
+  "legacy:container/feet_slot": {
+    "texture": "legacy:textures/gui/container/feet_slot.png"
+  },
+  "legacy:container/gray_icon_holder": {
+    "texture": "legacy:textures/gui/container/gray_icon_holder.png"
+  },
+  "legacy:container/how_to_play/breeding-animals": {
+    "texture": "legacy:textures/gui/container/how_to_play/breeding-animals.png"
+  },
+  "legacy:container/how_to_play/ender-chest": {
+    "texture": "legacy:textures/gui/container/how_to_play/ender-chest.png"
+  },
+  "legacy:container/how_to_play/farming-animals": {
+    "texture": "legacy:textures/gui/container/how_to_play/farming-animals.png"
+  },
+  "legacy:container/how_to_play/horses": {
+    "texture": "legacy:textures/gui/container/how_to_play/horses.png"
+  },
+  "legacy:container/how_to_play/inventory_player": {
+    "texture": "legacy:textures/gui/container/how_to_play/inventory_player.png"
+  },
+  "legacy:container/how_to_play/nether-portal": {
+    "texture": "legacy:textures/gui/container/how_to_play/nether-portal.png"
+  },
+  "legacy:container/how_to_play/the-end-1": {
+    "texture": "legacy:textures/gui/container/how_to_play/the-end-1.png"
+  },
+  "legacy:container/how_to_play/the-end-2": {
+    "texture": "legacy:textures/gui/container/how_to_play/the-end-2.png"
+  },
+  "legacy:container/legs_slot": {
+    "texture": "legacy:textures/gui/container/legs_slot.png"
+  },
+  "legacy:container/lit": {
+    "texture": "legacy:textures/gui/container/lit.png"
+  },
+  "legacy:container/padlock": {
+    "texture": "legacy:textures/gui/container/padlock.png"
+  },
+  "legacy:container/pointer": {
+    "texture": "legacy:textures/gui/container/pointer.png"
+  },
+  "legacy:container/select_icon_highlight": {
+    "texture": "legacy:textures/gui/container/select_icon_highlight.png"
+  },
+  "legacy:container/select_icon_highlight_small": {
+    "texture": "legacy:textures/gui/container/select_icon_highlight_small.png"
+  },
+  "legacy:container/shield_slot": {
+    "texture": "legacy:textures/gui/container/shield_slot.png"
+  },
+  "legacy:container/small_arrow": {
+    "texture": "legacy:textures/gui/container/small_arrow.png"
+  },
+  "legacy:container/small_pointer": {
+    "texture": "legacy:textures/gui/container/small_pointer.png"
+  },
+  "legacy:hud/hotbar_selection": {
+    "texture": "legacy:textures/gui/hud/hotbar_selection.png"
+  },
+  "legacy:icon/brewing": {
+    "texture": "legacy:textures/gui/icon/brewing.png"
+  },
+  "legacy:icon/brewing_small": {
+    "texture": "legacy:textures/gui/icon/brewing_small.png"
+  },
+  "legacy:icon/decoration": {
+    "texture": "legacy:textures/gui/icon/decoration.png"
+  },
+  "legacy:icon/decoration_small": {
+    "texture": "legacy:textures/gui/icon/decoration_small.png"
+  },
+  "legacy:icon/food": {
+    "texture": "legacy:textures/gui/icon/food.png"
+  },
+  "legacy:icon/food_small": {
+    "texture": "legacy:textures/gui/icon/food_small.png"
+  },
+  "legacy:icon/materials": {
+    "texture": "legacy:textures/gui/icon/materials.png"
+  },
+  "legacy:icon/materials_small": {
+    "texture": "legacy:textures/gui/icon/materials_small.png"
+  },
+  "legacy:icon/misc": {
+    "texture": "legacy:textures/gui/icon/misc.png"
+  },
+  "legacy:icon/misc_small": {
+    "texture": "legacy:textures/gui/icon/misc_small.png"
+  },
+  "legacy:icon/redstone_and_transport": {
+    "texture": "legacy:textures/gui/icon/redstone_and_transport.png"
+  },
+  "legacy:icon/redstone_and_transport_small": {
+    "texture": "legacy:textures/gui/icon/redstone_and_transport_small.png"
+  },
+  "legacy:icon/structures": {
+    "texture": "legacy:textures/gui/icon/structures.png"
+  },
+  "legacy:icon/structures_small": {
+    "texture": "legacy:textures/gui/icon/structures_small.png"
+  },
+  "legacy:icon/tools": {
+    "texture": "legacy:textures/gui/icon/tools.png"
+  },
+  "legacy:icon/tools_small": {
+    "texture": "legacy:textures/gui/icon/tools_small.png"
+  },
+  "legacy:tiles/big_high_tab_left": {
+    "texture": "legacy:textures/gui/tiles/big_high_tab_left.png",
+    "nineSlice": {
+      "width": 24,
+      "height": 24,
+      "border": [
+        8,
+        8,
+        8,
+        8
+      ]
+    }
+  },
+  "legacy:tiles/big_low_tab": {
+    "texture": "legacy:textures/gui/tiles/big_low_tab.png",
+    "nineSlice": {
+      "width": 24,
+      "height": 24,
+      "border": [
+        8,
+        8,
+        8,
+        8
+      ]
+    }
+  },
+  "legacy:tiles/creative_panel": {
+    "texture": "legacy:textures/gui/tiles/creative_panel.png",
+    "nineSlice": {
+      "width": 48,
+      "height": 48,
+      "border": [
+        16,
+        16,
+        16,
+        16
+      ]
+    }
+  },
+  "legacy:tiles/entity_panel": {
+    "texture": "legacy:textures/gui/tiles/entity_panel.png",
+    "nineSlice": {
+      "width": 24,
+      "height": 24,
+      "border": [
+        8,
+        8,
+        8,
+        8
+      ]
+    }
+  },
+  "legacy:tiles/high_tab_left": {
+    "texture": "legacy:textures/gui/tiles/high_tab_left.png",
+    "nineSlice": {
+      "width": 49,
+      "height": 49,
+      "border": [
+        16,
+        16,
+        16,
+        16
+      ]
+    }
+  },
+  "legacy:tiles/low_tab": {
+    "texture": "legacy:textures/gui/tiles/low_tab.png",
+    "nineSlice": {
+      "width": 49,
+      "height": 49,
+      "border": [
+        16,
+        16,
+        16,
+        16
+      ]
+    }
+  },
+  "legacy:tiles/panel": {
+    "texture": "legacy:textures/gui/tiles/panel.png",
+    "nineSlice": {
+      "width": 24,
+      "height": 24,
+      "border": [
+        8,
+        8,
+        8,
+        8
+      ]
+    }
+  },
+  "legacy:tiles/small_panel": {
+    "texture": "legacy:textures/gui/tiles/small_panel.png",
+    "nineSlice": {
+      "width": 48,
+      "height": 48,
+      "border": [
+        16,
+        16,
+        16,
+        16
+      ]
+    }
+  },
+  "legacy:tiles/square_entity_panel": {
+    "texture": "legacy:textures/gui/tiles/square_entity_panel.png",
+    "nineSlice": {
+      "width": 24,
+      "height": 24,
+      "border": [
+        8,
+        8,
+        8,
+        8
+      ]
+    }
+  },
+  "legacy:tiles/square_recessed_panel": {
+    "texture": "legacy:textures/gui/tiles/square_recessed_panel.png",
+    "nineSlice": {
+      "width": 24,
+      "height": 24,
+      "border": [
+        8,
+        8,
+        8,
+        8
+      ]
+    }
+  },
+  "legacy:widget/scroll_down": {
+    "texture": "legacy:textures/gui/widget/scroll_down.png"
+  },
+  "minecraft:container/enchanting_table/level_1": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/container/enchanting_table/level_1.png"
+  },
+  "minecraft:container/enchanting_table/level_2": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/container/enchanting_table/level_2.png"
+  },
+  "minecraft:container/enchanting_table/level_3_disabled": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/container/enchanting_table/level_3_disabled.png"
+  },
+  "minecraft:widget/text_field": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/widget/text_field.png",
+    "nineSlice": {
+      "width": 200,
+      "height": 20,
+      "border": [
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "legacy:textures/gui/sprites/container/experience_bar_result.png": {
+    "texture": "legacy:textures/gui/container/experience_bar_result.png"
+  },
+  "legacy:textures/gui/sprites/container/lit_progress.png": {
+    "texture": "legacy:textures/gui/container/lit_progress.png"
+  },
+  "minecraft:textures/gui/sprites/container/brewing_stand/brew_progress.png": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/container/brewing_stand/brew_progress.png"
+  },
+  "minecraft:textures/gui/sprites/container/brewing_stand/bubbles.png": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/container/brewing_stand/bubbles.png"
+  },
+  "minecraft:textures/gui/sprites/container/brewing_stand/fuel_length.png": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/container/brewing_stand/fuel_length.png"
+  },
+  "textures/gui/sprites/hud/experience_bar_progress.png": {
+    "texture": "legacy:textures/gui/how_to_play/minecraft/hud/experience_bar_progress.png"
+  },
+  "textures/mob_effect/haste.png": {
+    "texture": "minecraft:textures/gui/container/inventory.png",
+    "region": [
+      0.140625,
+      0.7734375,
+      0.2109375,
+      0.84375
+    ]
+  },
+  "textures/mob_effect/jump_boost.png": {
+    "texture": "minecraft:textures/gui/container/inventory.png",
+    "region": [
+      0.140625,
+      0.84375,
+      0.2109375,
+      0.9140625
+    ]
+  },
+  "textures/mob_effect/regeneration.png": {
+    "texture": "minecraft:textures/gui/container/inventory.png",
+    "region": [
+      0.4921875,
+      0.7734375,
+      0.5625,
+      0.84375
+    ]
+  },
+  "textures/mob_effect/resistance.png": {
+    "texture": "minecraft:textures/gui/container/inventory.png",
+    "region": [
+      0.421875,
+      0.84375,
+      0.4921875,
+      0.9140625
+    ]
+  },
+  "textures/mob_effect/speed.png": {
+    "texture": "minecraft:textures/gui/container/inventory.png",
+    "region": [
+      0.0,
+      0.7734375,
+      0.0703125,
+      0.84375
+    ]
+  },
+  "textures/mob_effect/strength.png": {
+    "texture": "minecraft:textures/gui/container/inventory.png",
+    "region": [
+      0.28125,
+      0.7734375,
+      0.3515625,
+      0.84375
+    ]
+  }
+}
