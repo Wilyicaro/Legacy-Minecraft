@@ -50,6 +50,7 @@
     "client.GuiFurnaceMixin",
     "client.GuiCustomizeSkinMixin",
     "client.GuiDownloadTerrainMixin",
+    "client.GuiEnchantmentMixin",
     "client.GuiGameOverMixin",
     "client.GuiIngameForgeMixin",
     "client.GuiIngameMixin",
