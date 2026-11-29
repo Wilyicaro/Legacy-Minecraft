@@ -60,6 +60,7 @@
     "client.GuiScreenAccessor",
     "client.GuiScreenBookAccessor",
     "client.GuiScreenBookMixin",
+    "client.GuiScreenHorseInventoryMixin",
     "client.GuiScreenMixin",
     "client.GuiScreenWorkingMixin",
     "client.GuiTextFieldMixin",
