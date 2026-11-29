@@ -1,4 +1,5 @@
 gui.ok=OK
+sign.edit=Edit Sign Message
 legacy.menu.play_game=Play Game
 legacy.menu.change_skin=Change Skin
 legacy.menu.how_to_play=How To Play
@@ -310,6 +311,7 @@ legacy.action.ignite=Ignite
 legacy.action.grow=Grow
 legacy.action.launch=Launch
 legacy.action.block=Block
+legacy.action.show_keyboard=Show Keyboard
 legacy.action.throw=Throw
 legacy.action.draw=Draw
 legacy.action.release=Release
