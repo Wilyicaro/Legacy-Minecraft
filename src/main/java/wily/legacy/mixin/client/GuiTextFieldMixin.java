@@ -1,14 +1,18 @@
 package wily.legacy.mixin.client;
 
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.util.ResourceLocation;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import wily.legacy.client.LegacyRenderUtil;
 
 @Mixin(GuiTextField.class)
@@ -17,7 +21,26 @@ public abstract class GuiTextFieldMixin {
     private static final ResourceLocation TEXT_FIELD_HIGHLIGHTED = new ResourceLocation("legacy", "textures/gui/widget/text_field_highlighted.png");
 
     @Shadow
+    @Final
+    private FontRenderer fontRenderer;
+    @Shadow
+    private String text;
+    @Shadow
+    private int lineScrollOffset;
+    @Shadow
+    private int selectionEnd;
+
+    @Shadow
     public abstract boolean isFocused();
+
+    @Shadow
+    public abstract int getWidth();
+
+    @Inject(method = "setSelectionPos", at = @At("TAIL"))
+    private void legacy$keepSelectionVisible(int position, CallbackInfo ci) {
+        if (fontRenderer == null) return;
+        while (lineScrollOffset < selectionEnd && selectionEnd > lineScrollOffset + fontRenderer.trimStringToWidth(text.substring(lineScrollOffset), getWidth()).length()) lineScrollOffset++;
+    }
 
     @ModifyConstant(method = "<init>", constant = @Constant(intValue = 14737632))
     private int legacy$whiteText(int color) {
