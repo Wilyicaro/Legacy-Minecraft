@@ -61,5 +61,12 @@
         "name": "legacy:scroll"
       }
     ]
+  },
+  "random.screenshot": {
+    "sounds": [
+      {
+        "name": "legacy:screenshot"
+      }
+    ]
   }
 }

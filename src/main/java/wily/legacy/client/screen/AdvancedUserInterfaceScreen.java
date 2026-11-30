@@ -39,6 +39,7 @@ public class AdvancedUserInterfaceScreen extends LegacyOptionsScreen {
 		options.add(new TickBox(I18n.format("legacy.options.legacyTooltips"), () -> LegacyOptions.legacyTooltips, () -> LegacyOptions.legacyTooltips = !LegacyOptions.legacyTooltips));
 		options.add(new TickBox(I18n.format("legacy.options.legacyItemTooltipScaling"), () -> LegacyOptions.legacyItemTooltipScaling, () -> LegacyOptions.legacyItemTooltipScaling = !LegacyOptions.legacyItemTooltipScaling));
         options.add(new TickBox(I18n.format("legacy.options.smoothAnimatedCharacter"), () -> LegacyOptions.smoothAnimatedCharacter, () -> LegacyOptions.smoothAnimatedCharacter = !LegacyOptions.smoothAnimatedCharacter));
+        options.add(new TickBox(I18n.format("legacy.options.screenshotToasts"), () -> LegacyOptions.screenshotToasts, () -> LegacyOptions.screenshotToasts = !LegacyOptions.screenshotToasts));
         options.add(new TickBox(I18n.format("legacy.options.autoSaveCountdown"), () -> LegacyOptions.autoSaveCountdown, () -> LegacyOptions.autoSaveCountdown = !LegacyOptions.autoSaveCountdown));
         options.add(new TickBox(I18n.format("legacy.options.displayControlTooltips"), () -> LegacyOptions.displayControlTooltips, () -> LegacyOptions.displayControlTooltips = !LegacyOptions.displayControlTooltips));
         options.add(new LegacySlider(indexOf(LegacyOptions.controllerIcons) / (CONTROLLER_ICONS.length - 1.0), value -> {

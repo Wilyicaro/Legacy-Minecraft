@@ -24,6 +24,7 @@ import org.lwjgl.opengl.Display;
 import wily.legacy.Legacy4J;
 import wily.legacy.client.LegacyClientEvents;
 import wily.legacy.client.LegacyOptions;
+import wily.legacy.client.ScreenshotToast;
 import wily.legacy.client.screen.LegacyPauseScreen;
 import wily.legacy.mixin.client.GuiScreenAccessor;
 import wily.legacy.mixin.client.KeyBindingAccessor;
@@ -218,7 +219,7 @@ public final class ControllerManager {
             return;
         }
         updateCamera();
-        if (ControllerBinding.CAPTURE.state().justPressed) minecraft.ingameGUI.getChatGUI().printChatMessage(ScreenShotHelper.saveScreenshot(minecraft.gameDir, minecraft.displayWidth, minecraft.displayHeight, minecraft.getFramebuffer()));
+        if (ControllerBinding.CAPTURE.state().justPressed) ScreenshotToast.handle(ScreenShotHelper.saveScreenshot(minecraft.gameDir, minecraft.displayWidth, minecraft.displayHeight, minecraft.getFramebuffer()));
         for (KeyBinding keyBinding : minecraft.gameSettings.keyBindings) {
             ControllerBinding binding = ControllerMappings.get(keyBinding);
             if (binding != null) applyKeyBinding(binding.state(), keyBinding);

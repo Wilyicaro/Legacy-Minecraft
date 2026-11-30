@@ -69,6 +69,7 @@
     "client.GuiScreenMixin",
     "client.GuiScreenWorkingMixin",
     "client.GuiTextFieldMixin",
+    "client.GuiToastMixin",
     "client.IntegratedServerMixin",
     "client.ItemRendererMixin",
     "client.KeyBindingAccessor",

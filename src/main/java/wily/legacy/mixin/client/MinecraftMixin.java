@@ -2,11 +2,13 @@ package wily.legacy.mixin.client;
 
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiNewChat;
 import net.minecraft.client.multiplayer.PlayerControllerMP;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.EnumActionResult;
 import net.minecraft.util.EnumHand;
+import net.minecraft.util.text.ITextComponent;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.storage.ISaveFormat;
@@ -19,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import wily.legacy.client.LegacySaveCache;
 import wily.legacy.client.LegacyShieldControls;
+import wily.legacy.client.ScreenshotToast;
 import wily.legacy.entity.LegacyOffhand;
 
 @Mixin(Minecraft.class)
@@ -63,5 +66,10 @@ public abstract class MinecraftMixin {
     @Redirect(method = "processKeyBinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;onStoppedUsingItem(Lnet/minecraft/entity/player/EntityPlayer;)V"))
     private void legacy$keepShieldBlocking(PlayerControllerMP controller, EntityPlayer player) {
         if (!LegacyShieldControls.isUsingShield(player)) controller.onStoppedUsingItem(player);
+    }
+
+    @Redirect(method = "dispatchKeypresses", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiNewChat;printChatMessage(Lnet/minecraft/util/text/ITextComponent;)V"))
+    private void legacy$screenshotToast(GuiNewChat chat, ITextComponent message) {
+        ScreenshotToast.handle(message);
     }
 }
