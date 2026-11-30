@@ -45,6 +45,12 @@ public class LegacyConfirmationScreen extends GuiScreen implements ControlToolti
         return screen;
     }
 
+    public static LegacyConfirmationScreen info(GuiScreen parent, String title, String message) {
+        LegacyConfirmationScreen screen = new LegacyConfirmationScreen(parent, title, message, 75, 50);
+        screen.okButton = screen.addButton(I18n.format("gui.ok"), screen::close);
+        return screen;
+    }
+
     public static LegacyConfirmationScreen textInput(GuiScreen parent, String title, String message, String text, Consumer<String> onConfirm) {
         LegacyConfirmationScreen screen = new LegacyConfirmationScreen(parent, title, message, 121, 92);
         screen.initialText = text;

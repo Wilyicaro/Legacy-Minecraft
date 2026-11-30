@@ -52,6 +52,7 @@
     "client.GuiCraftingMixin",
     "client.GuiFurnaceMixin",
     "client.GuiCustomizeSkinMixin",
+    "client.GuiDisconnectedAccessor",
     "client.GuiDownloadTerrainMixin",
     "client.GuiEditSignMixin",
     "client.GuiEnchantmentMixin",

@@ -36,6 +36,9 @@ import net.minecraftforge.fml.common.gameevent.TickEvent;
 import org.lwjgl.input.Keyboard;
 import wily.legacy.client.control.ControlTooltips;
 import wily.legacy.client.control.InGameTooltips;
+import net.minecraft.client.resources.I18n;
+import wily.legacy.mixin.client.GuiDisconnectedAccessor;
+import wily.legacy.client.screen.LegacyConfirmationScreen;
 import wily.legacy.client.screen.LegacyCraftingScreen;
 import wily.legacy.client.screen.LegacyCreativeScreen;
 import wily.legacy.client.screen.LegacyIntroScreen;
@@ -147,6 +150,12 @@ public class LegacyClientEvents {
         else if (event.getGui() instanceof GuiLanguage) event.setGui(new LegacyLanguageScreen(minecraft.currentScreen));
         else if (event.getGui() instanceof GuiModList) event.setGui(new ModsScreen(minecraft.currentScreen));
         else if (event.getGui() instanceof GuiWorldSelection) event.setGui(new PlayGameScreen(minecraft.currentScreen instanceof GuiMainMenu ? minecraft.currentScreen : new GuiMainMenu()));
+        else if (event.getGui() instanceof GuiDisconnected) {
+            GuiDisconnectedAccessor disconnected = (GuiDisconnectedAccessor) event.getGui();
+            GuiScreen parent = disconnected.legacy$getParent();
+            if (parent instanceof GuiMultiplayer) parent = new PlayGameScreen(new GuiMainMenu(), 2);
+            event.setGui(LegacyConfirmationScreen.info(parent, I18n.format(disconnected.legacy$getReason()), disconnected.legacy$getMessage().getFormattedText()));
+        }
         else if (event.getGui() == null && minecraft.world != null && minecraft.currentScreen != null && !(minecraft.currentScreen instanceof GuiChat)) {
             lastScreenClose = Minecraft.getSystemTime();
             if ((minecraft.currentScreen instanceof GuiContainer || minecraft.currentScreen instanceof LegacyCreativeScreen || minecraft.currentScreen instanceof LegacyCraftingScreen) && minecraft.player != null && AnimatedCharacterRenderer.hasArmor(minecraft.player)) AnimatedCharacterRenderer.updateTime(1500);

@@ -88,12 +88,18 @@ public class PlayGameScreen extends GuiScreen implements ControlTooltips.Provide
         this.servers = new ServerList(Minecraft.getMinecraft());
     }
 
+    public PlayGameScreen(GuiScreen parent, int tab) {
+        this(parent);
+        tabList.setSelected(tab);
+    }
+
     @Override
     public void initGui() {
         if (!initialized) {
             initialized = true;
             reloadSaves();
             lists.get(CREATE).add(new IconButton(I18n.format("legacy.menu.create_world"), CREATE_WORLD, () -> mc.displayGuiScreen(new CreateWorldScreen(this))));
+            FMLClientHandler.instance().setupServerList();
             servers.loadServerList();
             buildServerList();
         }
