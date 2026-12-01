@@ -2,8 +2,10 @@ package wily.legacy.mixin.client;
 
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.SoundHandler;
 import net.minecraft.client.gui.GuiNewChat;
 import net.minecraft.client.multiplayer.PlayerControllerMP;
+import net.minecraft.client.multiplayer.WorldClient;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.EnumActionResult;
@@ -19,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import wily.legacy.client.LegacyMusicFader;
 import wily.legacy.client.LegacySaveCache;
 import wily.legacy.client.LegacyShieldControls;
 import wily.legacy.client.ScreenshotToast;
@@ -28,6 +31,8 @@ import wily.legacy.entity.LegacyOffhand;
 public abstract class MinecraftMixin {
     @Shadow
     private IntegratedServer integratedServer;
+    @Shadow
+    public WorldClient world;
 
     @Inject(method = "launchIntegratedServer", at = @At("HEAD"))
     private void legacy$beginSaveCache(String folderName, String worldName, @Nullable WorldSettings settings, CallbackInfo ci) {
@@ -71,5 +76,15 @@ public abstract class MinecraftMixin {
     @Redirect(method = "dispatchKeypresses", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiNewChat;printChatMessage(Lnet/minecraft/util/text/ITextComponent;)V"))
     private void legacy$screenshotToast(GuiNewChat chat, ITextComponent message) {
         ScreenshotToast.handle(message);
+    }
+
+    @Inject(method = "loadWorld(Lnet/minecraft/client/multiplayer/WorldClient;Ljava/lang/String;)V", at = @At("HEAD"))
+    private void legacy$fadeWorldMusic(@Nullable WorldClient newWorld, String loadingMessage, CallbackInfo ci) {
+        LegacyMusicFader.changeWorld(world, newWorld);
+    }
+
+    @Redirect(method = "loadWorld(Lnet/minecraft/client/multiplayer/WorldClient;Ljava/lang/String;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/audio/SoundHandler;stopSounds()V"))
+    private void legacy$keepMusic(SoundHandler handler) {
+        LegacyMusicFader.stopAllExceptMusic();
     }
 }
