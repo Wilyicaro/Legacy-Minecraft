@@ -68,6 +68,7 @@ public final class LegacyOptions {
 	public static boolean fastLeavesWhenBlocked = true;
 	public static boolean fastLeavesCustomModels = true;
 	public static boolean legacyTorchModel = true;
+	public static boolean displayNameTagBorder = true;
 	public static boolean merchantTradingIndicator = true;
 	public static boolean controllerSupport = true;
 	public static int selectedController = 0;
@@ -208,6 +209,7 @@ public final class LegacyOptions {
 		fastLeavesWhenBlocked = Boolean.parseBoolean(properties.getProperty("fastLeavesWhenBlocked", "true"));
 		fastLeavesCustomModels = Boolean.parseBoolean(properties.getProperty("fastLeavesCustomModels", "true"));
 		legacyTorchModel = Boolean.parseBoolean(properties.getProperty("legacyTorchModel", "true"));
+		displayNameTagBorder = Boolean.parseBoolean(properties.getProperty("displayNameTagBorder", "true"));
 		merchantTradingIndicator = Boolean.parseBoolean(properties.getProperty("merchantTradingIndicator", "true"));
 		controllerSupport = Boolean.parseBoolean(properties.getProperty("controllerSupport", "true"));
 		selectedController = Math.max(0, Integer.parseInt(properties.getProperty("selectedController", "0")));
@@ -336,6 +338,7 @@ public final class LegacyOptions {
 		properties.setProperty("fastLeavesWhenBlocked", Boolean.toString(fastLeavesWhenBlocked));
 		properties.setProperty("fastLeavesCustomModels", Boolean.toString(fastLeavesCustomModels));
 		properties.setProperty("legacyTorchModel", Boolean.toString(legacyTorchModel));
+		properties.setProperty("displayNameTagBorder", Boolean.toString(displayNameTagBorder));
 		properties.setProperty("merchantTradingIndicator", Boolean.toString(merchantTradingIndicator));
 		properties.setProperty("controllerSupport", Boolean.toString(controllerSupport));
 		properties.setProperty("selectedController", Integer.toString(selectedController));

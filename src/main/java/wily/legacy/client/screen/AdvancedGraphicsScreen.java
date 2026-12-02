@@ -38,6 +38,7 @@ public class AdvancedGraphicsScreen extends LegacyOptionsScreen {
             LegacyOptions.legacyTorchModel = !LegacyOptions.legacyTorchModel;
             mc.renderGlobal.loadRenderers();
         }));
+        options.add(new TickBox(I18n.format("legacy.options.displayNameTagBorder"), () -> LegacyOptions.displayNameTagBorder, () -> LegacyOptions.displayNameTagBorder = !LegacyOptions.displayNameTagBorder));
         options.add(new TickBox(I18n.format("legacy.options.merchantTradingIndicator"), () -> LegacyOptions.merchantTradingIndicator, () -> LegacyOptions.merchantTradingIndicator = !LegacyOptions.merchantTradingIndicator));
         options.add(LegacySlider.ofCycle(settings, Options.PARTICLES, 3, () -> settings.particleSetting));
         options.add(LegacySlider.of(settings, Options.MIPMAP_LEVELS));

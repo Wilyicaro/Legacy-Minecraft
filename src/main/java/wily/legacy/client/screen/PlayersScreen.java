@@ -1,9 +1,11 @@
 package wily.legacy.client.screen;
 
+import com.mojang.authlib.GameProfile;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
@@ -21,10 +23,10 @@ import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.control.ControlTooltips;
 import wily.legacy.client.gui.LegacyListButton;
 import wily.legacy.client.control.ControllerScreen;
+import wily.legacy.entity.PlayerIdentifiers;
 
 public class PlayersScreen extends GuiScreen implements ControlTooltips.Provider, ControllerScreen {
     private static final ResourceLocation PLAYER_ICON = new ResourceLocation("legacy", "textures/gui/icon/map_player.png");
-    private static final int[] PLAYER_COLORS = {0xFFFFFF, 0x00FF4C, 0xFF2119, 0x6385FF, 0xFF63D9, 0xFF9C00, 0xFFFB19, 0x63FFE4, 0x1D64E4, 0xD5FF9D, 0x8F2DE2, 0xFDD703, 0xBD2B09, 0x348300, 0xF5B3F6, 0x8E4C22};
     private static final int PANEL_WIDTH = 250;
     private static final int PANEL_HEIGHT = 190;
     private static final int ROW_HEIGHT = 30;
@@ -53,18 +55,23 @@ public class PlayersScreen extends GuiScreen implements ControlTooltips.Provider
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
     }
 
-    private List<String> playerNames() {
-        List<String> names = new ArrayList<>();
+    private List<GameProfile> playerProfiles() {
+        List<GameProfile> profiles = new ArrayList<>();
         IntegratedServer server = mc.getIntegratedServer();
         if (server != null) {
             for (EntityPlayerMP player : server.getPlayerList().getPlayers()) {
-                if (onPick == null || !player.getName().equals(mc.player.getName())) names.add(player.getName());
+                if (onPick == null || !player.getName().equals(mc.player.getName())) profiles.add(player.getGameProfile());
             }
-            return names;
+        } else {
+            for (NetworkPlayerInfo info : mc.getConnection().getPlayerInfoMap()) profiles.add(info.getGameProfile());
         }
-        for (NetworkPlayerInfo info : mc.getConnection().getPlayerInfoMap()) names.add(info.getGameProfile().getName());
-        names.sort(Comparator.comparing((String name) -> !name.equals(mc.player.getName())).thenComparing(String.CASE_INSENSITIVE_ORDER));
-        return names;
+        profiles.sort(Comparator.comparingInt(PlayersScreen::sortIndex).thenComparing(profile -> !profile.getName().equals(mc.player.getName())).thenComparing(GameProfile::getName, String.CASE_INSENSITIVE_ORDER));
+        return profiles;
+    }
+
+    private static int sortIndex(GameProfile profile) {
+        int index = PlayerIdentifiers.getIndex(profile.getId());
+        return index >= 0 ? index : Integer.MAX_VALUE;
     }
 
     private boolean isHost() {
@@ -90,14 +97,13 @@ public class PlayersScreen extends GuiScreen implements ControlTooltips.Provider
         panelX = (width - PANEL_WIDTH) / 2;
         panelY = (height - PANEL_HEIGHT) / 2 + 20;
         players.clear();
-        List<String> names = playerNames();
-        for (int i = 0; i < names.size(); i++) players.add(new PlayerButton(names.get(i), PLAYER_COLORS[i % PLAYER_COLORS.length]));
+        for (GameProfile profile : playerProfiles()) players.add(new PlayerButton(profile));
         layout();
     }
 
     @Override
     public void updateScreen() {
-        if (playerNames().size() != players.size()) initGui();
+        if (playerProfiles().size() != players.size()) initGui();
     }
 
     @Override
@@ -158,11 +164,11 @@ public class PlayersScreen extends GuiScreen implements ControlTooltips.Provider
     }
 
     private class PlayerButton extends LegacyListButton {
-        private final int color;
+        private final UUID id;
 
-        private PlayerButton(String name, int color) {
-            super(name);
-            this.color = color;
+        private PlayerButton(GameProfile profile) {
+            super(profile.getName());
+            this.id = profile.getId();
         }
 
         private boolean isMouseOver(int mouseX, int mouseY) {
@@ -171,7 +177,7 @@ public class PlayersScreen extends GuiScreen implements ControlTooltips.Provider
 
         @Override
         protected void renderIcon(Minecraft minecraft, int iconX, int iconY, int size) {
-            drawPlayerIcon(iconX, iconY, size, color);
+            drawPlayerIcon(iconX, iconY, size, PlayerIdentifiers.getVisualColor(id));
         }
 
         @Override
@@ -185,7 +191,7 @@ public class PlayersScreen extends GuiScreen implements ControlTooltips.Provider
                 onPick.accept(displayString);
                 mc.displayGuiScreen(parent);
             } else if (isHost()) {
-                mc.displayGuiScreen(new PlayerHostOptionsScreen(PlayersScreen.this, displayString, color));
+                mc.displayGuiScreen(new PlayerHostOptionsScreen(PlayersScreen.this, displayString, PlayerIdentifiers.getVisualColor(id)));
             }
         }
 

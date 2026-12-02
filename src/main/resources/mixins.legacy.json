@@ -86,6 +86,7 @@
     "client.RenderGlobalMixin",
     "client.RenderItemMixin",
     "client.RenderLivingBaseMixin",
+    "client.RenderMixin",
     "client.ScaledResolutionMixin",
     "client.SoundHandlerAccessor",
     "client.SoundHandlerMixin",

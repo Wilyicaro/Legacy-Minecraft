@@ -1,13 +1,16 @@
 package wily.legacy.mixin.client;
 
 import wily.legacy.client.LegacyGamma;
+import wily.legacy.client.LegacyNameTag;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacySaveCache;
 import wily.legacy.client.LegacyTips;
 import wily.legacy.client.LegacyWater;
 import wily.legacy.client.control.ControllerManager;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.server.integrated.IntegratedServer;
@@ -73,5 +76,15 @@ public abstract class EntityRendererMixin {
     @ModifyArg(method = "setupFog", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;setFogEnd(F)V", ordinal = 2))
     private float legacy$skyFogEnd(float end) {
         return LegacyOptions.overrideTerrainFogEnd ? Math.min(LegacyOptions.terrainFogEnd * 16.0f, end) : end;
+    }
+
+    @Redirect(method = "drawNameplate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/BufferBuilder;color(FFFF)Lnet/minecraft/client/renderer/BufferBuilder;"))
+    private static BufferBuilder legacy$nameTagBackground(BufferBuilder buffer, float red, float green, float blue, float alpha, FontRenderer font, String text, float x, float y, float z, int verticalShift, float viewerYaw, float viewerPitch, boolean isThirdPersonFrontal, boolean isSneaking) {
+        return LegacyNameTag.colorBackground(buffer, red, green, blue, alpha, x, y, z);
+    }
+
+    @Inject(method = "drawNameplate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/Tessellator;draw()V", shift = At.Shift.AFTER))
+    private static void legacy$nameTagBorder(FontRenderer font, String text, float x, float y, float z, int verticalShift, float viewerYaw, float viewerPitch, boolean isThirdPersonFrontal, boolean isSneaking, CallbackInfo ci) {
+        LegacyNameTag.renderBorder(font, text, x, y, z, verticalShift);
     }
 }
