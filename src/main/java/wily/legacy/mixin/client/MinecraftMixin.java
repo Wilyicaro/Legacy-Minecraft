@@ -3,6 +3,7 @@ package wily.legacy.mixin.client;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.SoundHandler;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiNewChat;
 import net.minecraft.client.multiplayer.PlayerControllerMP;
 import net.minecraft.client.multiplayer.WorldClient;
@@ -20,6 +21,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -28,6 +30,7 @@ import wily.legacy.client.LegacySaveCache;
 import wily.legacy.client.LegacyShieldControls;
 import wily.legacy.client.LegacyToasts;
 import wily.legacy.client.ScreenshotToast;
+import wily.legacy.client.screen.SurvivalInventory;
 import wily.legacy.entity.LegacyOffhand;
 
 @Mixin(Minecraft.class)
@@ -74,6 +77,12 @@ public abstract class MinecraftMixin {
     @Redirect(method = "processKeyBinds", slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/client/settings/GameSettings;keyBindInventory:Lnet/minecraft/client/settings/KeyBinding;"), to = @At(value = "FIELD", target = "Lnet/minecraft/client/settings/GameSettings;keyBindAdvancements:Lnet/minecraft/client/settings/KeyBinding;")), at = @At(value = "INVOKE", target = "Lnet/minecraft/client/settings/KeyBinding;isPressed()Z"))
     private boolean legacy$holdInventoryForToast(KeyBinding key) {
         return LegacyToasts.consumeInventoryKey((Minecraft) (Object) this, key);
+    }
+
+    @ModifyArg(method = "processKeyBinds", slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/client/settings/GameSettings;keyBindInventory:Lnet/minecraft/client/settings/KeyBinding;"), to = @At(value = "FIELD", target = "Lnet/minecraft/client/settings/GameSettings;keyBindAdvancements:Lnet/minecraft/client/settings/KeyBinding;")), at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;displayGuiScreen(Lnet/minecraft/client/gui/GuiScreen;)V"))
+    private GuiScreen legacy$openSurvivalInventory(GuiScreen screen) {
+        if (screen instanceof SurvivalInventory) ((SurvivalInventory) screen).legacy$keepSurvival();
+        return screen;
     }
 
     @Redirect(method = "processKeyBinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;onStoppedUsingItem(Lnet/minecraft/entity/player/EntityPlayer;)V"))

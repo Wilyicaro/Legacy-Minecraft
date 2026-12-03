@@ -4,6 +4,7 @@ import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.GuiButtonImage;
 import net.minecraft.client.gui.inventory.GuiInventory;
 import net.minecraft.client.gui.recipebook.GuiRecipeBook;
+import net.minecraft.client.multiplayer.PlayerControllerMP;
 import net.minecraft.client.renderer.GlStateManager;
 import net.minecraft.client.renderer.InventoryEffectRenderer;
 import net.minecraft.client.resources.I18n;
@@ -16,13 +17,15 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.gui.LegacySlotDisplay;
+import wily.legacy.client.screen.SurvivalInventory;
 
 @Mixin(GuiInventory.class)
-public abstract class GuiInventoryMixin extends InventoryEffectRenderer {
+public abstract class GuiInventoryMixin extends InventoryEffectRenderer implements SurvivalInventory {
     @Unique
     private static final ResourceLocation[] EQUIPMENT_SLOT_ICONS = {legacy$sprite("container/head_slot"), legacy$sprite("container/chest_slot"), legacy$sprite("container/legs_slot"), legacy$sprite("container/feet_slot")};
     @Unique
@@ -40,6 +43,8 @@ public abstract class GuiInventoryMixin extends InventoryEffectRenderer {
     private GuiRecipeBook recipeBookGui;
     @Shadow
     private boolean widthTooNarrow;
+    @Unique
+    private boolean legacy$keepSurvival;
 
     public GuiInventoryMixin(Container container) {
         super(container);
@@ -48,6 +53,16 @@ public abstract class GuiInventoryMixin extends InventoryEffectRenderer {
     @Unique
     private static ResourceLocation legacy$sprite(String path) {
         return new ResourceLocation("legacy", "textures/gui/" + path + ".png");
+    }
+
+    @Override
+    public void legacy$keepSurvival() {
+        legacy$keepSurvival = true;
+    }
+
+    @Redirect(method = {"initGui", "updateScreen"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;isInCreativeMode()Z"))
+    private boolean legacy$stayInSurvivalInventory(PlayerControllerMP controller) {
+        return !legacy$keepSurvival && controller.isInCreativeMode();
     }
 
     @Inject(method = "initGui", at = @At("HEAD"))

@@ -15,6 +15,10 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(8)
 renamer.enableMixinRefmaps {
     config "mixins.${mod_id}.json"
 }
+renamer.mixin.source(sourceSets.main) {
+    refMap = "mixins.${mod_id}.refmap.json"
+}
+renamer.mixin.jar(tasks.named('jar', Jar))
 renamer.classes(tasks.named('jar', Jar)) {
     archiveClassifier = 'srg'
     mappings renamer.mixin.generatedMappings
@@ -26,6 +30,7 @@ minecraft {
         configureEach {
             workingDir.convention layout.projectDirectory.dir('run')
             systemProperty 'fml.coreMods.load', coremod_plugin_class
+            renamer.mixin.run(it)
         }
         register('client')
         register('server') {
@@ -58,6 +63,7 @@ dependencies {
         transitive = false
     }
     annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+    annotationProcessor 'io.github.llamalad7:mixinextras-common:0.5.5'
 }
 renamer.mappings(minecraft.dependency.toSrg)
 

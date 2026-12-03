@@ -13,7 +13,7 @@ import wily.legacy.entity.PlayerIdentifiers;
 import wily.legacy.mobcaps.LegacyMobCaps;
 import wily.legacy.network.ClientAdvancementsMessage;
 
-@Mod(modid = Legacy4J.MOD_ID, name = "Legacy4J", version = "0.1.0", acceptableRemoteVersions = "*")
+@Mod(modid = Legacy4J.MOD_ID, name = "Legacy4J", version = "0.1.0", dependencies = "required-after:mixinbooter", acceptableRemoteVersions = "*")
 public class Legacy4J {
     public static final String MOD_ID = "legacy";
     public static final Logger LOGGER = LogManager.getLogger("Legacy4J");
