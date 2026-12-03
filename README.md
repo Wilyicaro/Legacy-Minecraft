@@ -99,7 +99,7 @@ Consider joining the [Nostalgica Reverie Discord](https://discord.gg/6pRkrYxbGW)
 | Advanced Hints/Tutorial                                                    |      ❌      | ✅       |
 | Improved Change Skin Interface                                             |      ✅      | ✅       |
 | [Legacy Edition Minigames](https://www.legacyminigames.net/) Compatibility |      ❌      | ✅       |
-| Backports that would need a full remake (<=1.16.5)                         |      ❌      | ❌       |
+| Backport to 1.12.2                                                         |      ✅      | ✅       |
 
 
 # Build Instructions
