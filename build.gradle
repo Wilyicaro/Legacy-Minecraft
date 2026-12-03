@@ -81,7 +81,7 @@ jar {
             'ForceLoadAsMod': 'true'
         ])
     }
-    from('LICENSE') {
+    from('LICENSE.md') {
         rename { "LICENSE_${base.archivesName.get()}" }
     }
     from({ configurations.shade.collect { it.isDirectory() ? it : zipTree(it) } }) {
