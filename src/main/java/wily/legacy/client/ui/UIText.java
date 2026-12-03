@@ -191,6 +191,12 @@ public final class UIText {
         return index >= 0 && index < icons.size() ? icons.get(index) : null;
     }
 
+    public UIText withIconSize(int size) {
+        List<Icon> resized = new ArrayList<>();
+        for (Icon icon : icons) resized.add(new Icon(icon.parts, size, (8 - size) / 2));
+        return new UIText(text, resized, font);
+    }
+
     public String plain() {
         StringBuilder builder = new StringBuilder();
         for (char c : text.toCharArray()) if (iconAt(c) == null) builder.append(c);

@@ -6,6 +6,7 @@ import net.minecraft.client.audio.SoundHandler;
 import net.minecraft.client.gui.GuiNewChat;
 import net.minecraft.client.multiplayer.PlayerControllerMP;
 import net.minecraft.client.multiplayer.WorldClient;
+import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.util.EnumActionResult;
@@ -20,10 +21,12 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import wily.legacy.client.LegacyMusicFader;
 import wily.legacy.client.LegacySaveCache;
 import wily.legacy.client.LegacyShieldControls;
+import wily.legacy.client.LegacyToasts;
 import wily.legacy.client.ScreenshotToast;
 import wily.legacy.entity.LegacyOffhand;
 
@@ -66,6 +69,11 @@ public abstract class MinecraftMixin {
     private EnumActionResult legacy$noShieldUseKey(PlayerControllerMP controller, EntityPlayer player, World world, EnumHand hand) {
         if (LegacyShieldControls.isLegacyShield(player.getHeldItem(hand))) return EnumActionResult.PASS;
         return controller.processRightClick(player, world, hand);
+    }
+
+    @Redirect(method = "processKeyBinds", slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/client/settings/GameSettings;keyBindInventory:Lnet/minecraft/client/settings/KeyBinding;"), to = @At(value = "FIELD", target = "Lnet/minecraft/client/settings/GameSettings;keyBindAdvancements:Lnet/minecraft/client/settings/KeyBinding;")), at = @At(value = "INVOKE", target = "Lnet/minecraft/client/settings/KeyBinding;isPressed()Z"))
+    private boolean legacy$holdInventoryForToast(KeyBinding key) {
+        return LegacyToasts.consumeInventoryKey((Minecraft) (Object) this, key);
     }
 
     @Redirect(method = "processKeyBinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerControllerMP;onStoppedUsingItem(Lnet/minecraft/entity/player/EntityPlayer;)V"))

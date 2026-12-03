@@ -14,17 +14,14 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.PlayerEvent;
 import net.minecraftforge.fml.common.network.ByteBufUtils;
 import net.minecraftforge.fml.common.network.FMLNetworkEvent;
-import net.minecraftforge.fml.common.network.NetworkRegistry;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
-import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 import net.minecraftforge.fml.relauncher.Side;
-import wily.legacy.Legacy4J;
+import wily.legacy.network.LegacyNetwork;
 
 public final class PlayerIdentifiers {
     public static final int[] COLORS = {0xFFFFFF, 0x00FF4C, 0xFF2119, 0x6385FF, 0xFF63D9, 0xFF9C00, 0xFFFB19, 0x63FFE4, 0x1D64E4, 0xD5FF9D, 0x8F2DE2, 0xFDD703, 0xBD2B09, 0x348300, 0xF5B3F6, 0x8E4C22};
-    private static final SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel(Legacy4J.MOD_ID);
     private static final Map<UUID, Integer> SERVER = new HashMap<>();
     private static volatile Map<UUID, Integer> client = Collections.emptyMap();
 
@@ -32,7 +29,7 @@ public final class PlayerIdentifiers {
     }
 
     public static void init() {
-        CHANNEL.registerMessage(SyncHandler.class, SyncMessage.class, 0, Side.CLIENT);
+        LegacyNetwork.CHANNEL.registerMessage(SyncHandler.class, SyncMessage.class, 0, Side.CLIENT);
         MinecraftForge.EVENT_BUS.register(PlayerIdentifiers.class);
     }
 
@@ -91,7 +88,7 @@ public final class PlayerIdentifiers {
             Integer index = SERVER.get(player.getUniqueID());
             if (index != null) indexes.put(player.getUniqueID(), index);
         }
-        CHANNEL.sendToAll(new SyncMessage(indexes));
+        LegacyNetwork.CHANNEL.sendToAll(new SyncMessage(indexes));
     }
 
     public static class SyncMessage implements IMessage {

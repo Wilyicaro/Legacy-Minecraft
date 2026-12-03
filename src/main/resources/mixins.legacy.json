@@ -27,9 +27,11 @@
     "mobcaps.WorldServerMixin"
   ],
   "client": [
+    "client.AdvancementToastMixin",
     "client.BlockFluidRendererMixin",
     "client.BlockRendererDispatcherMixin",
     "client.ChatGuiMixin",
+    "client.ClientAdvancementManagerAccessor",
     "client.EntityLivingBaseMixin",
     "client.EntityMixin",
     "client.EntityPlayerMixin",
@@ -69,6 +71,7 @@
     "client.GuiScreenMixin",
     "client.GuiScreenWorkingMixin",
     "client.GuiTextFieldMixin",
+    "client.GuiToastInstanceMixin",
     "client.GuiToastMixin",
     "client.IntegratedServerMixin",
     "client.ItemRendererMixin",
