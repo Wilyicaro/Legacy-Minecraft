@@ -24,7 +24,11 @@ public class GameOptionsScreen extends LegacyOptionsScreen {
         options.add(new TickBox(I18n.format("legacy.options.hints"), () -> LegacyOptions.hints, () -> LegacyOptions.hints = !LegacyOptions.hints));
         options.add(new LegacyPanelButton(I18n.format("options.language"), () -> mc.displayGuiScreen(new LegacyLanguageScreen(this))));
         options.add(LegacySlider.ofInt(0, () -> 24, () -> LegacyOptions.autoSaveInterval, value -> LegacyOptions.autoSaveInterval = value, () -> LegacyOptions.autoSaveInterval == 0 ? I18n.format("legacy.options.autoSaveInterval") + ": " + I18n.format("options.off") : I18n.format("legacy.options.mins_value", I18n.format("legacy.options.autoSaveInterval"), LegacyOptions.autoSaveInterval * 5)));
-        options.add(LegacySlider.of(settings, Options.SENSITIVITY));
+        options.add(new LegacySlider(settings.mouseSensitivity, value -> {
+            settings.setOptionFloatValue(Options.SENSITIVITY, (float) value);
+            LegacyOptions.controllerSensitivity = settings.mouseSensitivity;
+            return settings.mouseSensitivity;
+        }, () -> settings.getKeyBinding(Options.SENSITIVITY)));
         options.add(LegacySlider.ofInt(0, () -> 3, () -> getDifficulty().getId(), value -> {
             settings.difficulty = EnumDifficulty.byId(value);
             if (mc.world != null) mc.world.getWorldInfo().setDifficulty(settings.difficulty);

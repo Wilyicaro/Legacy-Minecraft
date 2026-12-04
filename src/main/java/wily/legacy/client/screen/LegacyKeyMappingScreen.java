@@ -86,7 +86,7 @@ public class LegacyKeyMappingScreen extends LegacyOptionsScreen {
     }
 
     protected ResourceLocation getCancelIcon() {
-        return ControllerManager.getInstance().isControllerTheLastInput() ? ControlTooltips.glyph(ControllerBinding.BACK) : ControlTooltips.keySprite(Keyboard.KEY_ESCAPE);
+        return ControllerManager.getInstance().showsControllerIcons() ? ControlTooltips.glyph(ControllerBinding.BACK) : ControlTooltips.keySprite(Keyboard.KEY_ESCAPE);
     }
 
     protected String getConflictTooltip() {

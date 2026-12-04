@@ -102,8 +102,7 @@ public final class UIText {
     }
 
     private static boolean usingController() {
-        ControllerManager manager = ControllerManager.getInstance();
-        return manager.isConnected() && manager.isControllerTheLastInput();
+        return ControllerManager.getInstance().showsControllerIcons();
     }
 
     private static int iconSize() {

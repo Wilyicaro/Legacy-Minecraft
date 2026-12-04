@@ -24,6 +24,7 @@ public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTo
     private int panelWidth;
     private int panelHeight;
     private int guiScale;
+    private LegacyOptions.UIMode uiMode;
     private GuiScreen advancedOptions;
 
     protected LegacyOptionsScreen(GuiScreen parent) {
@@ -101,6 +102,7 @@ public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTo
     public void initGui() {
         if (options.isEmpty()) addOptions();
         guiScale = mc.gameSettings.guiScale;
+        uiMode = LegacyOptions.uiMode;
         if (advancedOptions == null) advancedOptions = createAdvancedOptions();
         boolean sd = LegacyOptions.getUIMode().isSD();;
         panelWidth = sd ? 180 : getHDPanelWidth();
@@ -147,10 +149,18 @@ public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTo
     @Override
     protected void mouseReleased(int mouseX, int mouseY, int button) {
         super.mouseReleased(mouseX, mouseY, button);
-        if (mc.gameSettings.guiScale != guiScale) {
-            ScaledResolution window = new ScaledResolution(mc);
-            setWorldAndResolution(mc, window.getScaledWidth(), window.getScaledHeight());
-        }
+        refreshIfResized();
+    }
+
+    @Override
+    public void updateScreen() {
+        if (!Mouse.isButtonDown(0)) refreshIfResized();
+    }
+
+    private void refreshIfResized() {
+        if (mc.gameSettings.guiScale == guiScale && LegacyOptions.uiMode == uiMode) return;
+        ScaledResolution window = new ScaledResolution(mc);
+        setWorldAndResolution(mc, window.getScaledWidth(), window.getScaledHeight());
     }
 
     @Override

@@ -118,6 +118,11 @@ public final class ControllerManager {
         return "x360";
     }
 
+    public boolean showsControllerIcons() {
+        if (LegacyOptions.lockControlTypeChange) return isConnected() || !"auto".equals(LegacyOptions.controllerIcons);
+        return isConnected() && controllerTheLastInput;
+    }
+
     public boolean isControllerTheLastInput() {
         return controllerTheLastInput;
     }

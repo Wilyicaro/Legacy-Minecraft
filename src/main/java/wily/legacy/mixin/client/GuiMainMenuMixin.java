@@ -43,7 +43,7 @@ public abstract class GuiMainMenuMixin extends GuiScreen implements ControlToolt
         legacy$addButton(100, "legacy.menu.leaderboards");
         modButton = legacy$addButton(6, "fml.menu.mods");
         legacy$addButton(5, "options.language");
-        legacy$addButton(0, "menu.options");
+        legacy$addButton(0, "legacy.menu.help_and_options");
         legacy$addButton(4, "menu.quit");
         modUpdateNotification = NotificationModUpdateScreen.init((GuiMainMenu) (Object) this, modButton);
     }

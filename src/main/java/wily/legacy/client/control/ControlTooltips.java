@@ -342,7 +342,7 @@ public final class ControlTooltips {
         GlStateManager.disableDepth();
         GlStateManager.enableBlend();
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-        boolean controller = ControllerManager.getInstance().isConnected() && ControllerManager.getInstance().isControllerTheLastInput();
+        boolean controller = ControllerManager.getInstance().showsControllerIcons();
         for (Entry entry : entries) {
             ResourceLocation[] sprites = controller ? padSprites(entry, inScreen) : null;
             if (controller && sprites == null || !rendered.add(entry.action)) continue;

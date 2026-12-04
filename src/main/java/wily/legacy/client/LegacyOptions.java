@@ -74,6 +74,7 @@ public final class LegacyOptions {
 	public static boolean controllerSupport = true;
 	public static int selectedController = 0;
 	public static String controllerIcons = "auto";
+	public static boolean lockControlTypeChange = false;
 	public static float controllerSensitivity = 0.5f;
 	public static float interfaceSensitivity = 0.5f;
 	public static boolean invertYController = false;
@@ -216,6 +217,8 @@ public final class LegacyOptions {
 		controllerSupport = Boolean.parseBoolean(properties.getProperty("controllerSupport", "true"));
 		selectedController = Math.max(0, Integer.parseInt(properties.getProperty("selectedController", "0")));
 		controllerIcons = properties.getProperty("controllerIcons", "auto");
+		lockControlTypeChange = Boolean.parseBoolean(properties.getProperty("lockControlTypeChange", "false"));
+		uiMode = UIMode.byName(properties.getProperty("uiMode", "auto"));
 		controllerSensitivity = clampUnit(Float.parseFloat(properties.getProperty("controllerSensitivity", "0.5")));
 		interfaceSensitivity = clampUnit(Float.parseFloat(properties.getProperty("interfaceSensitivity", "0.5")));
 		invertYController = Boolean.parseBoolean(properties.getProperty("invertYController", "false"));
@@ -346,6 +349,8 @@ public final class LegacyOptions {
 		properties.setProperty("controllerSupport", Boolean.toString(controllerSupport));
 		properties.setProperty("selectedController", Integer.toString(selectedController));
 		properties.setProperty("controllerIcons", controllerIcons);
+		properties.setProperty("lockControlTypeChange", Boolean.toString(lockControlTypeChange));
+		properties.setProperty("uiMode", uiMode.getName());
 		properties.setProperty("controllerSensitivity", Float.toString(controllerSensitivity));
 		properties.setProperty("interfaceSensitivity", Float.toString(interfaceSensitivity));
 		properties.setProperty("invertYController", Boolean.toString(invertYController));
@@ -388,7 +393,14 @@ public final class LegacyOptions {
 
 		UIMode(String name) {
 			this.name = name;
-			this.translateKey = "legacy.options.uiMode.";
+			this.translateKey = "legacy.options.uiMode." + name;
+		}
+
+		public static UIMode byName(String name) {
+			for (UIMode mode : values()) {
+				if (mode.name.equals(name)) return mode;
+			}
+			return AUTO;
 		}
 
 		public String getDisplayName() {

@@ -461,7 +461,7 @@ public final class UIDefinition implements UIExpression.Resolver {
 
         private UIText text() {
             ControllerManager manager = ControllerManager.getInstance();
-            String key = manager.isConnected() && manager.isControllerTheLastInput() ? "pad:" + manager.getGlyphSet() : "kbm";
+            String key = manager.showsControllerIcons() ? "pad:" + manager.getGlyphSet() : "kbm";
             if (text == null || !key.equals(textKey)) {
                 textKey = key;
                 text = UIText.of(json.get("component"));

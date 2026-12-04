@@ -25,6 +25,8 @@ public class AdvancedUserInterfaceScreen extends LegacyOptionsScreen {
 
     @Override
     protected void addOptions() {
+        LegacyOptions.UIMode[] modes = LegacyOptions.UIMode.values();
+        options.add(LegacySlider.ofInt(0, () -> modes.length - 1, () -> LegacyOptions.uiMode.ordinal(), value -> LegacyOptions.uiMode = modes[value], () -> I18n.format("legacy.options.uiMode") + ": " + LegacyOptions.uiMode.getDisplayName()));
         options.add(new TickBox(I18n.format("legacy.options.titleScreenVersionText"), () -> LegacyOptions.titleScreenVersionText, () -> LegacyOptions.titleScreenVersionText = !LegacyOptions.titleScreenVersionText));
         options.add(new TickBox(I18n.format("legacy.options.skipIntro"), () -> LegacyOptions.skipIntro, () -> LegacyOptions.skipIntro = !LegacyOptions.skipIntro));
         options.add(new TickBox(I18n.format("legacy.options.skipInitialSaveWarning"), () -> LegacyOptions.skipInitialSaveWarning, () -> LegacyOptions.skipInitialSaveWarning = !LegacyOptions.skipInitialSaveWarning));
@@ -43,6 +45,7 @@ public class AdvancedUserInterfaceScreen extends LegacyOptionsScreen {
         options.add(new TickBox(I18n.format("legacy.options.screenshotToasts"), () -> LegacyOptions.screenshotToasts, () -> LegacyOptions.screenshotToasts = !LegacyOptions.screenshotToasts));
         options.add(new TickBox(I18n.format("legacy.options.autoSaveCountdown"), () -> LegacyOptions.autoSaveCountdown, () -> LegacyOptions.autoSaveCountdown = !LegacyOptions.autoSaveCountdown));
         options.add(new TickBox(I18n.format("legacy.options.displayControlTooltips"), () -> LegacyOptions.displayControlTooltips, () -> LegacyOptions.displayControlTooltips = !LegacyOptions.displayControlTooltips));
+        options.add(new TickBox(I18n.format("legacy.options.lockControlTypeChange"), () -> LegacyOptions.lockControlTypeChange, () -> LegacyOptions.lockControlTypeChange = !LegacyOptions.lockControlTypeChange));
         options.add(new LegacySlider(indexOf(LegacyOptions.controllerIcons) / (CONTROLLER_ICONS.length - 1.0), value -> {
             LegacyOptions.controllerIcons = CONTROLLER_ICONS[(int) Math.round(value * (CONTROLLER_ICONS.length - 1))];
             return indexOf(LegacyOptions.controllerIcons) / (CONTROLLER_ICONS.length - 1.0);
