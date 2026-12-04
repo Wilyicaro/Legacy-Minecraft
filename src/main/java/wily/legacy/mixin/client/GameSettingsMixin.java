@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import wily.legacy.client.LegacyBuiltInPacks;
 
 @Mixin(GameSettings.class)
 public abstract class GameSettingsMixin {
@@ -31,5 +32,10 @@ public abstract class GameSettingsMixin {
     @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/settings/KeyBinding;<init>(Ljava/lang/String;ILjava/lang/String;)V"), index = 1)
     private int legacy$inventoryKeyCode(String description, int keyCode, String category) {
         return description.equals("key.inventory") || description.equals(LEGACY_INVENTORY) ? Keyboard.KEY_I : keyCode;
+    }
+
+    @Inject(method = "saveOptions", at = @At("TAIL"))
+    private void legacy$rememberDefaultPacks(CallbackInfo ci) {
+        LegacyBuiltInPacks.onOptionsSaved();
     }
 }

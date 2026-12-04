@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.imageio.ImageIO;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.renderer.GlStateManager;
@@ -50,7 +49,7 @@ public class ScreenshotToast {
                 ClickEvent click = arg != null ? arg.getStyle().getClickEvent() : null;
                 File file = click != null && click.getAction() == ClickEvent.Action.OPEN_FILE ? new File(click.getValue()) : new File(new File(minecraft.gameDir, "screenshots"), name);
                 Legacy4J.LOGGER.info("Saved screenshot as " + name);
-                minecraft.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(SOUND, 1.0f));
+                LegacySounds.play(SOUND);
                 QUEUE.add(new ScreenshotToast(name, file));
                 return;
             }

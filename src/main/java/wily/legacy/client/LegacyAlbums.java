@@ -49,12 +49,13 @@ public final class LegacyAlbums {
         repository.updateRepositoryEntriesAll();
         List<Album> albums = new ArrayList<>();
         albums.add(new Album(MINECRAFT, "Minecraft", I18n.format("legacy.menu.albums.resource.minecraft.description"), DEFAULT_BACKGROUND, null));
-        for (ResourcePackRepository.Entry entry : repository.getRepositoryEntriesAll()) albums.add(new Album(entry.getResourcePackName(), entry.getResourcePackName().replaceFirst("\\.zip$", ""), entry.getTexturePackDescription(), null, entry));
+        for (ResourcePackRepository.Entry entry : repository.getRepositoryEntriesAll()) if (!LegacyBuiltInPacks.isBuiltIn(entry)) albums.add(new Album(entry.getResourcePackName(), entry.getResourcePackName().replaceFirst("\\.zip$", ""), entry.getTexturePackDescription(), null, entry));
         return albums;
     }
 
     public static String getCurrentId() {
-        List<ResourcePackRepository.Entry> entries = Minecraft.getMinecraft().getResourcePackRepository().getRepositoryEntries();
+        List<ResourcePackRepository.Entry> entries = new ArrayList<>(Minecraft.getMinecraft().getResourcePackRepository().getRepositoryEntries());
+        entries.removeIf(LegacyBuiltInPacks::isBuiltIn);
         return entries.isEmpty() ? MINECRAFT : entries.size() == 1 ? entries.get(0).getResourcePackName() : null;
     }
 
@@ -64,10 +65,14 @@ public final class LegacyAlbums {
         ResourcePackRepository repository = minecraft.getResourcePackRepository();
         repository.updateRepositoryEntriesAll();
         List<ResourcePackRepository.Entry> entries = new ArrayList<>();
-        for (ResourcePackRepository.Entry entry : repository.getRepositoryEntriesAll()) {
-            if (entry.getResourcePackName().equals(id)) entries.add(entry);
+        for (ResourcePackRepository.Entry entry : repository.getRepositoryEntries()) {
+            if (LegacyBuiltInPacks.isBuiltIn(entry)) entries.add(entry);
         }
-        if (entries.isEmpty() && !id.equals(MINECRAFT)) return;
+        int builtIn = entries.size();
+        for (ResourcePackRepository.Entry entry : repository.getRepositoryEntriesAll()) {
+            if (!LegacyBuiltInPacks.isBuiltIn(entry) && entry.getResourcePackName().equals(id)) entries.add(entry);
+        }
+        if (entries.size() == builtIn && !id.equals(MINECRAFT)) return;
         repository.setRepositories(entries);
         minecraft.gameSettings.resourcePacks.clear();
         minecraft.gameSettings.incompatibleResourcePacks.clear();

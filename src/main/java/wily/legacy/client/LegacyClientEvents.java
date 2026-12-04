@@ -396,6 +396,7 @@ public class LegacyClientEvents {
 
     @SubscribeEvent
     public void onDrawScreen(GuiScreenEvent.DrawScreenEvent.Post event) {
+        LegacySounds.updateHover(event.getGui());
         float slide = LegacyTips.getSlideOffset(event.getGui());
         GlStateManager.pushMatrix();
         GlStateManager.translate(-slide, 0.0f, 0.0f);

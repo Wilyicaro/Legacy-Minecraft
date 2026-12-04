@@ -1,6 +1,7 @@
 package wily.legacy.client.gui;
 
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.LegacySounds;
 import java.util.function.DoubleUnaryOperator;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -54,7 +55,13 @@ public class LegacySlider extends LegacyWidget implements ControllerAdjustable {
         double position = MathHelper.clamp((mouseX - (x + 4)) / (double) (width - 8), 0.0, 1.0);
         if (position == value) return;
         value = onChange.applyAsDouble(position);
+        updateLabel();
+    }
+
+    private void updateLabel() {
+        String previous = displayString;
         displayString = label.get();
+        if (!displayString.equals(previous)) LegacySounds.play(LegacySounds.SCROLL);
     }
 
     @Override
@@ -90,7 +97,7 @@ public class LegacySlider extends LegacyWidget implements ControllerAdjustable {
             value = onChange.applyAsDouble(target);
             if (value != previous || target <= 0.0 || target >= 1.0) break;
         }
-        displayString = label.get();
+        updateLabel();
         return true;
     }
 }

@@ -13,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.GuiChat;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.GuiScreenBook;
@@ -31,6 +30,7 @@ import wily.legacy.Legacy4J;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.mixin.client.GuiScreenAccessor;
 import wily.legacy.mixin.client.GuiScreenBookAccessor;
+import wily.legacy.client.LegacySounds;
 
 public final class KeyboardOverlay {
     private static final int WIDTH = 385;
@@ -413,7 +413,7 @@ public final class KeyboardOverlay {
     }
 
     private void playSound(SoundEvent sound) {
-        minecraft.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(sound, 1.0f));
+        LegacySounds.play(sound);
     }
 
     private int[] getMouse() {

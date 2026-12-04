@@ -28,6 +28,10 @@ public final class LegacyOptions {
     public static int terrainFogEnd = 16;
     public static boolean unlinkMusicFromMasterVolume = true;
     public static int musicFrequency = 2;
+    public static boolean backSound = true;
+    public static boolean hoverFocusSound = false;
+    public static boolean inventoryHoverFocusSound = false;
+    public static boolean legacyResourcesAdded;
     public static boolean saveCache = true;
     public static boolean alwaysClearSaveCache;
     public static boolean autoSaveWhenPaused;
@@ -171,6 +175,10 @@ public final class LegacyOptions {
         terrainFogEnd = Math.max(2, Math.min(32, Integer.parseInt(properties.getProperty("terrainFogEnd", "16"))));
         unlinkMusicFromMasterVolume = Boolean.parseBoolean(properties.getProperty("unlinkMusicFromMasterVolume", "true"));
         musicFrequency = Math.max(0, Math.min(2, Integer.parseInt(properties.getProperty("musicFrequency", "2"))));
+        backSound = Boolean.parseBoolean(properties.getProperty("backSound", "true"));
+        hoverFocusSound = Boolean.parseBoolean(properties.getProperty("hoverFocusSound", "false"));
+        inventoryHoverFocusSound = Boolean.parseBoolean(properties.getProperty("inventoryHoverFocusSound", "false"));
+        legacyResourcesAdded = Boolean.parseBoolean(properties.getProperty("legacyResourcesAdded", "false"));
         saveCache = Boolean.parseBoolean(properties.getProperty("saveCache", "true"));
         alwaysClearSaveCache = Boolean.parseBoolean(properties.getProperty("alwaysClearSaveCache", "false"));
         autoSaveWhenPaused = Boolean.parseBoolean(properties.getProperty("autoSaveWhenPaused", "false"));
@@ -303,6 +311,10 @@ public final class LegacyOptions {
         properties.setProperty("terrainFogEnd", Integer.toString(terrainFogEnd));
         properties.setProperty("unlinkMusicFromMasterVolume", Boolean.toString(unlinkMusicFromMasterVolume));
         properties.setProperty("musicFrequency", Integer.toString(musicFrequency));
+        properties.setProperty("backSound", Boolean.toString(backSound));
+        properties.setProperty("hoverFocusSound", Boolean.toString(hoverFocusSound));
+        properties.setProperty("inventoryHoverFocusSound", Boolean.toString(inventoryHoverFocusSound));
+        properties.setProperty("legacyResourcesAdded", Boolean.toString(legacyResourcesAdded));
         properties.setProperty("saveCache", Boolean.toString(saveCache));
         properties.setProperty("alwaysClearSaveCache", Boolean.toString(alwaysClearSaveCache));
         properties.setProperty("autoSaveWhenPaused", Boolean.toString(autoSaveWhenPaused));

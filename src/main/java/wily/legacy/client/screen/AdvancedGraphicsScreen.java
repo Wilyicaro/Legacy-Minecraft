@@ -1,5 +1,6 @@
 package wily.legacy.client.screen;
 
+import wily.legacy.client.LegacyBuiltInPacks;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.TickBox;
@@ -17,6 +18,7 @@ public class AdvancedGraphicsScreen extends LegacyOptionsScreen {
     @Override
     protected void addOptions() {
         GameSettings settings = mc.gameSettings;
+        options.add(new TickBox(I18n.format("legacy.builtin.legacy_resources"), LegacyBuiltInPacks::isLegacyResourcesEnabled, () -> LegacyBuiltInPacks.setLegacyResourcesEnabled(!LegacyBuiltInPacks.isLegacyResourcesEnabled())));
         options.add(LegacySlider.ofCycle(settings, Options.RENDER_CLOUDS, 3, () -> settings.clouds));
         options.add(LegacySlider.of(settings, Options.GAMMA));
         options.add(LegacySlider.ofCycle(settings, Options.AMBIENT_OCCLUSION, 3, () -> settings.ambientOcclusion));
@@ -58,5 +60,11 @@ public class AdvancedGraphicsScreen extends LegacyOptionsScreen {
         options.add(LegacySlider.ofInt(2, () -> settings.renderDistanceChunks, LegacyOptions::getTerrainFogStart, value -> LegacyOptions.terrainFogStart = value, () -> I18n.format("legacy.options.terrainFogStart") + ": " + I18n.format("options.chunks", LegacyOptions.getTerrainFogStart())).enabledWhen(() -> LegacyOptions.overrideTerrainFogStart));
         options.add(new TickBox(I18n.format("legacy.options.overrideTerrainFogEnd"), () -> LegacyOptions.overrideTerrainFogEnd, () -> LegacyOptions.overrideTerrainFogEnd = !LegacyOptions.overrideTerrainFogEnd));
         options.add(LegacySlider.ofInt(2, () -> 32, () -> LegacyOptions.terrainFogEnd, value -> LegacyOptions.terrainFogEnd = value, () -> I18n.format("legacy.options.terrainFogEnd") + ": " + I18n.format("options.chunks", LegacyOptions.terrainFogEnd)).enabledWhen(() -> LegacyOptions.overrideTerrainFogEnd));
+    }
+
+    @Override
+    public void onGuiClosed() {
+        super.onGuiClosed();
+        LegacyBuiltInPacks.applyChanges();
     }
 }

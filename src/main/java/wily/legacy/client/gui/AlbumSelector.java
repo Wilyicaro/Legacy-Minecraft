@@ -11,6 +11,7 @@ import wily.legacy.client.LegacyAlbums.Album;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.control.ControllerAdjustable;
+import wily.legacy.client.LegacySounds;
 
 public class AlbumSelector extends LegacyWidget implements ControllerAdjustable {
     private static final ResourceLocation PACK_HIGHLIGHTED = new ResourceLocation("legacy", "textures/gui/widget/pack_highlighted.png");
@@ -109,7 +110,9 @@ public class AlbumSelector extends LegacyWidget implements ControllerAdjustable 
 
     @Override
     public boolean adjust(int direction) {
+        int previous = scroll;
         scroll(direction);
+        if (scroll != previous) LegacySounds.play(LegacySounds.SCROLL);
         return true;
     }
 }

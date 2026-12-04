@@ -15,11 +15,11 @@ public class LegacyPauseScreen extends LegacyMenuScreen {
     @Override
     protected void addMenuButtons() {
         addMenuButton("menu.returnToGame", () -> null);
-        addMenuButton("legacy.menu.help_and_options", () -> new HelpAndOptionsScreen(this));
+        addMenuButton("menu.options", () -> new HelpAndOptionsScreen(this));
         addMenuButton("legacy.menu.leaderboards", () -> new GlobalLeaderboardsScreen(this));
         addMenuButton("gui.advancements", () -> new GuiScreenAdvancements(mc.player.connection.getAdvancementManager()));
         if (mc.isSingleplayer() && !mc.isDemo() && !mc.world.getWorldInfo().isHardcoreModeEnabled()) addMenuButton("legacy.menu.save", () -> LegacyConfirmationScreen.confirm(this, I18n.format("legacy.menu.save"), I18n.format("legacy.menu.save_message"), this::saveGame));
-        addMenuButton("legacy.menu.exit_game", () -> new ExitConfirmationScreen(this));
+        addMenuButton("menu.quit", () -> new ExitConfirmationScreen(this));
     }
 
     private void saveGame() {

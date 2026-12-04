@@ -39,7 +39,7 @@ public abstract class GuiGameOverMixin extends GuiScreen implements ControlToolt
         buttonList.clear();
         enableButtonsTimer = 0;
         buttonList.add(new GuiButton(0, width / 2 - 100, height / 2 + 20, I18n.format(mc.world.getWorldInfo().isHardcoreModeEnabled() ? "deathScreen.spectate" : "deathScreen.respawn")));
-        buttonList.add(new GuiButton(1, width / 2 - 100, height / 2 + 45, I18n.format("legacy.menu.exit_game")));
+        buttonList.add(new GuiButton(1, width / 2 - 100, height / 2 + 45, I18n.format("menu.quit")));
         for (GuiButton button : buttonList) button.enabled = false;
     }
 

@@ -30,6 +30,7 @@
   "client": [
     "client.AdvancementToastMixin",
     "client.BlockFluidRendererMixin",
+    "client.BlockModelShapesMixin",
     "client.BlockRendererDispatcherMixin",
     "client.ChatGuiMixin",
     "client.ClientAdvancementManagerAccessor",
@@ -91,11 +92,14 @@
     "client.RenderItemMixin",
     "client.RenderLivingBaseMixin",
     "client.RenderMixin",
+    "client.ResourcePackRepositoryEntryAccessor",
+    "client.ResourcePackRepositoryMixin",
     "client.ScaledResolutionMixin",
     "client.SoundHandlerAccessor",
     "client.SoundHandlerMixin",
     "client.SoundManagerMixin",
     "client.SplashProgressMixin",
+    "client.TextureMapMixin",
     "client.TextureUtilMixin"
   ],
   "server": [],

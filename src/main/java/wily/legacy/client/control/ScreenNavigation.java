@@ -24,6 +24,7 @@ import wily.legacy.client.LegacyTips;
 import wily.legacy.client.gui.LegacySlotDisplay;
 import wily.legacy.mixin.client.GuiContainerAccessor;
 import wily.legacy.mixin.client.GuiScreenAccessor;
+import wily.legacy.client.LegacySounds;
 
 final class ScreenNavigation {
     private static final double MINIMUM_SPEED = 0.04;
@@ -331,6 +332,7 @@ final class ScreenNavigation {
         if (keyNavigation || targets.isEmpty()) return key(direction.key);
         if (focused == null) {
             focused = targets.get(0);
+            LegacySounds.playFocus();
             return false;
         }
         if (direction.dx != 0 && focused instanceof ControllerAdjustable && ((ControllerAdjustable) focused).adjust(direction.dx)) return false;
@@ -338,6 +340,7 @@ final class ScreenNavigation {
         while (next == null && direction.dy != 0 && controllerScreen != null && controllerScreen.scrollList(direction.dy)) next = find(focused, direction, getTargets());
         if (next != null) {
             focused = next;
+            LegacySounds.playFocus();
             return false;
         }
         return key(direction.key);

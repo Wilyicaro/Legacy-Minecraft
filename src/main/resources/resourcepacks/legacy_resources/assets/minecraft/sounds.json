@@ -1,0 +1,28 @@
+{
+  "ui.button.click": {
+    "replace": true,
+    "sounds": [
+      "random/click_stereo"
+    ]
+  },
+  "entity.horse.ambient": {
+    "replace": true,
+    "sounds": [
+      "mob/horse/idle1",
+      "mob/horse/idle2",
+      "mob/horse/idle3",
+      "mob/horse/idle4"
+    ],
+    "subtitle": "subtitles.entity.horse.ambient"
+  },
+  "entity.experience_orb.pickup": {
+    "replace": true,
+    "sounds": [
+      {
+        "name": "random/orb",
+        "pitch": 2.0
+      }
+    ],
+    "subtitle": "subtitles.entity.experience_orb.pickup"
+  }
+}

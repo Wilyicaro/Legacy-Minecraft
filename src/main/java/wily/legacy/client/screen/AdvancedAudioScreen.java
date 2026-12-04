@@ -17,6 +17,9 @@ public class AdvancedAudioScreen extends LegacyOptionsScreen {
 
     @Override
     protected void addOptions() {
+        options.add(new TickBox(I18n.format("legacy.options.backSound"), () -> LegacyOptions.backSound, () -> LegacyOptions.backSound = !LegacyOptions.backSound));
+        options.add(new TickBox(I18n.format("legacy.options.hoverFocusSound"), () -> LegacyOptions.hoverFocusSound, () -> LegacyOptions.hoverFocusSound = !LegacyOptions.hoverFocusSound));
+        options.add(new TickBox(I18n.format("legacy.options.inventoryHoverFocusSound"), () -> LegacyOptions.inventoryHoverFocusSound, () -> LegacyOptions.inventoryHoverFocusSound = !LegacyOptions.inventoryHoverFocusSound));
         options.add(new TickBox(I18n.format("legacy.options.unlinkMusicFromMasterVolume"), () -> LegacyOptions.unlinkMusicFromMasterVolume, () -> {
             LegacyOptions.unlinkMusicFromMasterVolume = !LegacyOptions.unlinkMusicFromMasterVolume;
             mc.getSoundHandler().setSoundLevel(SoundCategory.MASTER, mc.gameSettings.getSoundLevel(SoundCategory.MASTER));

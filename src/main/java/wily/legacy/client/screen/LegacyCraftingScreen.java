@@ -41,6 +41,7 @@ import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.LegacyTip;
 import wily.legacy.client.control.ControlTooltips;
 import wily.legacy.client.control.ControllerScreen;
+import wily.legacy.client.LegacySounds;
 
 public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.Provider, LegacyTips.HoveredItem, LegacyTips.Slidable, ControllerScreen {
     private static final ResourceLocation ICON_HOLDER = sprite("container/icon_holder");
@@ -60,8 +61,8 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
     private static final ResourceLocation LOW_TAB = sprite("tiles/low_tab");
     private static final ResourceLocation[] BIG_HIGH_TABS = {sprite("tiles/big_high_tab_left"), sprite("tiles/big_high_tab_middle"), sprite("tiles/big_high_tab_right")};
     private static final ResourceLocation BIG_LOW_TAB = sprite("tiles/big_low_tab");
-    private static final SoundEvent FOCUS = new SoundEvent(new ResourceLocation("legacy", "random.focus"));
-    private static final SoundEvent CRAFT_FAIL = new SoundEvent(new ResourceLocation("legacy", "random.craft_fail"));
+    private static final SoundEvent FOCUS = LegacySounds.FOCUS;
+    private static final SoundEvent CRAFT_FAIL = LegacySounds.CRAFT_FAIL;
     private static final Layout HD = Layout.hd();
     private static final Layout SD = Layout.sd();
     private static final int MAX_TABS = 7;
@@ -389,7 +390,8 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
     }
 
     private void playSound(SoundEvent sound) {
-        mc.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(sound, 1.0f));
+        if (sound == SoundEvents.UI_BUTTON_CLICK) mc.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(sound, 1.0f));
+        else LegacySounds.play(sound, sound == FOCUS);
     }
 
     private static boolean isOver(int mouseX, int mouseY, float x, float y, int width, int height) {

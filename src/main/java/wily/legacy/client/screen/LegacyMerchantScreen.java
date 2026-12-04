@@ -36,6 +36,7 @@ import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.control.ControlTooltips;
 import wily.legacy.client.control.ControllerScreen;
+import wily.legacy.client.LegacySounds;
 
 public class LegacyMerchantScreen extends GuiMerchant implements ControlTooltips.Provider, LegacyTips.HoveredItem, ControllerScreen {
     private static final ResourceLocation ICON_HOLDER = sprite("container/icon_holder");
@@ -51,8 +52,8 @@ public class LegacyMerchantScreen extends GuiMerchant implements ControlTooltips
     private static final ResourceLocation SELECT_ICON_HIGHLIGHT_SMALL = sprite("container/select_icon_highlight_small");
     private static final ResourceLocation SCROLL_LEFT = sprite("widget/scroll_left");
     private static final ResourceLocation SCROLL_RIGHT = sprite("widget/scroll_right");
-    private static final SoundEvent FOCUS = new SoundEvent(new ResourceLocation("legacy", "random.focus"));
-    private static final SoundEvent CRAFT_FAIL = new SoundEvent(new ResourceLocation("legacy", "random.craft_fail"));
+    private static final SoundEvent FOCUS = LegacySounds.FOCUS;
+    private static final SoundEvent CRAFT_FAIL = LegacySounds.CRAFT_FAIL;
     private static final Layout HD = Layout.hd();
     private static final Layout SD = Layout.sd();
     private static final int MAX_BUTTONS = 10;
@@ -241,7 +242,8 @@ public class LegacyMerchantScreen extends GuiMerchant implements ControlTooltips
     }
 
     private void playSound(SoundEvent sound) {
-        mc.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(sound, 1.0f));
+        if (sound == SoundEvents.UI_BUTTON_CLICK) mc.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(sound, 1.0f));
+        else LegacySounds.play(sound, sound == FOCUS);
     }
 
     private static boolean isOver(int mouseX, int mouseY, float x, float y, float width, float height) {

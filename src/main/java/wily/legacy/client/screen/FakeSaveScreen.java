@@ -1,16 +1,13 @@
 package wily.legacy.client.screen;
 
 import javax.annotation.Nullable;
-import net.minecraft.client.audio.PositionedSoundRecord;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.resources.I18n;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.SoundEvent;
 import wily.legacy.client.LegacyAutosave;
 import wily.legacy.client.LegacyLoading;
+import wily.legacy.client.LegacySounds;
 
 public class FakeSaveScreen extends GuiScreen {
-    private static final SoundEvent BACK = new SoundEvent(new ResourceLocation("legacy", "random.back"));
     private final String header;
     private final GuiScreen next;
     private int progress;
@@ -33,7 +30,7 @@ public class FakeSaveScreen extends GuiScreen {
             finalizingTicks--;
         } else {
             mc.displayGuiScreen(next);
-            mc.getSoundHandler().playSound(PositionedSoundRecord.getMasterRecord(BACK, 1.0f));
+            LegacySounds.playBack();
             LegacyAutosave.showIndicator();
         }
     }

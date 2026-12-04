@@ -22,6 +22,7 @@ public final class Legacy4JClient {
 
 	public static void preInit() {
 		MinecraftForge.EVENT_BUS.register(new LegacyClientEvents());
+		MinecraftForge.EVENT_BUS.register(LegacyPackTextures.class);
 		ClientRegistry.registerKeyBinding(keyCrafting);
 		ClientRegistry.registerKeyBinding(keyHostOptions);
 		ClientRegistry.registerKeyBinding(keyCycleHeldLeft);

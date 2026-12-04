@@ -1,0 +1,10 @@
+menu.options=Ajuda e Opções
+menu.quit=Sair do Jogo
+menu.returnToGame=Continuar Jogo
+options.language=Linguagens
+soundCategory.master=Som
+key.attack=Ação
+key.use=Usar
+key.inventory=Inventário
+connect.connecting=Conectando
+disconnect.quitting=Saindo do Jogo

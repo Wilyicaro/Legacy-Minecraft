@@ -24,6 +24,7 @@ import org.lwjgl.opengl.Display;
 import wily.legacy.Legacy4J;
 import wily.legacy.client.LegacyClientEvents;
 import wily.legacy.client.LegacyOptions;
+import wily.legacy.client.LegacySounds;
 import wily.legacy.client.ScreenshotToast;
 import wily.legacy.client.screen.LegacyPauseScreen;
 import wily.legacy.mixin.client.GuiScreenAccessor;
@@ -280,6 +281,7 @@ public final class ControllerManager {
     public static void simulateScreenKey(GuiScreen screen, int key) {
         try {
             ((GuiScreenAccessor) screen).legacy$keyTyped('\0', key);
+            LegacySounds.afterKey(screen, key);
         } catch (IOException exception) {
             Legacy4J.LOGGER.warn("Failed to simulate key {}", key, exception);
         }
