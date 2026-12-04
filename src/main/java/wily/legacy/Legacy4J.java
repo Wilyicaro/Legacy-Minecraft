@@ -12,6 +12,7 @@ import wily.legacy.entity.LegacyTrustEvents;
 import wily.legacy.entity.PlayerIdentifiers;
 import wily.legacy.mobcaps.LegacyMobCaps;
 import wily.legacy.network.ClientAdvancementsMessage;
+import wily.legacy.network.OffhandLimitsMessage;
 
 @Mod(modid = Legacy4J.MOD_ID, name = "Legacy4J", version = "0.1.0", dependencies = "required-after:mixinbooter", acceptableRemoteVersions = "*")
 public class Legacy4J {
@@ -26,6 +27,7 @@ public class Legacy4J {
         MinecraftForge.EVENT_BUS.register(LegacyOffhand.class);
         PlayerIdentifiers.init();
         ClientAdvancementsMessage.init();
+        OffhandLimitsMessage.init();
         if (event.getSide().isClient()) Legacy4JClient.preInit();
     }
 

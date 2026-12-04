@@ -23,6 +23,6 @@ public abstract class SlotMixin {
 
     @Inject(method = "isItemValid", at = @At("HEAD"), cancellable = true)
     private void legacy$limitOffhand(ItemStack stack, CallbackInfoReturnable<Boolean> cir) {
-        if (inventory instanceof InventoryPlayer && getSlotIndex() == 40 && LegacyOffhand.isBlocked(stack, ((InventoryPlayer) inventory).player)) cir.setReturnValue(false);
+        if (inventory instanceof InventoryPlayer && getSlotIndex() == 40 && LegacyOffhand.rejectsSlot(stack, ((InventoryPlayer) inventory).player)) cir.setReturnValue(false);
     }
 }
