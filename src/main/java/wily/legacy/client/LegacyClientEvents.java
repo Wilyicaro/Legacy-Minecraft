@@ -87,6 +87,18 @@ public class LegacyClientEvents {
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
+    public void onRenderCrosshairPre(RenderGameOverlayEvent.Pre event) {
+        if (event.getType() != RenderGameOverlayEvent.ElementType.CROSSHAIRS) return;
+        float centerX = event.getResolution().getScaledWidth() / 2 + 0.5f;
+        float centerY = event.getResolution().getScaledHeight() / 2 + 0.5f;
+        float scale = LegacyOptions.getHUDScale();
+        GlStateManager.pushMatrix();
+        GlStateManager.translate(centerX, centerY, 0.0f);
+        GlStateManager.scale(scale, scale, 1.0f);
+        GlStateManager.translate(-centerX, -centerY, 0.0f);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public void onRenderFadedPre(RenderGameOverlayEvent.Pre event) {
         if (!isFaded(event.getType())) return;
         float opacity = getHUDOpacity();
@@ -107,7 +119,7 @@ public class LegacyClientEvents {
 
     @SubscribeEvent
     public void onRenderElementPost(RenderGameOverlayEvent.Post event) {
-        if (RAISED.contains(event.getType())) GlStateManager.popMatrix();
+        if (RAISED.contains(event.getType()) || event.getType() == RenderGameOverlayEvent.ElementType.CROSSHAIRS) GlStateManager.popMatrix();
     }
 
     private static boolean isFaded(RenderGameOverlayEvent.ElementType type) {

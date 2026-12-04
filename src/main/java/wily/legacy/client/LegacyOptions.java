@@ -53,6 +53,7 @@ public final class LegacyOptions {
     public static boolean skipIntro = false;
     public static boolean skipInitialSaveWarning = false;
     public static boolean legacyLoadingAndConnecting = true;
+	public static boolean invertedCrosshair = false;
 	public static boolean legacyAdvancements = true;
 	public static boolean legacyPotionsBar = true;
 	public static boolean legacyBossBars = true;
@@ -200,6 +201,7 @@ public final class LegacyOptions {
         skipInitialSaveWarning = Boolean.parseBoolean(properties.getProperty("skipInitialSaveWarning", "false"));
         skipIntro = Boolean.parseBoolean(properties.getProperty("skipIntro", "false"));
         legacyLoadingAndConnecting = Boolean.parseBoolean(properties.getProperty("legacyLoadingAndConnecting", "true"));
+		invertedCrosshair = Boolean.parseBoolean(properties.getProperty("invertedCrosshair", "false"));
 		legacyAdvancements = Boolean.parseBoolean(properties.getProperty("legacyAdvancements", "true"));
 		legacyPotionsBar = Boolean.parseBoolean(properties.getProperty("legacyPotionsBar", "true"));
 		legacyBossBars = Boolean.parseBoolean(properties.getProperty("legacyBossBars", "true"));
@@ -336,6 +338,7 @@ public final class LegacyOptions {
         properties.setProperty("skipInitialSaveWarning", Boolean.toString(skipInitialSaveWarning));
         properties.setProperty("skipIntro", Boolean.toString(skipIntro));
         properties.setProperty("legacyLoadingAndConnecting", Boolean.toString(legacyLoadingAndConnecting));
+		properties.setProperty("invertedCrosshair", Boolean.toString(invertedCrosshair));
 		properties.setProperty("legacyAdvancements", Boolean.toString(legacyAdvancements));
 		properties.setProperty("legacyPotionsBar", Boolean.toString(legacyPotionsBar));
 		properties.setProperty("legacyBossBars", Boolean.toString(legacyBossBars));

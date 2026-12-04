@@ -33,6 +33,7 @@ public class AdvancedUserInterfaceScreen extends LegacyOptionsScreen {
         options.add(new TickBox(I18n.format("legacy.options.legacyLoadingAndConnecting"), () -> LegacyOptions.legacyLoadingAndConnecting, () -> LegacyOptions.legacyLoadingAndConnecting = !LegacyOptions.legacyLoadingAndConnecting));
         options.add(new TickBox(I18n.format("legacy.options.fakeAutosaveScreen"), () -> LegacyOptions.fakeAutosaveScreen, () -> LegacyOptions.fakeAutosaveScreen = !LegacyOptions.fakeAutosaveScreen));
         options.add(new TickBox(I18n.format("legacy.options.fakeManualSaveScreen"), () -> LegacyOptions.fakeManualSaveScreen, () -> LegacyOptions.fakeManualSaveScreen = !LegacyOptions.fakeManualSaveScreen));
+		options.add(new TickBox(I18n.format("legacy.options.invertedCrosshair"), () -> LegacyOptions.invertedCrosshair, () -> LegacyOptions.invertedCrosshair = !LegacyOptions.invertedCrosshair));
 		options.add(new TickBox(I18n.format("legacy.options.legacyAdvancements"), () -> LegacyOptions.legacyAdvancements, () -> LegacyOptions.legacyAdvancements = !LegacyOptions.legacyAdvancements));
 		options.add(new TickBox(I18n.format("legacy.options.legacyPotionsBar"), () -> LegacyOptions.legacyPotionsBar, () -> LegacyOptions.legacyPotionsBar = !LegacyOptions.legacyPotionsBar));
 		options.add(new TickBox(I18n.format("legacy.options.legacyBossBars"), () -> LegacyOptions.legacyBossBars, () -> LegacyOptions.legacyBossBars = !LegacyOptions.legacyBossBars));
