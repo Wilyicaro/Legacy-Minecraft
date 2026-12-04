@@ -10,6 +10,7 @@
     "EntityPlayerMPMixin",
     "EntityPlayerMixin",
     "EntityVillagerMixin",
+    "ItemMapMixin",
     "NetHandlerPlayServerMixin",
     "PlayerInteractionManagerMixin",
     "SlotMixin",
