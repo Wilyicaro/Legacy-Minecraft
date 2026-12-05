@@ -2,6 +2,7 @@ package wily.legacy.init;
 
 import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.datafixers.util.Either;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
 import net.minecraft.client.Minecraft;
@@ -36,6 +37,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
@@ -58,6 +60,7 @@ import wily.factoryapi.base.client.UIAccessor;
 import wily.factoryapi.base.client.UIDefinition;
 import wily.factoryapi.base.client.UIDefinitionManager;
 import wily.factoryapi.util.DynamicUtil;
+import wily.legacy.Legacy4JClient;
 import wily.legacy.client.control.navigation.LegacyMenuAccess;
 import wily.legacy.client.screen.*;
 import wily.legacy.client.control.navigation.LegacySlotDisplay;
@@ -68,6 +71,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 public class LegacyUIElementTypes {
@@ -334,7 +338,22 @@ public class LegacyUIElementTypes {
         return dynamic.asListOpt(d -> d).result().map(items -> UIDefinition.createBeforeInit(a -> {
             ItemStack[] stacks = items.stream().map(LegacyUIElementTypes::parseStack).toArray(ItemStack[]::new);
             a.putStaticElement(field, new SimpleContainer(stacks));
-        })).orElse(null);
+        })).orElseGet(() -> dynamic.get("type").flatMap(Dynamic::asString).map(b -> {
+			if (b.equals("creative_inventory_tab")) {
+				return dynamic.get("tab").flatMap(Dynamic::asString).map(d -> fakeContainerUsingCreativeInventory(field, d));
+			} else if (b.equals("legacy_creative_tab_listing")) {
+				return dynamic.get("tab").flatMap(Dynamic::asString).map(d -> fakeContainerUsingLegacyCreativeInventoryListing(field, d));
+			}
+			return DataResult.<UIDefinition>error(() -> "type" + b + " unknown");
+		}).result().flatMap(DataResult::result).orElse(null));
+    }
+
+    private static UIDefinition fakeContainerUsingCreativeInventory(String field, String tab) {
+        return UIDefinition.createBeforeInit(a -> a.putStaticElement(field, new SimpleContainer(BuiltInRegistries.CREATIVE_MODE_TAB.getValue(Identifier.parse(tab)) instanceof CreativeModeTab creativeModeTab ? creativeModeTab.getDisplayItems().toArray(ItemStack[]::new) : new ItemStack[0])));
+    }
+
+    private static UIDefinition fakeContainerUsingLegacyCreativeInventoryListing(String field, String tab) {
+        return UIDefinition.createBeforeInit(a -> a.putStaticElement(field, new SimpleContainer(Legacy4JClient.legacyCreativeListingManager.map().get(Identifier.parse(tab)).displayItems().stream().filter(ArbitrarySupplier::isPresent).map(Supplier::get).toArray(ItemStack[]::new))));
     }
 
     private static UIDefinition parseFakeItem(String field, Dynamic<?> dynamic) {
