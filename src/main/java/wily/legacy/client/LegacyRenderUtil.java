@@ -176,12 +176,16 @@ public final class LegacyRenderUtil {
     }
 
     public static void drawOutlinedString(FontRenderer font, String text, float outline) {
+        drawOutlinedString(font, text, 0.0f, 0.0f, 0xFFFFFFFF, 0xFF000000, outline);
+    }
+
+    public static void drawOutlinedString(FontRenderer font, String text, float textX, float textY, int color, int outlineColor, float outline) {
         for (int x = -1; x <= 1; x++) {
             for (int y = -1; y <= 1; y++) {
-                if (x != 0 || y != 0) font.drawString(text, x * outline, y * outline, 0xFF000000, false);
+                if (x != 0 || y != 0) font.drawString(text, textX + x * outline, textY + y * outline, outlineColor, false);
             }
         }
-        font.drawString(text, 0.0f, 0.0f, 0xFFFFFFFF, false);
+        font.drawString(text, textX, textY, color, false);
     }
 
     public static void drawAutoSavingIcon(int x, int y) {
