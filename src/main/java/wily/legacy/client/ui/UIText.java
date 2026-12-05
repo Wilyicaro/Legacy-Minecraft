@@ -7,6 +7,7 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
@@ -50,7 +51,7 @@ public final class UIText {
         String text = builder.toString().replace("\\n", "\n").replace("\r", "");
         if (text.contains(FOOD)) {
             char placeholder = (char) (FIRST_ICON + icons.size());
-            icons.add(new Icon(Collections.singletonList(UISprites.get("hud/food_full")), 9, -1));
+            icons.add(new Icon(Arrays.asList(UISprites.get("hud/food_empty"), UISprites.get("hud/food_full")), 9, -1, true));
             text = text.replace(FOOD, String.valueOf(placeholder));
         }
         return new UIText(text, icons, font[0]);
@@ -192,7 +193,7 @@ public final class UIText {
 
     public UIText withIconSize(int size) {
         List<Icon> resized = new ArrayList<>();
-        for (Icon icon : icons) resized.add(new Icon(icon.parts, size, (8 - size) / 2));
+        for (Icon icon : icons) resized.add(new Icon(icon.parts, size, (8 - size) / 2, icon.layered));
         return new UIText(text, resized, font);
     }
 
@@ -279,22 +280,28 @@ public final class UIText {
         private final List<UISprites.Sprite> parts;
         private final int size;
         private final int yOffset;
+        private final boolean layered;
 
         private Icon(List<UISprites.Sprite> parts, int size, int yOffset) {
+            this(parts, size, yOffset, false);
+        }
+
+        private Icon(List<UISprites.Sprite> parts, int size, int yOffset, boolean layered) {
             this.parts = parts;
             this.size = size;
             this.yOffset = yOffset;
+            this.layered = layered;
         }
 
         private int width() {
-            return parts.size() * size + Math.max(0, parts.size() - 1);
+            return layered ? size : parts.size() * size + Math.max(0, parts.size() - 1);
         }
 
         private void draw(float x, float y, float alpha) {
             GlStateManager.enableBlend();
             GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
             GlStateManager.color(1.0f, 1.0f, 1.0f, alpha);
-            for (int i = 0; i < parts.size(); i++) parts.get(i).draw(x + i * (size + 1), y + yOffset, size, size);
+            for (int i = 0; i < parts.size(); i++) parts.get(i).draw(layered ? x : x + i * (size + 1), y + yOffset, size, size);
             GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
         }
     }
