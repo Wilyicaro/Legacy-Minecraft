@@ -16,6 +16,7 @@ import org.lwjgl.input.Mouse;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyRenderUtil;
 import wily.legacy.client.WorldOptions;
+import wily.legacy.entity.LegacyStarterMap;
 import wily.legacy.client.gui.LegacySlider;
 import wily.legacy.client.gui.LegacyTabList;
 import wily.legacy.client.gui.LegacyWidget;
@@ -93,6 +94,7 @@ public class WorldMoreOptionsScreen extends GuiScreen implements ControlTooltips
         game.add(gameRule("mob_loot", "doMobLoot", () -> true));
         game.add(gameRule("tile_drops", "doTileDrops", () -> true));
         game.add(gameRule("natural_regeneration", "naturalRegeneration", () -> true));
+        game.add(gameRule("player_starting_map", LegacyStarterMap.RULE, () -> true));
     }
 
     private LegacyWidget gameRule(String name, String rule, BooleanSupplier enabled) {

@@ -8,6 +8,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import wily.legacy.client.Legacy4JClient;
 import wily.legacy.entity.LegacyOffhand;
+import wily.legacy.entity.LegacyStarterMap;
 import wily.legacy.entity.LegacyTrustEvents;
 import wily.legacy.entity.PlayerIdentifiers;
 import wily.legacy.mobcaps.LegacyMobCaps;
@@ -25,6 +26,7 @@ public class Legacy4J {
         MinecraftForge.EVENT_BUS.register(new LegacyTrustEvents());
         MinecraftForge.EVENT_BUS.register(LegacyMobCaps.class);
         MinecraftForge.EVENT_BUS.register(LegacyOffhand.class);
+        MinecraftForge.EVENT_BUS.register(LegacyStarterMap.class);
         PlayerIdentifiers.init();
         ClientAdvancementsMessage.init();
         OffhandLimitsMessage.init();

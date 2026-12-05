@@ -61,6 +61,7 @@ legacy.gamerule.mob_griefing=Mob Griefing
 legacy.gamerule.mob_loot=Mob Loot
 legacy.gamerule.tile_drops=Tile Drops
 legacy.gamerule.natural_regeneration=Natural Regeneration
+legacy.gamerule.player_starting_map=Starter Map
 legacy.key.host_options=Host Options
 legacy.menu.host_options=Host Options
 legacy.menu.host_options.set_day=Set Day

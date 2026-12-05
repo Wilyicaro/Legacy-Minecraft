@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 public class WorldOptions {
-    public static final String[] GAME_RULES = {"doFireTick", "doDaylightCycle", "doWeatherCycle", "keepInventory", "doMobSpawning", "mobGriefing", "doMobLoot", "doTileDrops", "naturalRegeneration"};
+    public static final String[] GAME_RULES = {"doFireTick", "doDaylightCycle", "doWeatherCycle", "keepInventory", "doMobSpawning", "mobGriefing", "doMobLoot", "doTileDrops", "naturalRegeneration", "legacyStarterMap"};
     public final Map<String, Boolean> gameRules = new LinkedHashMap<>();
     public String seed = "";
     public boolean amplified;
