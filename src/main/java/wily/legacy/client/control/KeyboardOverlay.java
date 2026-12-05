@@ -478,7 +478,7 @@ public final class KeyboardOverlay {
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
         int bindingOffset = 0;
         if (key.binding != null && ControllerManager.getInstance().isConnected()) {
-            LegacyRenderUtil.blit(ControlTooltips.glyph(key.binding), key.x + 2, key.y + (key.height - 13) / 2, 13, 13);
+            LegacyRenderUtil.blit(ControlTooltips.glyph(key.binding, true), key.x + 2, key.y + (key.height - 13) / 2, 13, 13);
             bindingOffset = 15;
         }
         if (key.icon != null) {

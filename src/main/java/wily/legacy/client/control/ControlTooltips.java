@@ -260,7 +260,7 @@ public final class ControlTooltips {
             }
         }
         ResourceLocation[] sprites = new ResourceLocation[bindings.length];
-        for (int i = 0; i < bindings.length; i++) sprites[i] = glyph(bindings[i]);
+        for (int i = 0; i < bindings.length; i++) sprites[i] = glyph(bindings[i], true);
         return sprites;
     }
 
@@ -275,12 +275,16 @@ public final class ControlTooltips {
     }
 
     public static ResourceLocation glyph(ControllerBinding binding) {
+        return glyph(binding, false);
+    }
+
+    public static ResourceLocation glyph(ControllerBinding binding, boolean allowPressed) {
         String name = GLYPHS.get(binding);
         String set = ControllerManager.getInstance().getGlyphSet();
         String folder = LegacyOptions.getUIMode().isSD() ? "sd/" : LegacyOptions.getUIMode().isFHD() ? "" : "hd/";
         if (name == null) return glyphPath(set, "", "unknown");
         boolean stick = name.endsWith("_stick");
-        if (!stick && binding.state().pressed) {
+        if (allowPressed && !stick && binding.state().pressed) {
             ResourceLocation pressed = findGlyph(set, folder, name + "_pressed");
             if (pressed != null) return pressed;
         }
