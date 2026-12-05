@@ -15,6 +15,7 @@ import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.gui.toasts.SystemToast;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.client.settings.KeyBinding;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.ScreenShotHelper;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RayTraceResult;
@@ -44,6 +45,8 @@ public final class ControllerManager {
     private final ScreenNavigation navigation = new ScreenNavigation(minecraft);
     private final KeyboardOverlay keyboard = new KeyboardOverlay(minecraft);
     private final Set<KeyBinding> toggledKeys = Collections.newSetFromMap(new IdentityHashMap<>());
+    private boolean wasRiding;
+    private boolean sneakReleased;
 
     private ControllerManager() {
     }
@@ -220,11 +223,18 @@ public final class ControllerManager {
         if (screen instanceof ControllerScreen && ((ControllerScreen) screen).captureControllerInput()) return;
         if (screen != null) ScreenNavigation.blockDiagonalDpad();
         navigation.update(screen);
-        if (screen != null) return;
         if (minecraft.player == null) {
             toggledKeys.clear();
+            wasRiding = false;
             return;
         }
+        if (screen != null) {
+            if (!canToggleCrouch(minecraft.player)) toggledKeys.remove(minecraft.gameSettings.keyBindSneak);
+            return;
+        }
+        boolean riding = minecraft.player.isRiding();
+        if (wasRiding && !riding) releaseSneak();
+        wasRiding = riding;
         updateCamera();
         if (ControllerBinding.CAPTURE.state().justPressed) ScreenshotToast.handle(ScreenShotHelper.saveScreenshot(minecraft.gameDir, minecraft.displayWidth, minecraft.displayHeight, minecraft.getFramebuffer()));
         for (KeyBinding keyBinding : minecraft.gameSettings.keyBindings) {
@@ -236,16 +246,29 @@ public final class ControllerManager {
 
     private void applyKeyBinding(BindingState state, KeyBinding keyBinding) {
         KeyBindingAccessor accessor = (KeyBindingAccessor) keyBinding;
+        boolean sneak = keyBinding == minecraft.gameSettings.keyBindSneak;
+        if (sneak && sneakReleased) {
+            if (state.pressed) return;
+            sneakReleased = false;
+        }
+        boolean toggled = toggledKeys.contains(keyBinding);
         if (isToggle(keyBinding)) {
             if (state.justPressed) {
-                if (toggledKeys.add(keyBinding)) {
-                    accessor.legacy$setPressTime(accessor.legacy$getPressTime() + 1);
-                } else {
+                if (toggled) {
                     toggledKeys.remove(keyBinding);
                     accessor.legacy$setPressed(false);
+                } else {
+                    toggledKeys.add(keyBinding);
+                    accessor.legacy$setPressTime(accessor.legacy$getPressTime() + 1);
                 }
+            } else if (state.released && !toggled) {
+                accessor.legacy$setPressed(false);
             }
             if (toggledKeys.contains(keyBinding)) accessor.legacy$setPressed(true);
+            return;
+        }
+        if (toggled && sneak && LegacyOptions.controllerToggleCrouch && !state.released) {
+            accessor.legacy$setPressed(true);
             return;
         }
         if (toggledKeys.remove(keyBinding)) accessor.legacy$setPressed(false);
@@ -261,11 +284,27 @@ public final class ControllerManager {
 
     private boolean isToggle(KeyBinding keyBinding) {
         GameSettings settings = minecraft.gameSettings;
-        if (keyBinding == settings.keyBindSneak) return LegacyOptions.controllerToggleCrouch;
+        if (keyBinding == settings.keyBindSneak) return LegacyOptions.controllerToggleCrouch && canToggleCrouch(minecraft.player);
         if (keyBinding == settings.keyBindSprint) return LegacyOptions.controllerToggleSprint;
         if (keyBinding == settings.keyBindUseItem) return LegacyOptions.controllerToggleUse;
         if (keyBinding == settings.keyBindAttack) return LegacyOptions.controllerToggleAttack;
         return false;
+    }
+
+    public static boolean canToggleCrouch(EntityPlayer player) {
+        return player == null || !player.capabilities.isFlying && !player.isRiding() && (!player.isInWater() || player.onGround);
+    }
+
+    public boolean keepsCrouch(EntityPlayer player) {
+        return toggledKeys.contains(minecraft.gameSettings.keyBindSneak) && canToggleCrouch(player);
+    }
+
+    public void releaseSneak() {
+        KeyBinding sneak = minecraft.gameSettings.keyBindSneak;
+        toggledKeys.remove(sneak);
+        ((KeyBindingAccessor) sneak).legacy$setPressed(false);
+        ControllerBinding binding = ControllerMappings.get(sneak);
+        sneakReleased = binding != null && binding.state().pressed;
     }
 
     private void updateCamera() {

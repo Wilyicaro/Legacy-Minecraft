@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import wily.legacy.client.LegacyFlight;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LegacyShieldControls;
+import wily.legacy.client.control.ControllerManager;
 
 @Mixin(EntityPlayerSP.class)
 public abstract class EntityPlayerSPMixin extends AbstractClientPlayer {
@@ -62,6 +63,11 @@ public abstract class EntityPlayerSPMixin extends AbstractClientPlayer {
         double speed = capabilities.getFlySpeed() / 0.05f;
         double vertical = up ? getJumpUpwardsMotion() + legacy$getJumpBoost() : -0.57;
         move(MoverType.SELF, 0, vertical * speed, 0);
+    }
+
+    @Inject(method = "onLivingUpdate", at = @At(value = "FIELD", target = "Lnet/minecraft/entity/player/PlayerCapabilities;isFlying:Z", opcode = Opcodes.PUTFIELD, ordinal = 1, shift = At.Shift.AFTER))
+    private void legacy$releaseCrouchAfterFlightToggle(CallbackInfo ci) {
+        ControllerManager.getInstance().releaseSneak();
     }
 
     @Redirect(method = "onLivingUpdate", at = @At(value = "FIELD", target = "Lnet/minecraft/client/entity/EntityPlayerSP;onGround:Z", opcode = Opcodes.GETFIELD, ordinal = 2))
