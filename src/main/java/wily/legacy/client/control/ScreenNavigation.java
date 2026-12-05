@@ -232,21 +232,76 @@ final class ScreenNavigation {
     private void stepPointer(Direction direction, List<int[]> targets) {
         int[] position = getMousePosition();
         int[] from = targetAt(targets, position);
+        int skip = from == null ? -1 : targets.indexOf(from);
         if (from == null) from = new int[]{position[0], position[1], 1, 1};
-        int[] best = null;
-        double bestScore = Double.MAX_VALUE;
-        for (int[] target : targets) {
-            if (target == from) continue;
-            double primary = direction.dx != 0 ? (centerX(target) - centerX(from)) * direction.dx : (centerY(target) - centerY(from)) * direction.dy;
-            if (primary <= 0) continue;
-            double perpendicular = direction.dx != 0 ? gap(target[1], target[1] + target[3], from[1], from[1] + from[3]) : gap(target[0], target[0] + target[2], from[0], from[0] + from[2]);
-            double score = primary + perpendicular * 2;
-            if (score < bestScore) {
-                bestScore = score;
-                best = target;
+        int best = pick(from, direction.dx, direction.dy, targets, skip);
+        if (best >= 0) movePointerTo(centerX(targets.get(best)), centerY(targets.get(best)));
+    }
+
+    static int pick(int[] from, int dx, int dy, List<int[]> targets, int skip) {
+        boolean horizontal = dx != 0;
+        int sign = dx + dy;
+        int fromTrailing = edge(from, horizontal, -sign);
+        int fromLeading = edge(from, horizontal, sign);
+        int best = -1;
+        int bestEdge = 0;
+        int bestSide = 0;
+        for (int i = 0; i < targets.size(); i++) {
+            if (i == skip) continue;
+            int[] target = targets.get(i);
+            if (!overlaps(target, from, !horizontal)) continue;
+            int targetEdge = edge(target, horizontal, -sign);
+            boolean ahead = (targetEdge - fromTrailing) * sign > 0 || targetEdge == fromTrailing && (edge(target, horizontal, sign) - fromLeading) * sign > 0;
+            if (!ahead) continue;
+            int side = horizontal ? target[1] : target[0];
+            if (best < 0 || targetEdge * sign < bestEdge * sign || targetEdge == bestEdge && side < bestSide) {
+                best = i;
+                bestEdge = targetEdge;
+                bestSide = side;
             }
         }
-        if (best != null) movePointerTo(centerX(best), centerY(best));
+        if (best >= 0) return best;
+        double fromCross = horizontal ? from[1] + from[3] / 2.0 : from[0] + from[2] / 2.0;
+        double bestDistance = Double.MAX_VALUE;
+        for (int i = 0; i < targets.size(); i++) {
+            if (i == skip) continue;
+            int[] target = targets.get(i);
+            int along = (edge(target, horizontal, -sign) - fromLeading) * sign;
+            if (along <= 0) continue;
+            double cross = (horizontal ? target[1] + target[3] / 2.0 : target[0] + target[2] / 2.0) - fromCross;
+            double distance = (double) along * along + cross * cross;
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    private static int edge(int[] bounds, boolean horizontal, int sign) {
+        int start = horizontal ? bounds[0] : bounds[1];
+        int size = horizontal ? bounds[2] : bounds[3];
+        return sign > 0 ? start + size - 1 : start;
+    }
+
+    private static boolean overlaps(int[] a, int[] b, boolean horizontal) {
+        return Math.max(edge(a, horizontal, -1), edge(b, horizontal, -1)) <= Math.min(edge(a, horizontal, 1), edge(b, horizontal, 1));
+    }
+
+    static void blockDiagonalDpad() {
+        boolean held = false;
+        int fresh = 0;
+        for (Direction direction : Direction.values()) {
+            BindingState state = direction.dpad.state();
+            if (!state.pressed || state.isBlocked()) continue;
+            if (state.justPressed) fresh++;
+            else held = true;
+        }
+        if (!held && fresh < 2) return;
+        for (Direction direction : Direction.values()) {
+            BindingState state = direction.dpad.state();
+            if (state.justPressed) state.block();
+        }
     }
 
     private void snapPointer(List<int[]> targets) {
@@ -347,24 +402,10 @@ final class ScreenNavigation {
     }
 
     private Object find(Object fromTarget, Direction direction, List<Object> targets) {
-        int[] from = bounds(fromTarget);
-        double fromX = from[0] + from[2] / 2.0;
-        double fromY = from[1] + from[3] / 2.0;
-        Object best = null;
-        double bestScore = Double.MAX_VALUE;
-        for (Object candidate : targets) {
-            if (candidate == fromTarget) continue;
-            int[] target = bounds(candidate);
-            double primary = direction.dx != 0 ? (target[0] + target[2] / 2.0 - fromX) * direction.dx : (target[1] + target[3] / 2.0 - fromY) * direction.dy;
-            if (primary <= 0) continue;
-            double perpendicular = direction.dx != 0 ? gap(target[1], target[1] + target[3], from[1], from[1] + from[3]) : gap(target[0], target[0] + target[2], from[0], from[0] + from[2]);
-            double score = primary + perpendicular * 2;
-            if (score < bestScore) {
-                bestScore = score;
-                best = candidate;
-            }
-        }
-        return best;
+        List<int[]> rects = new ArrayList<>();
+        for (Object target : targets) rects.add(bounds(target));
+        int best = pick(bounds(fromTarget), direction.dx, direction.dy, rects, targets.indexOf(fromTarget));
+        return best < 0 ? null : targets.get(best);
     }
 
     private static int[] bounds(Object target) {
@@ -378,12 +419,6 @@ final class ScreenNavigation {
 
     private static int[] center(int[] bounds) {
         return new int[]{bounds[0] + bounds[2] / 2, bounds[1] + bounds[3] / 2};
-    }
-
-    private static double gap(int min, int max, int otherMin, int otherMax) {
-        if (max <= otherMin) return otherMin - max;
-        if (otherMax <= min) return min - otherMax;
-        return 0;
     }
 
     private List<Object> getTargets() {

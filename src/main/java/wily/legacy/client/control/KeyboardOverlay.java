@@ -315,30 +315,10 @@ public final class KeyboardOverlay {
             focused = 0;
             return;
         }
-        Key from = keys.get(focused);
-        float fromX = from.x + from.width / 2.0f;
-        float fromY = from.y + from.height / 2.0f;
-        int best = -1;
-        float bestScore = Float.MAX_VALUE;
-        for (int i = 0; i < keys.size(); i++) {
-            Key target = keys.get(i);
-            if (target == from) continue;
-            float primary = dx != 0 ? (target.x + target.width / 2.0f - fromX) * dx : (target.y + target.height / 2.0f - fromY) * dy;
-            if (primary <= 0) continue;
-            float perpendicular = dx != 0 ? gap(target.y, target.y + target.height, from.y, from.y + from.height) : gap(target.x, target.x + target.width, from.x, from.x + from.width);
-            float score = primary + perpendicular * 2;
-            if (score < bestScore) {
-                bestScore = score;
-                best = i;
-            }
-        }
+        List<int[]> bounds = new ArrayList<>();
+        for (Key key : keys) bounds.add(new int[]{key.x, key.y, key.width, key.height});
+        int best = ScreenNavigation.pick(bounds.get(focused), dx, dy, bounds, focused);
         if (best >= 0) focused = best;
-    }
-
-    private static float gap(int min, int max, int otherMin, int otherMax) {
-        if (max <= otherMin) return otherMin - max;
-        if (otherMax <= min) return min - otherMax;
-        return 0;
     }
 
     private void activate(Key key) {

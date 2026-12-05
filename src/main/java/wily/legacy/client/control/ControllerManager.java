@@ -218,6 +218,7 @@ public final class ControllerManager {
             screen = minecraft.currentScreen;
         }
         if (screen instanceof ControllerScreen && ((ControllerScreen) screen).captureControllerInput()) return;
+        if (screen != null) ScreenNavigation.blockDiagonalDpad();
         navigation.update(screen);
         if (screen != null) return;
         if (minecraft.player == null) {
