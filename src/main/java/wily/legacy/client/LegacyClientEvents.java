@@ -46,6 +46,7 @@ import wily.legacy.client.screen.LegacyCreativeScreen;
 import wily.legacy.client.screen.LegacyIntroScreen;
 import wily.legacy.client.screen.LegacyLanguageScreen;
 import wily.legacy.client.screen.LegacyMerchantScreen;
+import wily.legacy.client.screen.LegacyOptionsScreen;
 import wily.legacy.client.screen.LegacyPauseScreen;
 import wily.legacy.client.screen.ModsScreen;
 import wily.legacy.client.screen.PlayGameScreen;
@@ -331,7 +332,10 @@ public class LegacyClientEvents {
 
     @SubscribeEvent
     public void onRenderTick(TickEvent.RenderTickEvent event) {
-        if (event.phase == TickEvent.Phase.START) ControllerManager.getInstance().update();
+        if (event.phase != TickEvent.Phase.START) return;
+        ControllerManager.getInstance().update();
+        GuiScreen screen = Minecraft.getMinecraft().currentScreen;
+        if (screen instanceof LegacyOptionsScreen) ((LegacyOptionsScreen) screen).refreshIfResized();
     }
 
     public static void handleLegacyKeys(Minecraft minecraft) {

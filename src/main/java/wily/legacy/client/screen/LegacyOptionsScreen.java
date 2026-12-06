@@ -146,18 +146,7 @@ public abstract class LegacyOptionsScreen extends GuiScreen implements ControlTo
         layoutOptions();
     }
 
-    @Override
-    protected void mouseReleased(int mouseX, int mouseY, int button) {
-        super.mouseReleased(mouseX, mouseY, button);
-        refreshIfResized();
-    }
-
-    @Override
-    public void updateScreen() {
-        if (!Mouse.isButtonDown(0)) refreshIfResized();
-    }
-
-    private void refreshIfResized() {
+    public void refreshIfResized() {
         if (mc.gameSettings.guiScale == guiScale && LegacyOptions.uiMode == uiMode) return;
         ScaledResolution window = new ScaledResolution(mc);
         setWorldAndResolution(mc, window.getScaledWidth(), window.getScaledHeight());

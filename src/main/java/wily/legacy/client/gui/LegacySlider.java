@@ -7,6 +7,7 @@ import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ScaledResolution;
 import net.minecraft.client.settings.GameSettings;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
@@ -21,6 +22,9 @@ public class LegacySlider extends LegacyWidget implements ControllerAdjustable {
     private final Supplier<String> label;
     private double value;
     private boolean dragging;
+    private int dragScale;
+    private int dragX;
+    private int dragWidth;
 
     public LegacySlider(double value, DoubleUnaryOperator onChange, Supplier<String> label) {
         super(16, label.get());
@@ -52,7 +56,8 @@ public class LegacySlider extends LegacyWidget implements ControllerAdjustable {
     }
 
     private void setFromMouse(int mouseX) {
-        double position = MathHelper.clamp((mouseX - (x + 4)) / (double) (width - 8), 0.0, 1.0);
+        double scale = new ScaledResolution(Minecraft.getMinecraft()).getScaleFactor() / (double) dragScale;
+        double position = MathHelper.clamp((mouseX * scale - (dragX + 4)) / (dragWidth - 8), 0.0, 1.0);
         if (position == value) return;
         value = onChange.applyAsDouble(position);
         updateLabel();
@@ -79,6 +84,9 @@ public class LegacySlider extends LegacyWidget implements ControllerAdjustable {
     public boolean mousePressed(Minecraft minecraft, int mouseX, int mouseY) {
         if (!super.mousePressed(minecraft, mouseX, mouseY)) return false;
         dragging = true;
+        dragScale = new ScaledResolution(minecraft).getScaleFactor();
+        dragX = x;
+        dragWidth = width;
         setFromMouse(mouseX);
         return true;
     }

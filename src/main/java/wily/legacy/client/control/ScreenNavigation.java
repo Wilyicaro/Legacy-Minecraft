@@ -46,6 +46,7 @@ final class ScreenNavigation {
     private boolean pointerVirtual;
     private int[] heldClick;
     private int[] virtualMouse;
+    private boolean followFocus;
     private boolean justOpened;
     private boolean distributing;
 
@@ -87,6 +88,7 @@ final class ScreenNavigation {
             distributing = false;
         }
         virtualMouse = null;
+        followFocus = false;
         if (screen == null || !Display.isActive()) {
             setCursorHidden(false);
             lastMouseX = Integer.MIN_VALUE;
@@ -149,6 +151,7 @@ final class ScreenNavigation {
         setCursorHidden(cursorDisabled || pointerVirtual);
         if (cursorDisabled) virtualMouse = keyNavigation ? new int[]{-1, -1} : focused == null ? null : center(bounds(focused));
         else if (pointerVirtual) virtualMouse = new int[]{(int) pointerX, (int) pointerY};
+        followFocus = cursorDisabled && !keyNavigation && focused != null;
         lastMouseX = Mouse.getX();
         lastMouseY = Mouse.getY();
     }
@@ -491,7 +494,8 @@ final class ScreenNavigation {
     }
 
     int[] getVirtualMouse(GuiScreen current) {
-        return current == screen ? virtualMouse : null;
+        if (current != screen) return null;
+        return followFocus ? center(bounds(focused)) : virtualMouse;
     }
 
     private void movePointer() {
