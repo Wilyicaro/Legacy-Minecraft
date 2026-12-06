@@ -91,6 +91,7 @@
     "client.MusicTickerAccessor",
     "client.MusicTickerMixin",
     "client.NetHandlerPlayClientMixin",
+    "client.RecipeToastMixin",
     "client.RenderGlobalMixin",
     "client.RenderItemMixin",
     "client.RenderLivingBaseMixin",
