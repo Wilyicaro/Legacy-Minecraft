@@ -76,6 +76,8 @@ public final class LegacyRenderUtil {
     }
 
     public static void renderPointerPanel(int x, int y, int width, int height) {
+        GlStateManager.enableBlend();
+        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
         blitNineSlice(POINTER_PANEL, x, y, width, height, 24, 24, 4, 4, 4, 4, 2.0f);
     }
 
