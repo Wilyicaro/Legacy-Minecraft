@@ -109,6 +109,7 @@ public class WorldMoreOptionsScreen extends GuiScreen implements ControlTooltips
         int spacing = LegacyOptions.getUIMode().isSD() ? 2 : 3;
         scroll[tab] = Math.max(0, Math.min(scroll[tab], list.size() - 1));
         canScrollDown = false;
+        boolean seedShown = false;
         int y = 0;
         for (int i = scroll[tab]; i < list.size(); i++) {
             LegacyWidget widget = list.get(i);
@@ -120,8 +121,11 @@ public class WorldMoreOptionsScreen extends GuiScreen implements ControlTooltips
             widget.y = panelY + 10 + y;
             widget.setWidth(panelWidth - 20);
             buttonList.add(widget);
+            if (widget instanceof SeedBox) seedShown = true;
             y += widget.getHeight() + spacing;
         }
+        seedField.setVisible(seedShown);
+        if (!seedShown) seedField.setFocused(false);
     }
 
     @Override
@@ -189,6 +193,7 @@ public class WorldMoreOptionsScreen extends GuiScreen implements ControlTooltips
     private static class Label extends LegacyWidget {
         private Label(String message) {
             super(message.isEmpty() ? 9 : LegacyOptions.getUIMode().isSD() ? 9 : 13, message);
+            enabled = false;
         }
 
         @Override
@@ -205,6 +210,7 @@ public class WorldMoreOptionsScreen extends GuiScreen implements ControlTooltips
     private class SeedBox extends LegacyWidget {
         private SeedBox() {
             super(20, "");
+            enabled = false;
         }
 
         @Override

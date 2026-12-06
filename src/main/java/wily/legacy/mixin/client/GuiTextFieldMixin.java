@@ -1,5 +1,6 @@
 package wily.legacy.mixin.client;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.renderer.GlStateManager;
@@ -14,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import wily.legacy.client.LegacyRenderUtil;
+import wily.legacy.client.control.ControllerManager;
 
 @Mixin(GuiTextField.class)
 public abstract class GuiTextFieldMixin {
@@ -53,7 +55,9 @@ public abstract class GuiTextFieldMixin {
         GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
         GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
         LegacyRenderUtil.blitNineSlice(TEXT_FIELD, left + 1, top + 1, right - left - 2, bottom - top - 2, 200, 20, 1, 1, 1, 1, 1.0f);
-        if (isFocused()) LegacyRenderUtil.blitNineSlice(TEXT_FIELD_HIGHLIGHTED, left, top, right - left, bottom - top, 202, 22, 2, 2, 2, 2, 1.0f);
+        int[] mouse = ControllerManager.getInstance().getVirtualMouse(Minecraft.getMinecraft().currentScreen);
+        boolean selected = mouse != null && mouse[0] >= left && mouse[1] >= top && mouse[0] < right && mouse[1] < bottom;
+        if (isFocused() || selected) LegacyRenderUtil.blitNineSlice(TEXT_FIELD_HIGHLIGHTED, left, top, right - left, bottom - top, 202, 22, 2, 2, 2, 2, 1.0f);
     }
 
     @Redirect(method = "drawTextBox", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiTextField;drawRect(IIIII)V", ordinal = 1))

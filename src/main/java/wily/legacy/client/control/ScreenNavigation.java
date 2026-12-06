@@ -235,6 +235,7 @@ final class ScreenNavigation {
         int skip = from == null ? -1 : targets.indexOf(from);
         if (from == null) from = new int[]{position[0], position[1], 1, 1};
         int best = pick(from, direction.dx, direction.dy, targets, skip);
+        if (best < 0) best = wrap(from, direction.dx, direction.dy, targets, skip, screen.width, screen.height);
         if (best >= 0) movePointerTo(centerX(targets.get(best)), centerY(targets.get(best)));
     }
 
@@ -276,6 +277,12 @@ final class ScreenNavigation {
             }
         }
         return best;
+    }
+
+    static int wrap(int[] from, int dx, int dy, List<int[]> targets, int current, int width, int height) {
+        int[] outside = dx != 0 ? new int[]{dx > 0 ? -from[2] : width, from[1], from[2], from[3]} : new int[]{from[0], dy > 0 ? -from[3] : height, from[2], from[3]};
+        int best = pick(outside, dx, dy, targets, -1);
+        return best == current ? -1 : best;
     }
 
     private static int edge(int[] bounds, boolean horizontal, int sign) {
@@ -393,6 +400,7 @@ final class ScreenNavigation {
         if (direction.dx != 0 && focused instanceof ControllerAdjustable && ((ControllerAdjustable) focused).adjust(direction.dx)) return false;
         Object next = find(focused, direction, targets);
         while (next == null && direction.dy != 0 && controllerScreen != null && controllerScreen.scrollList(direction.dy)) next = find(focused, direction, getTargets());
+        if (next == null) next = findWrapped(direction, controllerScreen);
         if (next != null) {
             focused = next;
             LegacySounds.playFocus();
@@ -405,6 +413,19 @@ final class ScreenNavigation {
         List<int[]> rects = new ArrayList<>();
         for (Object target : targets) rects.add(bounds(target));
         int best = pick(bounds(fromTarget), direction.dx, direction.dy, rects, targets.indexOf(fromTarget));
+        return best < 0 ? null : targets.get(best);
+    }
+
+    private Object findWrapped(Direction direction, ControllerScreen controllerScreen) {
+        int[] from = bounds(focused);
+        if (direction.dy != 0 && controllerScreen != null) {
+            int scrolled = 0;
+            while (scrolled < 1000 && controllerScreen.scrollList(-direction.dy)) scrolled++;
+        }
+        List<Object> targets = getTargets();
+        List<int[]> rects = new ArrayList<>();
+        for (Object target : targets) rects.add(bounds(target));
+        int best = wrap(from, direction.dx, direction.dy, rects, targets.indexOf(focused), screen.width, screen.height);
         return best < 0 ? null : targets.get(best);
     }
 
