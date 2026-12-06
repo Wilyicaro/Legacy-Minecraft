@@ -385,9 +385,6 @@
       ]
     }
   },
-  "legacy:textures/gui/sprites/container/experience_bar_result.png": {
-    "texture": "legacy:textures/gui/container/experience_bar_result.png"
-  },
   "legacy:textures/gui/sprites/container/lit_progress.png": {
     "texture": "legacy:textures/gui/container/lit_progress.png"
   },

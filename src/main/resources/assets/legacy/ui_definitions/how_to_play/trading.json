@@ -44,41 +44,6 @@
           "x": "${panel.x}+${panel.width}/2-${trader_title.component.width}/2",
           "y": "${panel.y}+12"
         },
-        "experience_bar_background": {
-          "type": "blit_sprite",
-          "sprite": "hud/experience_bar_background",
-          "width": 161,
-          "height": 4,
-          "scaleX": 1.5,
-          "scaleY": 1.5,
-          "translateX": "${panel.x}+(${panel.width}-1.5*161)/2",
-          "translateY": "${panel.y}+28"
-        },
-        "experience_bar_progress": {
-          "type": "blit",
-          "texture": "textures/gui/sprites/hud/experience_bar_progress.png",
-          "width": 121,
-          "height": 4,
-          "imageWidth": 161,
-          "imageHeight": 4,
-          "scaleX": 1.5,
-          "scaleY": 1.5,
-          "translateX": "${experience_bar_background.translateX}",
-          "translateY": "${experience_bar_background.translateY}"
-        },
-        "experience_bar_result": {
-          "type": "blit",
-          "texture": "legacy:textures/gui/sprites/container/experience_bar_result.png",
-          "uvX": 121,
-          "width": 16,
-          "height": 4,
-          "imageWidth": 161,
-          "imageHeight": 4,
-          "scaleX": 1.5,
-          "scaleY": 1.5,
-          "translateX": "${experience_bar_background.translateX}+121*1.5",
-          "translateY": "${experience_bar_background.translateY}"
-        },
         "warning_offer": {
           "type": "put_legacy_slot",
           "isFake": true,
@@ -403,35 +368,6 @@
           "shadow": false,
           "x": "${panel.x}+(${panel.width}-${trader_title.component.width})/2",
           "y": "${panel.y}+6"
-        },
-        "experience_bar_background": {
-          "type": "blit_sprite",
-          "sprite": "hud/experience_bar_background",
-          "width": 182,
-          "height": 5,
-          "translateX": "${panel.x}+(${panel.width}-182)/2",
-          "translateY": "${panel.y}+14"
-        },
-        "experience_bar_progress": {
-          "type": "blit",
-          "texture": "textures/gui/sprites/hud/experience_bar_progress.png",
-          "width": 136,
-          "height": 5,
-          "imageWidth": 182,
-          "imageHeight": 5,
-          "translateX": "${experience_bar_background.translateX}",
-          "translateY": "${experience_bar_background.translateY}"
-        },
-        "experience_bar_result": {
-          "type": "blit",
-          "texture": "legacy:textures/gui/sprites/container/experience_bar_result.png",
-          "uvX": 136,
-          "width": 18,
-          "height": 5,
-          "imageWidth": 182,
-          "imageHeight": 5,
-          "translateX": "${experience_bar_background.translateX}+136",
-          "translateY": "${experience_bar_background.translateY}"
         },
         "warning_offer": {
           "type": "put_legacy_slot",
