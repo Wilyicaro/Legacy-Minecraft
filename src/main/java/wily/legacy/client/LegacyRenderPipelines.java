@@ -36,6 +36,17 @@ public class LegacyRenderPipelines {
                     .withCull(false)
                     .build()
     );
+    public static final OitPipelineSet OIT_LEGACY_HURT_FLASH = RenderPipelines.register(
+            OitPipelineSet.builder("pipeline/hurt_flash", RenderPipeline.builder(RenderPipelines.OIT_ENTITY_SNIPPET)
+                            .withShaderDefine("NO_OVERLAY")
+                            .withShaderDefine("PER_FACE_LIGHTING")
+                            .withDepthStencilState(new DepthStencilState(CompareOp.EQUAL, false))
+                            .withCull(false))
+                    .withAccumulateModifier((accumulate) -> accumulate
+                            .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+                            .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
+                    ).build());
+
     public static final CloudPipeline LEGACY_CLOUDS = cloudPipeline("clouds", "legacy:core/legacy_clouds", true);
     public static final CloudPipeline LEGACY_CLOUDS_INSIDE = cloudPipeline("clouds_inside", "legacy:core/legacy_clouds", false);
     public static final CloudPipeline LEGACY_WARM_CLOUDS = cloudPipeline("warm_clouds", "legacy:core/legacy_clouds_warm", true);
