@@ -525,6 +525,7 @@ public class OptionsScreen extends PanelVListScreen {
                                 LegacyOptions.slowChunkLoading,
                                 LegacyOptions.fastLeavesWhenBlocked,
                                 LegacyOptions.fastLeavesCustomModels,
+                                LegacyOptions.bedrockSnowyLeaves,
                                 LegacyOptions.legacyTorchModel,
                                 LegacyOptions.displayNameTagBorder,
                                 LegacyOptions.itemLightingInHand,
