@@ -4,9 +4,12 @@ package wily.legacy.mixin.base.client;
 /*import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 *///?}
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -19,8 +22,12 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
@@ -35,6 +42,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 *///?}
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import wily.legacy.Legacy4JClient;
+import wily.legacy.client.BedrockBridging;
 import wily.legacy.client.LegacyChunkLoading;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.LevelRendererAccessor;
@@ -198,4 +206,10 @@ public abstract class LevelRendererMixin implements LevelRendererAccessor {
     }
     //?}
     //?}
+
+    @WrapOperation(method = /*? if <1.21.2 {*/"renderLevel"/*?} else {*//*"renderBlockOutline"*//*?}*/, at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;hitResult:Lnet/minecraft/world/phys/HitResult;", opcode = Opcodes.GETFIELD/*? if <1.21.2 {*/, ordinal = 1/*?}*/))
+    private HitResult bedrockBridgingOutline(Minecraft instance, Operation<HitResult> original) {
+        BlockHitResult hit = BedrockBridging.findHit(instance, InteractionHand.MAIN_HAND);
+        return hit != null ? hit : original.call(instance);
+    }
 }

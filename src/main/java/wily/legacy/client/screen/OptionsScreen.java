@@ -338,6 +338,7 @@ public class OptionsScreen extends PanelVListScreen {
                                 LegacyOptions.vehicleCameraRotation
                                 /*? if >=1.21.2 {*//*,LegacyOptions.create(mc.options.rotateWithMinecart())*//*?}*/,
                                 LegacyOptions.legacyCreativeBlockPlacing,
+                                LegacyOptions.bedrockBridging,
                                 LegacyOptions.mapsWithCoords,
                                 LegacyOptions.vanillaTutorial,
                                 LegacyOptions.forceLegacyFlight,
