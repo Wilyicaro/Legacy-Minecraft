@@ -1,9 +1,13 @@
 package wily.legacy.client.screen;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.gui.ScreenChatOptions;
 import net.minecraft.client.resources.I18n;
+import net.minecraft.client.resources.IReloadableResourceManager;
 import net.minecraft.client.settings.GameSettings.Options;
+import wily.legacy.client.Legacy4JClient;
+import wily.legacy.client.LegacyCreativeTabs;
 import wily.legacy.client.LegacyOptions;
 import wily.legacy.client.gui.LegacyPanelButton;
 import wily.legacy.client.gui.LegacySlider;
@@ -57,5 +61,13 @@ public class AdvancedUserInterfaceScreen extends LegacyOptionsScreen {
         options.add(new TickBox(I18n.format("legacy.options.showVanillaRecipeBook"), () -> LegacyOptions.showVanillaRecipeBook, () -> LegacyOptions.showVanillaRecipeBook = !LegacyOptions.showVanillaRecipeBook));
         options.add(new TickBox(I18n.format("legacy.options.classicTrading"), () -> LegacyOptions.classicTrading, () -> LegacyOptions.classicTrading = !LegacyOptions.classicTrading));
         options.add(new LegacyPanelButton(I18n.format("options.chat.title"), () -> mc.displayGuiScreen(new ScreenChatOptions(this, mc.gameSettings))));
+    }
+
+    @Override
+    public void onGuiClosed()
+    {
+        // Reload creative tabs
+        Minecraft mc = Minecraft.getMinecraft();
+        Legacy4JClient.creativeTabs.onResourceManagerReload(mc.getResourceManager());
     }
 }
