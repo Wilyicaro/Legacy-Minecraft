@@ -28,6 +28,8 @@ public class AdvancedUserInterfaceScreen extends LegacyOptionsScreen {
         LegacyOptions.UIMode[] modes = LegacyOptions.UIMode.values();
         options.add(LegacySlider.ofInt(0, () -> modes.length - 1, () -> LegacyOptions.uiMode.ordinal(), value -> LegacyOptions.uiMode = modes[value], () -> I18n.format("legacy.options.uiMode") + ": " + LegacyOptions.uiMode.getDisplayName()));
         options.add(new TickBox(I18n.format("legacy.options.titleScreenVersionText"), () -> LegacyOptions.titleScreenVersionText, () -> LegacyOptions.titleScreenVersionText = !LegacyOptions.titleScreenVersionText));
+        options.add(new TickBox(I18n.format("legacy.options.loadModdedTabs"), () -> LegacyOptions.loadModdedTabs, () -> LegacyOptions.loadModdedTabs = !LegacyOptions.loadModdedTabs));
+        options.add(new TickBox(I18n.format("legacy.options.allItemsTab"), () -> LegacyOptions.allItemsTab, () -> LegacyOptions.allItemsTab = !LegacyOptions.allItemsTab));
         options.add(new TickBox(I18n.format("legacy.options.skipIntro"), () -> LegacyOptions.skipIntro, () -> LegacyOptions.skipIntro = !LegacyOptions.skipIntro));
         options.add(new TickBox(I18n.format("legacy.options.skipInitialSaveWarning"), () -> LegacyOptions.skipInitialSaveWarning, () -> LegacyOptions.skipInitialSaveWarning = !LegacyOptions.skipInitialSaveWarning));
         options.add(new TickBox(I18n.format("legacy.options.legacyLoadingAndConnecting"), () -> LegacyOptions.legacyLoadingAndConnecting, () -> LegacyOptions.legacyLoadingAndConnecting = !LegacyOptions.legacyLoadingAndConnecting));

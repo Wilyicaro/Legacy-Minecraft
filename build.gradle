@@ -48,6 +48,7 @@ repositories {
         name = 'CleanroomMC'
         url = 'https://maven.cleanroommc.com'
     }
+
     mavenCentral()
 }
 
@@ -59,6 +60,7 @@ configurations {
 dependencies {
     shade "com.badlogicgames.jamepad:jamepad:${jamepad_version}"
     implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+
     implementation("zone.rong:mixinbooter:${mixin_booter_version}") {
         transitive = false
     }
