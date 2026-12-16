@@ -100,6 +100,7 @@ public final class LegacyOptions {
 	public static boolean displayControlTooltips = true;
 	public static boolean inGameTooltips = true;
     public static boolean loadModdedTabs = true;
+    public static boolean loadVanillaTabs= false;
     public static boolean allItemsTab = false;
 	public static UIMode uiMode = UIMode.AUTO;
     public static String globalLeaderboardsEndpoint = "https://l4j-global-leaderboards-api.creepereater201.workers.dev";
@@ -251,6 +252,7 @@ public final class LegacyOptions {
 		displayControlTooltips = Boolean.parseBoolean(properties.getProperty("displayControlTooltips", "true"));
 		inGameTooltips = Boolean.parseBoolean(properties.getProperty("inGameTooltips", "true"));
         loadModdedTabs = Boolean.parseBoolean(properties.getProperty("loadModdedTabs", "true"));
+        loadVanillaTabs = Boolean.parseBoolean(properties.getProperty("loadVanillaTabs", "false"));
         allItemsTab = Boolean.parseBoolean(properties.getProperty("allItemsTab", "false"));
         globalLeaderboardsEndpoint = properties.getProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
     }
@@ -390,6 +392,7 @@ public final class LegacyOptions {
 		properties.setProperty("displayControlTooltips", Boolean.toString(displayControlTooltips));
 		properties.setProperty("inGameTooltips", Boolean.toString(inGameTooltips));
         properties.setProperty("loadModdedTabs", Boolean.toString(loadModdedTabs));
+        properties.setProperty("loadVanillaTabs", Boolean.toString(loadVanillaTabs));
         properties.setProperty("allItemsTab", Boolean.toString(allItemsTab));
         properties.setProperty("globalLeaderboardsEndpoint", globalLeaderboardsEndpoint);
         ControllerMappings.write(properties);

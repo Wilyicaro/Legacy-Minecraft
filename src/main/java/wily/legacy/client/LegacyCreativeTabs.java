@@ -30,7 +30,6 @@ import net.minecraft.potion.PotionType;
 import net.minecraft.potion.PotionUtils;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ResourceLocation;
-import net.minecraftforge.client.resource.ISelectiveResourceReloadListener;
 import wily.legacy.Legacy4J;
 
 public final class LegacyCreativeTabs implements IResourceManagerReloadListener {
@@ -97,20 +96,25 @@ public final class LegacyCreativeTabs implements IResourceManagerReloadListener 
             List<CreativeTabs> creativeTabs = Arrays.stream(CreativeTabs.CREATIVE_TAB_ARRAY)
                     .collect(Collectors.toList());
 
-            // Blacklist vanilla tabs
             List<CreativeTabs> blacklist = new ArrayList<CreativeTabs>();
-            blacklist.add(CreativeTabs.BUILDING_BLOCKS);
-            blacklist.add(CreativeTabs.DECORATIONS);
-            blacklist.add(CreativeTabs.REDSTONE);
-            blacklist.add(CreativeTabs.TRANSPORTATION);
-            blacklist.add(CreativeTabs.MISC);
+            
+            // These vanilla tabs have to be blacklisted or they cause weird problems
             blacklist.add(CreativeTabs.SEARCH);
-            blacklist.add(CreativeTabs.FOOD);
-            blacklist.add(CreativeTabs.TOOLS);
-            blacklist.add(CreativeTabs.COMBAT);
-            blacklist.add(CreativeTabs.BREWING);
             blacklist.add(CreativeTabs.HOTBAR);
             blacklist.add(CreativeTabs.INVENTORY);
+
+            if(!LegacyOptions.loadVanillaTabs) // If loading vanilla tabs is enabled, we may as well just do it here anyways, right?
+            {
+                blacklist.add(CreativeTabs.BUILDING_BLOCKS);
+                blacklist.add(CreativeTabs.DECORATIONS);
+                blacklist.add(CreativeTabs.REDSTONE);
+                blacklist.add(CreativeTabs.TRANSPORTATION);
+                blacklist.add(CreativeTabs.MISC);
+                blacklist.add(CreativeTabs.FOOD);
+                blacklist.add(CreativeTabs.TOOLS);
+                blacklist.add(CreativeTabs.COMBAT);
+                blacklist.add(CreativeTabs.BREWING);
+            }
             
             for( CreativeTabs creativeTab : creativeTabs)
             {
@@ -127,6 +131,35 @@ public final class LegacyCreativeTabs implements IResourceManagerReloadListener 
                 }
             }
         }
+
+        // Load vanilla tabs if modded tabs are disabled
+        if(LegacyOptions.loadVanillaTabs && !LegacyOptions.loadModdedTabs)
+        {
+            List<CreativeTabs> whitelist = new ArrayList<CreativeTabs>();
+            
+            whitelist.add(CreativeTabs.BUILDING_BLOCKS);
+            whitelist.add(CreativeTabs.DECORATIONS);
+            whitelist.add(CreativeTabs.REDSTONE);
+            whitelist.add(CreativeTabs.TRANSPORTATION);
+            whitelist.add(CreativeTabs.MISC);
+            whitelist.add(CreativeTabs.FOOD);
+            whitelist.add(CreativeTabs.TOOLS);
+            whitelist.add(CreativeTabs.COMBAT);
+            whitelist.add(CreativeTabs.BREWING);
+
+            for(CreativeTabs creativeTab : whitelist)
+            {
+                NonNullList<ItemStack> tabItems = NonNullList.create();
+
+                creativeTab.displayAllRelevantItems(tabItems);
+                    tabs.add(new Tab(
+                        creativeTab.getTranslationKey(),
+                        creativeTab.getIcon(),
+                        Collections.unmodifiableList(tabItems)
+                ));
+            }
+        }
+
         if(LegacyOptions.allItemsTab)
         {
             NonNullList<ItemStack> items = NonNullList.create();
