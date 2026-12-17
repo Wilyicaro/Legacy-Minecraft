@@ -411,7 +411,7 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
     }
 
     private float tabY(int tab) {
-        return topPos - layout.tabY + (tab == selectedTab ? 0.0f : layout.tabUnselectedOffset);
+        return topPos - layout.tabY + (tab == (selectedTab % MAX_TABS) ? 0.0f : layout.tabUnselectedOffset);
     }
 
     private int tabAt(int mouseX, int mouseY) {
@@ -652,19 +652,31 @@ public class LegacyCraftingScreen extends GuiScreen implements ControlTooltips.P
 
     private void renderTab(int tab) {
         boolean selected = tab == selectedTab;
-        int type = tab == 0 ? 0 : tab == MAX_TABS - 1 ? 2 : 1;
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(tabX(tab), tabY(tab), 0.0f);
-        GlStateManager.enableBlend();
-        GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
-        GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
-        if (layout.sd) LegacyRenderUtil.blitNineSlice(selected ? BIG_HIGH_TABS[type] : BIG_LOW_TAB, 0, 0, layout.tabWidth, layout.tabHeight, 48, 48, 8, 8, 8, 8, 2.0f);
-        else LegacyRenderUtil.blitNineSlice(selected ? HIGH_TABS[type] : LOW_TAB, 0, 0, layout.tabWidth, layout.tabHeight, 159, 159, 16, 16, 16, 16, 159.0f / 49.0f);
-        if (!selected) GlStateManager.translate(0.0f, -1.0f, 0.0f);
-        int icon = layout.tabIconSize;
-        LegacyCraftingTabs.Tab entry = tabs.get(tab);
-        LegacyRenderUtil.blit(layout.sd ? entry.smallIcon : entry.icon, layout.tabWidth / 2 - icon / 2, layout.tabHeight / 2 - icon / 2, icon, icon);
-        GlStateManager.popMatrix();
+        int index = Math.floorDiv(selectedTab, MAX_TABS);
+        int type = (tab % MAX_TABS) == 0 ? 0 : (tab % MAX_TABS) == MAX_TABS - 1 ? 2 : 1;
+        if(!(tab > tabs.size()) && (tab > ((index * MAX_TABS) - 1)) && (tab < ((index + 1) * MAX_TABS)))
+        {
+            LegacyCraftingTabs.Tab entry = tabs.get(tab);
+            int icon = layout.tabIconSize;
+
+            GlStateManager.pushMatrix();
+            GlStateManager.translate(tabX(tab % MAX_TABS), tabY(tab % MAX_TABS), 0.0f);
+            GlStateManager.enableBlend();
+            GlStateManager.tryBlendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.color(1.0f, 1.0f, 1.0f, 1.0f);
+            if (layout.sd) LegacyRenderUtil.blitNineSlice(selected ? BIG_HIGH_TABS[type] : BIG_LOW_TAB, 0, 0, layout.tabWidth, layout.tabHeight, 48, 48, 8, 8, 8, 8, 2.0f);
+            else LegacyRenderUtil.blitNineSlice(selected ? HIGH_TABS[type] : LOW_TAB, 0, 0, layout.tabWidth, layout.tabHeight, 159, 159, 16, 16, 16, 16, 159.0f / 49.0f);
+            if (!selected) GlStateManager.translate(0.0f, -1.0f, 0.0f); 
+            if(entry.itemIcon == null) // PNG is the icon
+            {
+                LegacyRenderUtil.blit(layout.sd ? entry.smallIcon : entry.icon, layout.tabWidth / 2 - icon / 2, layout.tabHeight / 2 - icon / 2, icon, icon);
+            }
+            else
+            {
+                renderItem(entry.itemIcon, layout.tabWidth / 2 - icon / 2, layout.tabHeight / 2 - icon / 2, icon, icon, true, false);
+            }
+            GlStateManager.popMatrix();
+        }
     }
 
     private void renderRecipeButtons(int mouseX, int mouseY) {
