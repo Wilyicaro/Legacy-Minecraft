@@ -325,20 +325,39 @@ public class LegacyCreativeScreen extends GuiScreen implements ControlTooltips.P
     }
 
     private void renderTab(int tab, boolean selected) {
-        int tabX = panelX + tab * (layout.tabWidth - layout.tabOverlap);
+        int tabX = panelX + (tab % 8) * (layout.tabWidth - layout.tabOverlap);
         int tabY = panelY - layout.tabY;
+        int index = Math.floorDiv(selectedTab, 8);
         float offset = selected ? layout.selectedOffset : layout.unselectedOffset;
         if (selected) {
             String side = tab == 0 ? "_l" : tab == tabs.size() - 1 ? "_r" : "_m";
             blitScaled(new ResourceLocation("legacy", "textures/gui/creative/" + layout.tabSprite + side + ".png"), tabX, tabY + offset, layout.tabSpriteWidth, layout.tabSpriteHeight, 0.5f);
         }
-        LegacyCreativeTabs.Tab entry = tabs.get(tab);
-        float iconX = tabX + layout.tabWidth / 2 - layout.iconSize / 2 + layout.iconOffsetX;
-        float iconY = tabY + layout.tabHeight / 2 - layout.iconSize / 2 + layout.iconOffsetY + offset;
-        GlStateManager.pushMatrix();
-        GlStateManager.translate(iconX, iconY, 0.0f);
-        LegacyRenderUtil.blit(layout == SD ? entry.smallIcon : entry.icon, 0, 0, layout.iconSize, layout.iconSize);
-        GlStateManager.popMatrix();
+        if(!(tab > tabs.size()) && (tab > ((index * 8) - 1)) && (tab < ((index + 1) * 8)))
+        {
+            LegacyCreativeTabs.Tab entry = tabs.get(tab);
+            float iconX = tabX + layout.tabWidth / 2 - layout.iconSize / 2 + layout.iconOffsetX;
+            float iconY = tabY + layout.tabHeight / 2 - layout.iconSize / 2 + layout.iconOffsetY + offset;
+            if(entry.itemIcon == null) // No item is being used for an icon, use png
+            {
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(iconX, iconY, 0.0f);
+                LegacyRenderUtil.blit(layout == SD ? entry.smallIcon : entry.icon, 0, 0, layout.iconSize, layout.iconSize);
+                GlStateManager.popMatrix();
+            }
+            else // Item is used for icon
+            {   
+                float scale = layout.slotSize / 18.0f;
+                ItemStack stack = entry.itemIcon;
+                GlStateManager.pushMatrix();
+                GlStateManager.translate(iconX, iconY, 0.0f);
+                GlStateManager.scale(scale, scale, 1.0f);
+                GlStateManager.disableLighting();
+                GlStateManager.disableDepth();
+                if (!stack.isEmpty()) renderStack(stack, 1, 1, true);
+                GlStateManager.popMatrix();
+            }
+        }
     }
 
     private void renderSlot(int slot, boolean hovered) {
